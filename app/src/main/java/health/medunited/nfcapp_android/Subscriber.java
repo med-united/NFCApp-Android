@@ -10,7 +10,7 @@ public class Subscriber {
     static String topic = "Device";
 
     //Change this for your IPv4 address to test it
-    static String broker = "tcp://localhost:1883";
+    static String broker = "tcp://192.168.1.23:1883";
     static String clientId = "AndroidAppSubscriber";
 
     public static void subscribe() {
