@@ -19,7 +19,6 @@ public class MainActivity extends AppCompatActivity {
     private static final String TAG = "MyApp";
     private NfcCardReader nfcCardReader;
     private NfcCardChecker nfcCardChecker;
-    private MqttClientManager mqttClientManager;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -35,11 +34,7 @@ public class MainActivity extends AppCompatActivity {
         //TODO: uncomment when it works
         //nfcCardChecker = new NfcCardChecker(nfcCardReader);
 
-        // create instance of MqttClientManager with context
-        mqttClientManager = new MqttClientManager(getApplicationContext(), "tcp://localhost:1883", "android");
-
-        // connect to MQTT broker
-        mqttClientManager.connect();
+        Subscriber.subscribe();
 
         Log.d(TAG, "Activity created");
     }
