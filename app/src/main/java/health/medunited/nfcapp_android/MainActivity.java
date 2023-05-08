@@ -6,6 +6,9 @@ import android.util.Log;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import org.eclipse.paho.android.service.MqttAndroidClient;
+import org.eclipse.paho.client.mqttv3.MqttConnectOptions;
+
 import de.gematik.ti.cardreader.provider.api.card.CardException;
 import de.gematik.ti.cardreader.provider.api.card.ICard;
 import de.gematik.ti.cardreader.provider.nfc.control.NfcCardChecker;
@@ -16,6 +19,7 @@ public class MainActivity extends AppCompatActivity {
     private static final String TAG = "MyApp";
     private NfcCardReader nfcCardReader;
     private NfcCardChecker nfcCardChecker;
+    private MqttClientManager mqttClientManager;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -23,20 +27,28 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
 
         // Create an instance of NfcCardReader to listen for NFC tag events
-        NfcAdapter nfcAdapter = NfcAdapter.getDefaultAdapter(this);
-        nfcCardReader = new NfcCardReader(nfcAdapter, this);
+        //TODO: uncomment when it works
+        //NfcAdapter nfcAdapter = NfcAdapter.getDefaultAdapter(this);
+        //nfcCardReader = new NfcCardReader(nfcAdapter, this);
 
         // Create an instance of NfcCardChecker to periodically check the state of the NFC card
-        nfcCardChecker = new NfcCardChecker(nfcCardReader);
+        //TODO: uncomment when it works
+        //nfcCardChecker = new NfcCardChecker(nfcCardReader);
+
+        // create instance of MqttClientManager with context
+        mqttClientManager = new MqttClientManager(getApplicationContext(), "tcp://localhost:1883", "android");
+
+        // connect to MQTT broker
+        mqttClientManager.connect();
 
         Log.d(TAG, "Activity created");
     }
 
-    protected void onResume() {
-        super.onResume();
-        // Update the current activity for the NfcCardReader
-        nfcCardReader.updateActivity(this);
-    }
+//    protected void onResume() {
+//        super.onResume();
+//        // Update the current activity for the NfcCardReader
+//        nfcCardReader.updateActivity(this);
+//    }
 
     @Override
     protected void onPause() {
