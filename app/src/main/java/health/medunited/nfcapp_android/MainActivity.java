@@ -6,9 +6,6 @@ import android.util.Log;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import org.eclipse.paho.android.service.MqttAndroidClient;
-import org.eclipse.paho.client.mqttv3.MqttConnectOptions;
-
 import de.gematik.ti.cardreader.provider.api.card.CardException;
 import de.gematik.ti.cardreader.provider.api.card.ICard;
 import de.gematik.ti.cardreader.provider.nfc.control.NfcCardChecker;
@@ -34,7 +31,7 @@ public class MainActivity extends AppCompatActivity {
         //TODO: uncomment when it works
         //nfcCardChecker = new NfcCardChecker(nfcCardReader);
 
-        Subscriber.subscribe();
+        DeviceSubscriber.subscribe();
 
         Log.d(TAG, "Activity created");
     }
