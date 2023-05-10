@@ -27,13 +27,13 @@ public class MainActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
 
         // Create an instance of NfcCardReader to listen for NFC tag events
-        //TODO: uncomment when it works
-        //NfcAdapter nfcAdapter = NfcAdapter.getDefaultAdapter(this);
-        //nfcCardReader = new NfcCardReader(nfcAdapter, this);
+        //TODO: comment out if you are using the virtual device
+        NfcAdapter nfcAdapter = NfcAdapter.getDefaultAdapter(this);
+        nfcCardReader = new NfcCardReader(nfcAdapter, this);
 
         // Create an instance of NfcCardChecker to periodically check the state of the NFC card
-        //TODO: uncomment when it works
-        //nfcCardChecker = new NfcCardChecker(nfcCardReader);
+        //TODO: comment out if you are using the virtual device
+        nfcCardChecker = new NfcCardChecker(nfcCardReader);
 
         DeviceSubscriber.subscribe(Secure.getString(getContentResolver(),
                 Secure.ANDROID_ID));
