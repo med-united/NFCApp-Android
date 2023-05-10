@@ -11,6 +11,8 @@ import de.gematik.ti.cardreader.provider.api.card.ICard;
 import de.gematik.ti.cardreader.provider.nfc.control.NfcCardChecker;
 import de.gematik.ti.cardreader.provider.nfc.entities.NfcCardReader;
 
+import android.provider.Settings.Secure;
+
 public class MainActivity extends AppCompatActivity {
 
     private static final String TAG = "MyApp";
@@ -30,8 +32,8 @@ public class MainActivity extends AppCompatActivity {
         // Create an instance of NfcCardChecker to periodically check the state of the NFC card
         //TODO: uncomment when it works
         //nfcCardChecker = new NfcCardChecker(nfcCardReader);
-
-        DeviceSubscriber.subscribe();
+        DeviceSubscriber.subscribe(Secure.getString(getContentResolver(),
+                Secure.ANDROID_ID));
 
         Log.d(TAG, "Activity created");
     }
