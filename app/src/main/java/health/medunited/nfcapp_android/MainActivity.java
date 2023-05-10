@@ -13,6 +13,8 @@ import de.gematik.ti.cardreader.provider.nfc.entities.NfcCardReader;
 
 import android.provider.Settings.Secure;
 
+import org.eclipse.paho.client.mqttv3.MqttException;
+
 public class MainActivity extends AppCompatActivity {
 
     private static final String TAG = "MyApp";
@@ -32,8 +34,16 @@ public class MainActivity extends AppCompatActivity {
         // Create an instance of NfcCardChecker to periodically check the state of the NFC card
         //TODO: uncomment when it works
         //nfcCardChecker = new NfcCardChecker(nfcCardReader);
+
         DeviceSubscriber.subscribe(Secure.getString(getContentResolver(),
                 Secure.ANDROID_ID));
+
+        try {
+            CardTerminalPublisher.sendMessage(Secure.getString(getContentResolver(),
+                    Secure.ANDROID_ID));
+        } catch (MqttException e) {
+            throw new RuntimeException(e);
+        }
 
         Log.d(TAG, "Activity created");
     }
