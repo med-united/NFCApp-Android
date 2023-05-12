@@ -1,4 +1,4 @@
-package health.medunited.nfcapp_android;
+package health.medunited.nfcapp_android.artemis;
 
 import android.util.Log;
 

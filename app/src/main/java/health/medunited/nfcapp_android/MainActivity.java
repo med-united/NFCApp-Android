@@ -1,19 +1,18 @@
 package health.medunited.nfcapp_android;
 
+import android.content.Intent;
 import android.nfc.NfcAdapter;
+import android.nfc.Tag;
+import android.nfc.tech.IsoDep;
 import android.os.Bundle;
 import android.util.Log;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import de.gematik.ti.cardreader.provider.api.card.CardException;
-import de.gematik.ti.cardreader.provider.api.card.ICard;
 import de.gematik.ti.cardreader.provider.nfc.control.NfcCardChecker;
 import de.gematik.ti.cardreader.provider.nfc.entities.NfcCardReader;
 
-import android.provider.Settings.Secure;
-
-import org.eclipse.paho.client.mqttv3.MqttException;
+import org.greenrobot.eventbus.EventBus;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -35,24 +34,27 @@ public class MainActivity extends AppCompatActivity {
         //TODO: comment out if you are using the virtual device
         nfcCardChecker = new NfcCardChecker(nfcCardReader);
 
-        DeviceSubscriber.subscribe(Secure.getString(getContentResolver(),
-                Secure.ANDROID_ID));
+        EventBus eventBus = EventBus.getDefault();
+        eventBus.register(new PaceKeyEventSubscriber());
 
-        try {
-            CardTerminalPublisher.sendMessage(Secure.getString(getContentResolver(),
-                    Secure.ANDROID_ID));
-        } catch (MqttException e) {
-            throw new RuntimeException(e);
-        }
+//        DeviceSubscriber.subscribe(Secure.getString(getContentResolver(),
+//                Secure.ANDROID_ID));
+//
+//        try {
+//            CardTerminalPublisher.sendMessage(Secure.getString(getContentResolver(),
+//                    Secure.ANDROID_ID));
+//        } catch (MqttException e) {
+//            throw new RuntimeException(e);
+//        }
 
         Log.d(TAG, "Activity created");
     }
 
-//    protected void onResume() {
-//        super.onResume();
-//        // Update the current activity for the NfcCardReader
-//        nfcCardReader.updateActivity(this);
-//    }
+    protected void onResume() {
+        super.onResume();
+        // Update the current activity for the NfcCardReader
+        nfcCardReader.updateActivity(this);
+    }
 
     @Override
     protected void onPause() {
@@ -61,31 +63,6 @@ public class MainActivity extends AppCompatActivity {
         NfcAdapter nfcAdapter = NfcAdapter.getDefaultAdapter(this);
         if (nfcAdapter != null) {
             nfcAdapter.disableReaderMode(this);
-        }
-    }
-
-    private void sendCommandsToCard() {
-        // Connect to the NFC card
-        ICard card = null;
-        try {
-            card = nfcCardReader.connect();
-        } catch (CardException e) {
-            // Handle exception
-        }
-
-        // Send commands to the card
-        if (card != null) {
-            // Use the card object to send commands
-            // ...
-        }
-
-        // Disconnect from the NFC card
-        if (card != null) {
-            try {
-                card.disconnect(true);
-            } catch (CardException e) {
-                // Handle exception
-            }
         }
     }
 
