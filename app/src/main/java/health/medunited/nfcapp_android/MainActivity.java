@@ -1,9 +1,6 @@
 package health.medunited.nfcapp_android;
 
-import android.content.Intent;
 import android.nfc.NfcAdapter;
-import android.nfc.Tag;
-import android.nfc.tech.IsoDep;
 import android.os.Bundle;
 import android.util.Log;
 
