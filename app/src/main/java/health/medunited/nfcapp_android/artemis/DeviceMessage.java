@@ -6,6 +6,8 @@ public class DeviceMessage implements Serializable {
     private String deviceId;
     private byte[] message;
 
+    private static final long serialVersionUID = 1L;
+
     public DeviceMessage() {
         // Default constructor required for Jackson deserialization
     }
