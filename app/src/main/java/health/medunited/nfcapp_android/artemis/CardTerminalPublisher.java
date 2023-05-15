@@ -14,7 +14,7 @@ import java.util.logging.Logger;
 
 public class CardTerminalPublisher {
     private static final Logger log = Logger.getLogger(CardTerminalPublisher.class.getName());
-    static String brokerUrl = "tcp://localhost3:1883"; // Replace with your broker URL
+    static String brokerUrl = "tcp://localhost:1883"; // Replace with your broker URL
     static String clientId = "android-app";
     static String cardTerminalQueue = "CardTerminal";
     static ObjectMapper objectMapper = new ObjectMapper();
