@@ -38,7 +38,6 @@ public class CardTerminalPublisher {
         // Construct the SICCT message starting with '82'
         byte[] messageType = new byte[] { (byte) 0x82 };
 
-        // Combine the SICCT message parts
         byte[] sicctMessage = new byte[messageType.length];
         System.arraycopy(messageType, 0, sicctMessage, 0, messageType.length);
 
