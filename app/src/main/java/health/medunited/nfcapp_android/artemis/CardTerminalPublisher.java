@@ -1,6 +1,5 @@
 package health.medunited.nfcapp_android.artemis;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import org.eclipse.paho.client.mqttv3.MqttClient;
@@ -19,12 +18,12 @@ public class CardTerminalPublisher {
     static String cardTerminalQueue = "CardTerminal";
     static ObjectMapper objectMapper = new ObjectMapper();
 
-    public static void sendMessage(String deviceId) throws MqttException {
+    public static void sendFUMessage(String deviceId) throws MqttException {
         MqttClient client = new MqttClient(brokerUrl, clientId, new MemoryPersistence());
         client.connect();
 
         // Create a CardTerminalMessage instance with the deviceId
-        DeviceMessage deviceMessage = new DeviceMessage(deviceId, constructSICCTMessage());
+        DeviceMessage deviceMessage = new DeviceMessage(deviceId, constructFUSICCTMessage());
         try {
             byte[] payload = serializeObject(deviceMessage);
             MqttMessage message = new MqttMessage(payload);
@@ -35,7 +34,7 @@ public class CardTerminalPublisher {
         }
     }
 
-    private static byte[] constructSICCTMessage() {
+    private static byte[] constructFUSICCTMessage() {
         // Construct the SICCT message starting with '82'
         byte[] messageType = new byte[] { (byte) 0x82 };
 
