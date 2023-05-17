@@ -37,6 +37,8 @@ public class CardTerminalPublisher {
     }
 
     private static byte[] constructFUSICCTMessage() {
+        // 50 indicates an event in SICCT
+        // 82 at the 11th position indicates FU hinzugekommen (inserted)
         return DatatypeConverter.parseHexBinary("500000000E000000000182");
     }
 
