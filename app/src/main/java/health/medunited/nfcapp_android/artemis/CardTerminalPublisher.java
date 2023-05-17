@@ -11,6 +11,8 @@ import java.io.IOException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+import javax.xml.bind.DatatypeConverter;
+
 public class CardTerminalPublisher {
     private static final Logger log = Logger.getLogger(CardTerminalPublisher.class.getName());
     static String brokerUrl = "tcp://localhost:1883"; // Replace with your broker URL
@@ -35,13 +37,7 @@ public class CardTerminalPublisher {
     }
 
     private static byte[] constructFUSICCTMessage() {
-        // Construct the SICCT message starting with '82'
-        byte[] messageType = new byte[] { (byte) 0x82 };
-
-        byte[] sicctMessage = new byte[messageType.length];
-        System.arraycopy(messageType, 0, sicctMessage, 0, messageType.length);
-
-        return sicctMessage;
+        return DatatypeConverter.parseHexBinary("500000000E000000000182");
     }
 
     private static byte[] serializeObject(Object object) throws IOException {
