@@ -35,7 +35,7 @@ jobs:
         uses: actions/upload-artifact@v1
         with:
           name: NFCApp
-          path: apk/
+          path: apk/debug.apk
   release:
     name: Release APK
     needs: apk
