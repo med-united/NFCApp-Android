@@ -61,5 +61,5 @@ jobs:
         with:
           upload_url: ${{ steps.create_release.outputs.upload_url }}
           asset_path: apk/app-release-unsigned.apk
-          asset_name: NFCApp.apk
+          asset_name: ${{ github.event.repository.name }}.apk
           asset_content_type: application/zip
