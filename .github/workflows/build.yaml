@@ -60,6 +60,6 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: apk/
+          asset_path: apk/debug.apk
           asset_name: NFCApp.apk
           asset_content_type: application/zip
