@@ -11,7 +11,6 @@ import de.gematik.ti.cardreader.provider.api.card.CardException;
 import de.gematik.ti.cardreader.provider.api.card.ICard;
 import de.gematik.ti.cardreader.provider.api.card.ICardChannel;
 import de.gematik.ti.cardreader.provider.api.command.CommandApdu;
-import de.gematik.ti.cardreader.provider.api.command.ICommandApdu;
 import de.gematik.ti.cardreader.provider.api.command.IResponseApdu;
 import de.gematik.ti.cardreader.provider.nfc.security.SecureMessaging;
 import de.gematik.ti.openhealthcard.events.request.RequestPaceKeyEvent;
@@ -42,12 +41,17 @@ public class PaceKeyEventSubscriber {
                 // Open a basic channel
                 ICardChannel channel = card.openBasicChannel();
 
-                ICommandApdu command = new CommandApdu(0x00, 0xB0, 0x00,
-                        0x00);
-                CommandApdu securedCommandBytes = secureMessaging.encrypt(command);
-                IResponseApdu response = channel.transmit(securedCommandBytes);
+                byte[] selectFiledata = new byte[]{(byte) -46, (byte) 118, (byte) 0, (byte) 1, (byte) 68, (byte) -128, (byte) 0};
+                byte[] selectHcaData = new byte[]{ (byte) -46, (byte) 118, (byte) 0, (byte) 0, (byte) 1, (byte) 2};
+                CommandApdu selectFileCommand = new CommandApdu(0x00, 0xA4, 0x04, 12, selectFiledata);
+                CommandApdu selectHcaCommand = new CommandApdu(0x00, 0xA4, 0x04, 12, selectHcaData);
+                CommandApdu readBinaryCommand = new CommandApdu(0x00, 0xB0, 0x81,
+                        0x00, 65536);
 
-                System.out.println(response);
+                CommandApdu securedCommandBytes = secureMessaging.encrypt(selectFileCommand);
+                IResponseApdu selectFileResponse = channel.transmit(selectFileCommand);
+                IResponseApdu selectHcaResponse = channel.transmit(selectHcaCommand);
+                IResponseApdu readBinaryResponse = channel.transmit(readBinaryCommand);
 
             } catch (CardException e) {
                 // Handle card connection or APDU transmission errors
