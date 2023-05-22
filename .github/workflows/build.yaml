@@ -45,7 +45,7 @@ jobs:
         uses: actions/download-artifact@v1
         with:
           name: NFCApp
-          path: apk/
+          path: app/
       - name: Create Release
         id: create_release
         uses: actions/create-release@v1
