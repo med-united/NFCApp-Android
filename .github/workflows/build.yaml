@@ -19,10 +19,10 @@ jobs:
           bundler-cache: true
 
       - name: Run Tests
-        run: fastlane test
+        run: bundle exec fastlane test
 
       - name: Build APK
-        run: fastlane deploy
+        run: bundle exec fastlane deploy
 
       - name: Upload APK
         uses: actions/upload-artifact@v1

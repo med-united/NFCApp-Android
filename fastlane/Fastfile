@@ -13,3 +13,4 @@ platform :android do
              build_type: "debug"
            )
         end
+end
