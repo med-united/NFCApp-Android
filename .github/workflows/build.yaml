@@ -6,7 +6,22 @@ on:
       - main
 
 jobs:
+  test:
+    name: Run Unit Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v1
+      - name: Setup JDK
+        uses: actions/setup-java@v1
+        with:
+          java-version: 17
+      - name: Run Tests
+        run: bash ./gradlew test --stacktrace
+
   deploy:
+    name: Build
+    needs: test
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v2
@@ -17,10 +32,7 @@ jobs:
           ruby-version: 2.7.2
           bundler-cache: true
 
-      - name: Run tests
-        run: bundle exec fastlane android test
-
-      - name: Build & deploy Android release
+      - name: Build APK
         run: bundle exec fastlane android deploy
 
       - name: Upload APK
