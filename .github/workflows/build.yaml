@@ -6,36 +6,29 @@ on:
       - main
 
 jobs:
-  test:
-    name: Run Unit Tests
+  deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v1
-      - name: Setup JDK
-        uses: actions/setup-java@v1
+      - uses: actions/checkout@v2
+
+      - name: Set up ruby env
+        uses: ruby/setup-ruby@v1
         with:
-          java-version: 17
-      - name: Run Tests
-        run: bash ./gradlew test --stacktrace
-  apk:
-    name: Generate APK
-    needs: test
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v1
-      - name: Setup JDK
-        uses: actions/setup-java@v1
-        with:
-          java-version: 17
-      - name: Build APK
-        run: bash ./gradlew assembleDebug --stacktrace
+          ruby-version: 2.7.2
+          bundler-cache: true
+
+      - name: Run tests
+        run: bundle exec fastlane android test
+
+      - name: Build & deploy Android release
+        run: bundle exec fastlane android deploy
+
       - name: Upload APK
         uses: actions/upload-artifact@v1
         with:
           name: NFCApp
           path: app/build/outputs/apk/debug/app-debug.apk
+
   release:
     name: Release APK
     needs: apk
