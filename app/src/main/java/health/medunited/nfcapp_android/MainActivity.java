@@ -1,25 +1,38 @@
 package health.medunited.nfcapp_android;
 
+import static android.provider.Settings.*;
+
+import android.app.PendingIntent;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.nfc.NfcAdapter;
+import android.nfc.Tag;
 import android.os.Bundle;
 import android.util.Log;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import de.gematik.ti.cardreader.provider.nfc.control.NfcCardChecker;
-import de.gematik.ti.cardreader.provider.nfc.entities.NfcCardReader;
-
 import org.greenrobot.eventbus.EventBus;
 
-public class MainActivity extends AppCompatActivity {
+import java.lang.System;
 
+import de.gematik.ti.cardreader.provider.api.card.Atr;
+import de.gematik.ti.cardreader.provider.api.card.CardException;
+import de.gematik.ti.cardreader.provider.api.card.ICard;
+import de.gematik.ti.cardreader.provider.api.card.ICardChannel;
+import de.gematik.ti.cardreader.provider.nfc.control.NfcCardChecker;
+import de.gematik.ti.cardreader.provider.nfc.entities.NfcCardReader;
+import de.gematik.ti.healthcard.control.common.CardDetector;
+
+public class MainActivity extends AppCompatActivity {
     private static final String TAG = "MyApp";
     private NfcCardReader nfcCardReader;
+    private NfcAdapter nfcAdapter;
+
     private NfcCardChecker nfcCardChecker;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-
         super.onCreate(savedInstanceState);
 
         // Create an instance of NfcCardReader to listen for NFC tag events
@@ -34,33 +47,43 @@ public class MainActivity extends AppCompatActivity {
         EventBus eventBus = EventBus.getDefault();
         eventBus.register(new PaceKeyEventSubscriber());
 
-//        DeviceSubscriber.subscribe(Secure.getString(getContentResolver(),
-//                Secure.ANDROID_ID));
-//
-//        try {
-//            CardTerminalPublisher.sendMessage(Secure.getString(getContentResolver(),
-//                    Secure.ANDROID_ID));
-//        } catch (MqttException e) {
-//            throw new RuntimeException(e);
-//        }
-
         Log.d(TAG, "Activity created");
     }
 
+    @Override
     protected void onResume() {
         super.onResume();
-        // Update the current activity for the NfcCardReader
-        nfcCardReader.updateActivity(this);
+
+        if (nfcAdapter != null) {
+            Intent intent = getIntent();
+            if (intent != null) {
+                onNewIntent(intent);
+            }
+            IntentFilter tagDetected = new IntentFilter(NfcAdapter.ACTION_TAG_DISCOVERED);
+            IntentFilter[] filters = new IntentFilter[]{tagDetected};
+            PendingIntent pendingIntent = PendingIntent.getActivity(
+                    this, 0, new Intent(this, getClass()).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE);
+            nfcAdapter.enableForegroundDispatch(this, pendingIntent, filters, null);
+        }
+    }
+
+    private void onTagDiscovered(Tag tag) {
+        System.out.println(tag);
     }
 
     @Override
     protected void onPause() {
         super.onPause();
-        // Disable NFC reader mode when the activity is paused
-        NfcAdapter nfcAdapter = NfcAdapter.getDefaultAdapter(this);
+        // Disable foreground dispatch when the activity is paused
         if (nfcAdapter != null) {
-            nfcAdapter.disableReaderMode(this);
+            nfcAdapter.disableForegroundDispatch(this);
         }
     }
 
+
 }
+
+
+
+
+

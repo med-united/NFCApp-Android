@@ -3,9 +3,6 @@ package health.medunited.nfcapp_android;
 import org.greenrobot.eventbus.Subscribe;
 
 import java.io.IOException;
-import java.security.NoSuchAlgorithmException;
-
-import javax.crypto.SecretKey;
 
 import de.gematik.ti.cardreader.provider.api.card.CardException;
 import de.gematik.ti.cardreader.provider.api.card.ICard;
@@ -13,9 +10,12 @@ import de.gematik.ti.cardreader.provider.api.card.ICardChannel;
 import de.gematik.ti.cardreader.provider.api.command.CommandApdu;
 import de.gematik.ti.cardreader.provider.api.command.IResponseApdu;
 import de.gematik.ti.cardreader.provider.nfc.security.SecureMessaging;
+import de.gematik.ti.healthcard.control.common.pace.TrustedChannelPaceKeyExchange;
+import de.gematik.ti.healthcardaccess.HealthCard;
+import de.gematik.ti.healthcardaccess.IHealthCard;
+import de.gematik.ti.healthcardaccess.operation.Subscriber;
 import de.gematik.ti.openhealthcard.events.request.RequestPaceKeyEvent;
 import de.gematik.ti.openhealthcard.events.response.entities.PaceKey;
-import health.medunited.nfcapp_android.security.PACEKeyGenerator;
 
 public class PaceKeyEventSubscriber {
 
@@ -24,43 +24,74 @@ public class PaceKeyEventSubscriber {
         // Get the card from the event
         ICard card = event.getCard();
 
-        // Send commands to the card
-        if (card != null) {
-            // Connect to the NFC card
-            try {
+        IHealthCard healthCard = new HealthCard(card);
 
-                // Generate PACE keys
-                SecretKey[] paceKeys = PACEKeyGenerator.generatePACEKeys();
 
-                // Create PaceKey object
-                PaceKey paceKey = new PaceKey(paceKeys[0].getEncoded(), paceKeys[1].getEncoded());
+        new TrustedChannelPaceKeyExchange(healthCard, "123123").negotiatePaceKey().subscribe(
+                new Subscriber<PaceKey>() {
+                    @Override
+                    public void onSuccess(final PaceKey paceKey) {
+                        System.out.println("YES");
+                        event.getResponseListener()
+                                .handlePaceKey(paceKey);
+                        test(healthCard, paceKey);
+                    }
 
-                // Create SecureMessaging instance with the PaceKey
-                SecureMessaging secureMessaging = new SecureMessaging(paceKey);
+                    @Override
+                    public void onError(final Throwable t) throws RuntimeException {
+                        System.out.println("NO");
+                        //LOG.error(TAG, "PaceKey negotiation failed! " + t.getMessage());
+                    }
+                });
+    }
 
-                // Open a basic channel
-                ICardChannel channel = card.openBasicChannel();
+    private void test(IHealthCard card, PaceKey paceKey) {
+        try {
 
-                byte[] selectFiledata = new byte[]{(byte) -46, (byte) 118, (byte) 0, (byte) 1, (byte) 68, (byte) -128, (byte) 0};
-                byte[] selectHcaData = new byte[]{ (byte) -46, (byte) 118, (byte) 0, (byte) 0, (byte) 1, (byte) 2};
-                CommandApdu selectFileCommand = new CommandApdu(0x00, 0xA4, 0x04, 12, selectFiledata);
-                CommandApdu selectHcaCommand = new CommandApdu(0x00, 0xA4, 0x04, 12, selectHcaData);
-                CommandApdu readBinaryCommand = new CommandApdu(0x00, 0xB0, 0x81,
-                        0x00, 65536);
+            // Create SecureMessaging instance with the PaceKey
+            SecureMessaging secureMessaging = new SecureMessaging(paceKey);
 
-                CommandApdu securedCommandBytes = secureMessaging.encrypt(selectFileCommand);
-                IResponseApdu selectFileResponse = channel.transmit(selectFileCommand);
-                IResponseApdu selectHcaResponse = channel.transmit(selectHcaCommand);
-                IResponseApdu readBinaryResponse = channel.transmit(readBinaryCommand);
+            // Open a basic channel
+            ICardChannel channel = card.getCurrentCardChannel();
 
-            } catch (CardException e) {
-                // Handle card connection or APDU transmission errors
-                e.printStackTrace();
-            } catch (NoSuchAlgorithmException | IOException e) {
-                throw new RuntimeException(e);
-            }
+            byte[] selectFiledata = new byte[]{(byte) -46, (byte) 118, (byte) 0, (byte) 1, (byte) 68, (byte) -128, (byte) 0};
+            byte[] selectHcaData = new byte[]{(byte) -46, (byte) 118, (byte) 0, (byte) 0, (byte) 1, (byte) 2};
+            CommandApdu selectFileCommand = new CommandApdu(0x00, 0xA4, 0x04, 12, selectFiledata);
+            CommandApdu selectHcaCommand = new CommandApdu(0x00, 0xA4, 0x04, 12, selectHcaData);
+            CommandApdu readBinaryCommand = new CommandApdu(0x00, 0xB0, 0x81,
+                    0x00, 0xFF);
+
+//            CommandApdu secure1 = secureMessaging.encrypt(selectFileCommand);
+//            CommandApdu secure2 = secureMessaging.encrypt(selectHcaCommand);
+            //CommandApdu secure3 = secureMessaging.encrypt(readBinaryCommand);
+
+            IResponseApdu selectFileResponse = channel.transmit(selectFileCommand);
+            IResponseApdu selectHcaResponse = channel.transmit(selectHcaCommand);
+            IResponseApdu readBinaryResponse = channel.transmit(readBinaryCommand);
+
+            System.out.println(selectFileResponse.getSW1() + " " + selectFileResponse.getSW2());
+            System.out.println(selectHcaResponse.getSW1() + " " + selectHcaResponse.getSW2());
+            System.out.println(readBinaryResponse.getSW1() + " " + readBinaryResponse.getSW2());
+
+        } catch (CardException e) {
+            // Handle card connection or APDU transmission errors
+            e.printStackTrace();
+        }
+    }
+
+    // Mutable wrapper class for PaceKey
+    private static class MutablePaceKey {
+        private PaceKey value;
+
+        public void setValue(PaceKey value) {
+            this.value = value;
+        }
+
+        public PaceKey getValue() {
+            return value;
         }
     }
 
     // Add other event handling methods as needed
 }
+
