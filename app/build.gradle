@@ -34,6 +34,7 @@ dependencies {
     implementation 'com.google.android.material:material:1.9.0'
     implementation 'androidx.appcompat:appcompat:1.6.1'
     implementation group: 'de.gematik.ti', name: 'cardreader.provider.nfc', version: '1.1.2'
+    implementation group: 'de.gematik.ti', name: 'healthcard.control.common', version: '1.0.0'
     implementation 'org.eclipse.paho:org.eclipse.paho.client.mqttv3:1.2.0'
     implementation 'org.eclipse.paho:org.eclipse.paho.android.service:1.1.1'
     implementation 'androidx.localbroadcastmanager:localbroadcastmanager:1.1.0'
