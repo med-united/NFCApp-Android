@@ -1,0 +1,16 @@
+default_platform(:android)
+
+platform :android do
+    desc "Run all tests"
+    lane :test do
+        gradle(task: "test")
+    end
+
+    desc "Build APK"
+    lane :deploy do
+        gradle(
+             task: "assemble",
+             build_type: "debug"
+           )
+        end
+end
