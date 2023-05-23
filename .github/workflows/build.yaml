@@ -18,6 +18,9 @@ jobs:
           ruby-version: 2.7.2
           bundler-cache: true
 
+      - name: Getting Access
+        run: chmod +x gradlew
+
       - name: Run Tests
         run: bundle exec fastlane test
 
