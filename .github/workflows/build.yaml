@@ -33,7 +33,7 @@ jobs:
           bundler-cache: true
 
       - name: Build APK
-        run: bundle exec fastlane android deploy
+        run: fastlane deploy
 
       - name: Upload APK
         uses: actions/upload-artifact@v1
