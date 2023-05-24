@@ -15,7 +15,7 @@ import javax.xml.bind.DatatypeConverter;
 
 public class CardTerminalPublisher {
     private static final Logger log = Logger.getLogger(CardTerminalPublisher.class.getName());
-    static String brokerUrl = "tcp://192.168.1.23:1883"; // Replace with your broker URL
+    static String brokerUrl = "tcp://localhost:1883"; // Replace with your broker URL
     static String clientId = "android-app";
     static String cardTerminalQueue = "CardTerminal";
     static ObjectMapper objectMapper = new ObjectMapper();
@@ -36,10 +36,32 @@ public class CardTerminalPublisher {
         }
     }
 
+    public static void sendCardInsertedMessage(String deviceId) throws MqttException {
+        MqttClient client = new MqttClient(brokerUrl, clientId, new MemoryPersistence());
+        client.connect();
+
+        // Create a CardTerminalMessage instance with the deviceId
+        DeviceMessage deviceMessage = new DeviceMessage(deviceId, constructCardInsertedMessage());
+        try {
+            byte[] payload = serializeObject(deviceMessage);
+            MqttMessage message = new MqttMessage(payload);
+            client.publish(cardTerminalQueue, message);
+            client.disconnect();
+        } catch (IOException e) {
+            log.log(Level.SEVERE, "Could not serialize the payload", e);
+        }
+    }
+
     private static byte[] constructFUSICCTMessage() {
         // 50 indicates an event in SICCT
         // 82 at the 11th position indicates FU hinzugekommen (inserted)
         return DatatypeConverter.parseHexBinary("500000000E000000000182");
+    }
+
+    private static byte[] constructCardInsertedMessage() {
+        // 50 indicates an event in SICCT
+        // 84 at the 11th position indicates Karte eingesteckt
+        return DatatypeConverter.parseHexBinary("500000000E000000000184");
     }
 
     private static byte[] serializeObject(Object object) throws IOException {

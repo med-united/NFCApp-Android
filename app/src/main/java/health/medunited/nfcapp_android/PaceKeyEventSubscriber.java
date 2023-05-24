@@ -1,7 +1,10 @@
 package health.medunited.nfcapp_android;
 
+import android.content.Context;
+import android.provider.Settings;
 import android.util.Log;
 
+import org.eclipse.paho.client.mqttv3.MqttException;
 import org.greenrobot.eventbus.Subscribe;
 
 import de.gematik.ti.cardreader.provider.api.card.CardException;
@@ -15,13 +18,22 @@ import de.gematik.ti.healthcardaccess.IHealthCard;
 import de.gematik.ti.healthcardaccess.operation.Subscriber;
 import de.gematik.ti.openhealthcard.events.request.RequestPaceKeyEvent;
 import de.gematik.ti.openhealthcard.events.response.entities.PaceKey;
+import health.medunited.nfcapp_android.artemis.CardTerminalPublisher;
 
 public class PaceKeyEventSubscriber {
 
     private static final String TAG = "PaceKey";
 
+    private final Context context;
+
+    public PaceKeyEventSubscriber(Context context) {
+        this.context = context;
+    }
     @Subscribe
-    public void onPaceKeyEvent(RequestPaceKeyEvent event) {
+    public void onPaceKeyEvent(RequestPaceKeyEvent event) throws MqttException {
+
+        CardTerminalPublisher.sendCardInsertedMessage(Settings.Secure.getString(
+                context.getContentResolver(), Settings.Secure.ANDROID_ID));
 
         ICard card = event.getCard();
 

@@ -30,18 +30,18 @@ public class MainActivity extends AppCompatActivity {
         // Create an instance of NfcCardReader to listen for NFC tag events
         nfcCardReader = new NfcCardReader(nfcAdapter, this);
 
-        DeviceSubscriber.subscribe(Settings.Secure.getString(getContentResolver(),
-                Settings.Secure.ANDROID_ID));
+        DeviceSubscriber.subscribe(Settings.Secure.getString(
+                getContentResolver(), Settings.Secure.ANDROID_ID));
 
         try {
-            CardTerminalPublisher.sendFUMessage(Settings.Secure.getString(getContentResolver(),
-                    Settings.Secure.ANDROID_ID));
+            CardTerminalPublisher.sendFUMessage(Settings.Secure.getString(
+                    getContentResolver(), Settings.Secure.ANDROID_ID));
         } catch (MqttException e) {
             throw new RuntimeException(e);
         }
 
         EventBus eventBus = EventBus.getDefault();
-        eventBus.register(new PaceKeyEventSubscriber());
+        eventBus.register(new PaceKeyEventSubscriber(this));
 
         Log.d(TAG, "Activity created");
     }
