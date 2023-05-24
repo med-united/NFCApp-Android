@@ -10,9 +10,11 @@ import android.util.Log;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import org.eclipse.paho.client.mqttv3.MqttException;
 import org.greenrobot.eventbus.EventBus;
 
 import de.gematik.ti.cardreader.provider.nfc.entities.NfcCardReader;
+import health.medunited.nfcapp_android.artemis.CardTerminalPublisher;
 import health.medunited.nfcapp_android.artemis.DeviceSubscriber;
 
 public class MainActivity extends AppCompatActivity {
@@ -30,6 +32,13 @@ public class MainActivity extends AppCompatActivity {
 
         DeviceSubscriber.subscribe(Settings.Secure.getString(getContentResolver(),
                 Settings.Secure.ANDROID_ID));
+
+        try {
+            CardTerminalPublisher.sendFUMessage(Settings.Secure.getString(getContentResolver(),
+                    Settings.Secure.ANDROID_ID));
+        } catch (MqttException e) {
+            throw new RuntimeException(e);
+        }
 
         EventBus eventBus = EventBus.getDefault();
         eventBus.register(new PaceKeyEventSubscriber());
