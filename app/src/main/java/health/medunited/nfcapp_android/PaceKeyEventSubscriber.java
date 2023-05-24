@@ -1,66 +1,86 @@
 package health.medunited.nfcapp_android;
 
+import android.content.Context;
+import android.provider.Settings;
+import android.util.Log;
+
+import org.eclipse.paho.client.mqttv3.MqttException;
 import org.greenrobot.eventbus.Subscribe;
-
-import java.io.IOException;
-import java.security.NoSuchAlgorithmException;
-
-import javax.crypto.SecretKey;
 
 import de.gematik.ti.cardreader.provider.api.card.CardException;
 import de.gematik.ti.cardreader.provider.api.card.ICard;
 import de.gematik.ti.cardreader.provider.api.card.ICardChannel;
 import de.gematik.ti.cardreader.provider.api.command.CommandApdu;
 import de.gematik.ti.cardreader.provider.api.command.IResponseApdu;
-import de.gematik.ti.cardreader.provider.nfc.security.SecureMessaging;
+import de.gematik.ti.healthcard.control.common.pace.TrustedChannelPaceKeyExchange;
+import de.gematik.ti.healthcardaccess.HealthCard;
+import de.gematik.ti.healthcardaccess.IHealthCard;
+import de.gematik.ti.healthcardaccess.operation.Subscriber;
 import de.gematik.ti.openhealthcard.events.request.RequestPaceKeyEvent;
 import de.gematik.ti.openhealthcard.events.response.entities.PaceKey;
-import health.medunited.nfcapp_android.security.PACEKeyGenerator;
+import health.medunited.nfcapp_android.artemis.CardTerminalPublisher;
 
 public class PaceKeyEventSubscriber {
 
+    private static final String TAG = "PaceKey";
+
+    private final Context context;
+
+    public PaceKeyEventSubscriber(Context context) {
+        this.context = context;
+    }
     @Subscribe
-    public void onPaceKeyEvent(RequestPaceKeyEvent event) {
-        // Get the card from the event
+    public void onPaceKeyEvent(RequestPaceKeyEvent event) throws MqttException {
+
+        CardTerminalPublisher.sendCardInsertedMessage(Settings.Secure.getString(
+                context.getContentResolver(), Settings.Secure.ANDROID_ID));
+
         ICard card = event.getCard();
 
-        // Send commands to the card
-        if (card != null) {
-            // Connect to the NFC card
-            try {
+        IHealthCard healthCard = new HealthCard(card);
 
-                // Generate PACE keys
-                SecretKey[] paceKeys = PACEKeyGenerator.generatePACEKeys();
+        new TrustedChannelPaceKeyExchange(healthCard, "123123").negotiatePaceKey().subscribe(
+                new Subscriber<PaceKey>() {
+                    @Override
+                    public void onSuccess(final PaceKey paceKey) {
+                        System.out.println("YES");
+                        event.getResponseListener()
+                                .handlePaceKey(paceKey);
+                        sendMessage(healthCard);
+                    }
 
-                // Create PaceKey object
-                PaceKey paceKey = new PaceKey(paceKeys[0].getEncoded(), paceKeys[1].getEncoded());
-
-                // Create SecureMessaging instance with the PaceKey
-                SecureMessaging secureMessaging = new SecureMessaging(paceKey);
-
-                // Open a basic channel
-                ICardChannel channel = card.openBasicChannel();
-
-                byte[] selectFiledata = new byte[]{(byte) -46, (byte) 118, (byte) 0, (byte) 1, (byte) 68, (byte) -128, (byte) 0};
-                byte[] selectHcaData = new byte[]{ (byte) -46, (byte) 118, (byte) 0, (byte) 0, (byte) 1, (byte) 2};
-                CommandApdu selectFileCommand = new CommandApdu(0x00, 0xA4, 0x04, 12, selectFiledata);
-                CommandApdu selectHcaCommand = new CommandApdu(0x00, 0xA4, 0x04, 12, selectHcaData);
-                CommandApdu readBinaryCommand = new CommandApdu(0x00, 0xB0, 0x81,
-                        0x00, 65536);
-
-                CommandApdu securedCommandBytes = secureMessaging.encrypt(selectFileCommand);
-                IResponseApdu selectFileResponse = channel.transmit(selectFileCommand);
-                IResponseApdu selectHcaResponse = channel.transmit(selectHcaCommand);
-                IResponseApdu readBinaryResponse = channel.transmit(readBinaryCommand);
-
-            } catch (CardException e) {
-                // Handle card connection or APDU transmission errors
-                e.printStackTrace();
-            } catch (NoSuchAlgorithmException | IOException e) {
-                throw new RuntimeException(e);
-            }
-        }
+                    @Override
+                    public void onError(final Throwable t) throws RuntimeException {
+                        Log.e(TAG, "PaceKey negotiation failed! " + t.getMessage());
+                    }
+                });
     }
 
-    // Add other event handling methods as needed
+    private void sendMessage(IHealthCard card) {
+        try {
+
+            // Open a basic channel
+            ICardChannel channel = card.getCurrentCardChannel();
+
+            byte[] selectFiledata = new byte[]{(byte) -46, (byte) 118, (byte) 0, (byte) 1, (byte) 68, (byte) -128, (byte) 0};
+            byte[] selectHcaData = new byte[]{(byte) -46, (byte) 118, (byte) 0, (byte) 0, (byte) 1, (byte) 2};
+            CommandApdu selectFileCommand = new CommandApdu(0x00, 0xA4, 0x04, 12, selectFiledata);
+            CommandApdu selectHcaCommand = new CommandApdu(0x00, 0xA4, 0x04, 12, selectHcaData);
+            CommandApdu readBinaryCommand = new CommandApdu(0x00, 0xB0, 0x81,
+                    0x00, 0xFF);
+
+            IResponseApdu selectFileResponse = channel.transmit(selectFileCommand);
+            IResponseApdu selectHcaResponse = channel.transmit(selectHcaCommand);
+            IResponseApdu readBinaryResponse = channel.transmit(readBinaryCommand);
+
+            System.out.println(selectFileResponse.getSW1() + " " + selectFileResponse.getSW2());
+            System.out.println(selectHcaResponse.getSW1() + " " + selectHcaResponse.getSW2());
+            System.out.println(readBinaryResponse.getSW1() + " " + readBinaryResponse.getSW2());
+
+        } catch (CardException e) {
+            // Handle card connection or APDU transmission errors
+            e.printStackTrace();
+        }
+    }
 }
+
