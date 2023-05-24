@@ -14,7 +14,6 @@ import de.gematik.ti.cardreader.provider.api.command.CommandApdu;
 import de.gematik.ti.cardreader.provider.api.command.IResponseApdu;
 import de.gematik.ti.healthcard.control.common.pace.TrustedChannelPaceKeyExchange;
 import de.gematik.ti.healthcardaccess.HealthCard;
-import de.gematik.ti.healthcardaccess.IHealthCard;
 import de.gematik.ti.healthcardaccess.operation.Subscriber;
 import de.gematik.ti.openhealthcard.events.request.RequestPaceKeyEvent;
 import de.gematik.ti.openhealthcard.events.response.entities.PaceKey;
@@ -26,9 +25,12 @@ public class PaceKeyEventSubscriber {
 
     private final Context context;
 
+    private static HealthCard healthCard;
+
     public PaceKeyEventSubscriber(Context context) {
         this.context = context;
     }
+
     @Subscribe
     public void onPaceKeyEvent(RequestPaceKeyEvent event) throws MqttException {
 
@@ -37,16 +39,14 @@ public class PaceKeyEventSubscriber {
 
         ICard card = event.getCard();
 
-        IHealthCard healthCard = new HealthCard(card);
+        healthCard = new HealthCard(card);
 
         new TrustedChannelPaceKeyExchange(healthCard, "123123").negotiatePaceKey().subscribe(
                 new Subscriber<PaceKey>() {
                     @Override
                     public void onSuccess(final PaceKey paceKey) {
-                        System.out.println("YES");
                         event.getResponseListener()
                                 .handlePaceKey(paceKey);
-                        sendMessage(healthCard);
                     }
 
                     @Override
@@ -56,11 +56,10 @@ public class PaceKeyEventSubscriber {
                 });
     }
 
-    private void sendMessage(IHealthCard card) {
+    public static void sendMessage() {
         try {
-
             // Open a basic channel
-            ICardChannel channel = card.getCurrentCardChannel();
+            ICardChannel channel = healthCard.getCurrentCardChannel();
 
             byte[] selectFiledata = new byte[]{(byte) -46, (byte) 118, (byte) 0, (byte) 1, (byte) 68, (byte) -128, (byte) 0};
             byte[] selectHcaData = new byte[]{(byte) -46, (byte) 118, (byte) 0, (byte) 0, (byte) 1, (byte) 2};
