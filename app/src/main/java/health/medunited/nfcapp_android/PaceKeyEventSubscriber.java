@@ -4,14 +4,11 @@ import android.util.Log;
 
 import org.greenrobot.eventbus.Subscribe;
 
-import java.util.logging.Logger;
-
 import de.gematik.ti.cardreader.provider.api.card.CardException;
 import de.gematik.ti.cardreader.provider.api.card.ICard;
 import de.gematik.ti.cardreader.provider.api.card.ICardChannel;
 import de.gematik.ti.cardreader.provider.api.command.CommandApdu;
 import de.gematik.ti.cardreader.provider.api.command.IResponseApdu;
-import de.gematik.ti.cardreader.provider.nfc.security.SecureMessaging;
 import de.gematik.ti.healthcard.control.common.pace.TrustedChannelPaceKeyExchange;
 import de.gematik.ti.healthcardaccess.HealthCard;
 import de.gematik.ti.healthcardaccess.IHealthCard;
@@ -20,8 +17,6 @@ import de.gematik.ti.openhealthcard.events.request.RequestPaceKeyEvent;
 import de.gematik.ti.openhealthcard.events.response.entities.PaceKey;
 
 public class PaceKeyEventSubscriber {
-
-    private static final Logger log = Logger.getLogger(PaceKeyEventSubscriber.class.getName());
 
     private static final String TAG = "PaceKey";
 
@@ -39,7 +34,7 @@ public class PaceKeyEventSubscriber {
                         System.out.println("YES");
                         event.getResponseListener()
                                 .handlePaceKey(paceKey);
-                        sendMessage(healthCard, paceKey);
+                        sendMessage(healthCard);
                     }
 
                     @Override
@@ -49,11 +44,8 @@ public class PaceKeyEventSubscriber {
                 });
     }
 
-    private void sendMessage(IHealthCard card, PaceKey paceKey) {
+    private void sendMessage(IHealthCard card) {
         try {
-
-            // Create SecureMessaging instance with the PaceKey
-            SecureMessaging secureMessaging = new SecureMessaging(paceKey);
 
             // Open a basic channel
             ICardChannel channel = card.getCurrentCardChannel();
@@ -64,10 +56,6 @@ public class PaceKeyEventSubscriber {
             CommandApdu selectHcaCommand = new CommandApdu(0x00, 0xA4, 0x04, 12, selectHcaData);
             CommandApdu readBinaryCommand = new CommandApdu(0x00, 0xB0, 0x81,
                     0x00, 0xFF);
-
-//            CommandApdu secure1 = secureMessaging.encrypt(selectFileCommand);
-//            CommandApdu secure2 = secureMessaging.encrypt(selectHcaCommand);
-            //CommandApdu secure3 = secureMessaging.encrypt(readBinaryCommand);
 
             IResponseApdu selectFileResponse = channel.transmit(selectFileCommand);
             IResponseApdu selectHcaResponse = channel.transmit(selectHcaCommand);
