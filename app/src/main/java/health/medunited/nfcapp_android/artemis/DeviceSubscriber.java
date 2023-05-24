@@ -28,7 +28,7 @@ public class DeviceSubscriber {
                 Log.d("ACTIVEMQ", "Received message: " + payload);
 
                 //TODO: Put the payload as a parameter
-                PaceKeyEventSubscriber.sendMessage();
+                PaceKeyEventSubscriber.sendReadBinary();
             });
 
             Log.d("ACTIVEMQ", "Subscribed to queue: " + queue);

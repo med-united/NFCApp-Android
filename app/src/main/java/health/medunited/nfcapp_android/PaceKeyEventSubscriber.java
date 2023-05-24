@@ -56,7 +56,7 @@ public class PaceKeyEventSubscriber {
                 });
     }
 
-    public static void sendMessage() {
+    public static void sendReadBinary() {
         try {
             // Open a basic channel
             ICardChannel channel = healthCard.getCurrentCardChannel();
@@ -72,9 +72,9 @@ public class PaceKeyEventSubscriber {
             IResponseApdu selectHcaResponse = channel.transmit(selectHcaCommand);
             IResponseApdu readBinaryResponse = channel.transmit(readBinaryCommand);
 
-            System.out.println(selectFileResponse.getSW1() + " " + selectFileResponse.getSW2());
-            System.out.println(selectHcaResponse.getSW1() + " " + selectHcaResponse.getSW2());
-            System.out.println(readBinaryResponse.getSW1() + " " + readBinaryResponse.getSW2());
+            Log.d(TAG, "Select file response: " + selectFileResponse.getSW1() + " " + selectFileResponse.getSW2());
+            Log.d(TAG, "Select hca response: " + selectHcaResponse.getSW1() + " " + selectHcaResponse.getSW2());
+            Log.d(TAG, "Read binary response: " + readBinaryResponse.getSW1() + " " + readBinaryResponse.getSW2());
 
         } catch (CardException e) {
             // Handle card connection or APDU transmission errors
