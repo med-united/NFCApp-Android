@@ -1,4 +1,5 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -6,11 +7,19 @@
     android:padding="16dp"
     tools:context=".MainActivity">
 
-    <TextView
-        android:id="@+id/messageTextView"
+    <Button
+        android:id="@+id/previous_button"
+        style="@style/Widget.MaterialComponents.Button.TextButton.Dialog"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Hello, World!" />
+        android:layout_marginStart="0dp"
+        android:paddingStart="0dp"
+        android:drawablePadding="4dp"
+        android:text="@string/zur_ck"
+        android:textAllCaps="false"
+        android:textColor="#12300D"
+        app:icon="@drawable/ic_arrow_back"
+        app:iconTint="#12300D" />
 
 </LinearLayout>
 
