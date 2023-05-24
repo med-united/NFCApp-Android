@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.nfc.NfcAdapter;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.util.Log;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -12,6 +13,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import org.greenrobot.eventbus.EventBus;
 
 import de.gematik.ti.cardreader.provider.nfc.entities.NfcCardReader;
+import health.medunited.nfcapp_android.artemis.DeviceSubscriber;
 
 public class MainActivity extends AppCompatActivity {
     private static final String TAG = "MyApp";
@@ -25,6 +27,9 @@ public class MainActivity extends AppCompatActivity {
         nfcAdapter = NfcAdapter.getDefaultAdapter(this);
         // Create an instance of NfcCardReader to listen for NFC tag events
         nfcCardReader = new NfcCardReader(nfcAdapter, this);
+
+        DeviceSubscriber.subscribe(Settings.Secure.getString(getContentResolver(),
+                Settings.Secure.ANDROID_ID));
 
         EventBus eventBus = EventBus.getDefault();
         eventBus.register(new PaceKeyEventSubscriber());
