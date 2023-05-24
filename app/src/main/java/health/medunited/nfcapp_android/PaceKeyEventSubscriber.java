@@ -1,8 +1,10 @@
 package health.medunited.nfcapp_android;
 
+import android.util.Log;
+
 import org.greenrobot.eventbus.Subscribe;
 
-import java.io.IOException;
+import java.util.logging.Logger;
 
 import de.gematik.ti.cardreader.provider.api.card.CardException;
 import de.gematik.ti.cardreader.provider.api.card.ICard;
@@ -19,13 +21,16 @@ import de.gematik.ti.openhealthcard.events.response.entities.PaceKey;
 
 public class PaceKeyEventSubscriber {
 
+    private static final Logger log = Logger.getLogger(PaceKeyEventSubscriber.class.getName());
+
+    private static final String TAG = "PaceKey";
+
     @Subscribe
     public void onPaceKeyEvent(RequestPaceKeyEvent event) {
-        // Get the card from the event
+
         ICard card = event.getCard();
 
         IHealthCard healthCard = new HealthCard(card);
-
 
         new TrustedChannelPaceKeyExchange(healthCard, "123123").negotiatePaceKey().subscribe(
                 new Subscriber<PaceKey>() {
@@ -34,18 +39,17 @@ public class PaceKeyEventSubscriber {
                         System.out.println("YES");
                         event.getResponseListener()
                                 .handlePaceKey(paceKey);
-                        test(healthCard, paceKey);
+                        sendMessage(healthCard, paceKey);
                     }
 
                     @Override
                     public void onError(final Throwable t) throws RuntimeException {
-                        System.out.println("NO");
-                        //LOG.error(TAG, "PaceKey negotiation failed! " + t.getMessage());
+                        Log.e(TAG, "PaceKey negotiation failed! " + t.getMessage());
                     }
                 });
     }
 
-    private void test(IHealthCard card, PaceKey paceKey) {
+    private void sendMessage(IHealthCard card, PaceKey paceKey) {
         try {
 
             // Create SecureMessaging instance with the PaceKey
@@ -78,20 +82,5 @@ public class PaceKeyEventSubscriber {
             e.printStackTrace();
         }
     }
-
-    // Mutable wrapper class for PaceKey
-    private static class MutablePaceKey {
-        private PaceKey value;
-
-        public void setValue(PaceKey value) {
-            this.value = value;
-        }
-
-        public PaceKey getValue() {
-            return value;
-        }
-    }
-
-    // Add other event handling methods as needed
 }
 
