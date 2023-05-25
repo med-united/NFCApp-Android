@@ -22,7 +22,7 @@
             android:paddingEnd="0dp"
             android:text="@string/zur_ck"
             android:textAllCaps="false"
-            android:textColor="#12300D"
+            android:textColor="#00463D"
             app:icon="@drawable/ic_arrow_back"
             app:iconPadding="-20dp"
             app:iconTint="#12300D" />
@@ -38,7 +38,7 @@
             android:layout_height="match_parent"
             android:text="@string/hilfe"
             android:textAllCaps="false"
-            android:textColor="#12300D" />
+            android:textColor="#00463D" />
 
     </LinearLayout>
 
@@ -75,7 +75,8 @@
             android:id="@+id/textView3"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginStart="21dp"
+            android:layout_marginStart="20dp"
+            android:layout_marginTop="20dp"
             android:layout_marginBottom="31dp"
             android:text="@string/wie_m_chten_sie_ihr_e_rezept_einl_sen"
             android:textAppearance="@style/TextAppearance.AppCompat.Body1"
@@ -88,7 +89,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="10dp"
-            android:layout_marginTop="34dp"
+            android:layout_marginTop="45dp"
             android:layout_marginEnd="10dp"
             android:layout_marginBottom="123dp"
             app:cardCornerRadius="10dp"
@@ -111,14 +112,21 @@
 
         <Button
             android:id="@+id/button2"
-            android:layout_width="0dp"
-            android:layout_height="0dp"
+            android:layout_width="349dp"
+            android:layout_height="64dp"
             android:layout_marginStart="25dp"
             android:layout_marginEnd="25dp"
             android:layout_marginBottom="214dp"
-            android:text="Button"
+            android:backgroundTint="#00463D"
+            android:text="@string/gesundheitskarte_einlesen"
+            android:textAllCaps="false"
+            android:textSize="16sp"
+            app:icon="@drawable/card"
+            app:iconSize="40dp"
+            app:iconPadding="-34dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintHorizontal_bias="0.0"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/textView3" />
 
