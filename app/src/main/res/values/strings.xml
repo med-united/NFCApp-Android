@@ -1,4 +1,8 @@
 <resources>
     <string name="app_name">NFCApp-Android</string>
     <string name="zur_ck">Zurück</string>
+    <string name="hilfe">Hilfe</string>
+    <string name="schritt_1">SCHRITT 1</string>
+    <string name="e_rezept_einl_sen">E-Rezept einlösen</string>
+    <string name="wie_m_chten_sie_ihr_e_rezept_einl_sen">Wie möchten Sie Ihr E-Rezept einlösen?</string>
 </resources>
