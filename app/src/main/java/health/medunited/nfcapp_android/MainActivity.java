@@ -15,8 +15,7 @@ import org.eclipse.paho.client.mqttv3.MqttException;
 import org.greenrobot.eventbus.EventBus;
 
 import de.gematik.ti.cardreader.provider.nfc.entities.NfcCardReader;
-import health.medunited.nfcapp_android.artemis.CardTerminalPublisher;
-import health.medunited.nfcapp_android.artemis.DeviceSubscriber;
+import health.medunited.nfcapp_android.activities.CanInsertionActivity;
 
 public class MainActivity extends AppCompatActivity {
     private static final String TAG = "MyApp";
