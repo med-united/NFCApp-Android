@@ -40,6 +40,8 @@
 
         <activity android:name=".activities.CanInsertionActivity"></activity>
 
+        <activity android:name=".activities.CardInsertionActivity"></activity>
+
         <service android:name="org.eclipse.paho.android.service.MqttService" />
 
     </application>

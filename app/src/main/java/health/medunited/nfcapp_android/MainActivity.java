@@ -16,6 +16,8 @@ import org.greenrobot.eventbus.EventBus;
 
 import de.gematik.ti.cardreader.provider.nfc.entities.NfcCardReader;
 import health.medunited.nfcapp_android.activities.CanInsertionActivity;
+import health.medunited.nfcapp_android.artemis.CardTerminalPublisher;
+import health.medunited.nfcapp_android.artemis.DeviceSubscriber;
 
 public class MainActivity extends AppCompatActivity {
     private static final String TAG = "MyApp";
@@ -34,8 +36,8 @@ public class MainActivity extends AppCompatActivity {
             startActivity(intent);
         });
 
-        //nfcAdapter = NfcAdapter.getDefaultAdapter(this);
-        // Create an instance of NfcCardReader to listen for NFC tag events
+        nfcAdapter = NfcAdapter.getDefaultAdapter(this);
+
         nfcCardReader = new NfcCardReader(nfcAdapter, this);
 
         DeviceSubscriber.subscribe(Settings.Secure.getString(
