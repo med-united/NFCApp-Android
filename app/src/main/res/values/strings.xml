@@ -8,4 +8,7 @@
     <string name="redeeming">redeeming</string>
     <string name="gesundheitskarte_einlesen">Gesundheitskarte einlesen</string>
     <string name="e_rezept_scannen">E-Rezept scannen</string>
+    <string name="schritt_2">SCHRITT 2</string>
+    <string name="zugangsnummer_eingeben">Zugangsnummer eingeben</string>
+    <string name="ihre_zugangsnummer_finden_sie_in_der_rechten_oberern_ecke_ihrer_gesundheitskarte">Ihre Zugangsnummer finden Sie in der rechten oberern Ecke Ihrer Gesundheitskarte</string>
 </resources>
