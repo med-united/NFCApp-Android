@@ -38,7 +38,7 @@
                 android:resource="@xml/nfc_tech_filter" />
         </activity>
 
-        <activity android:name=".CanInsertionActivity"></activity>
+        <activity android:name=".activities.CanInsertionActivity"></activity>
 
         <service android:name="org.eclipse.paho.android.service.MqttService" />
 
