@@ -19,7 +19,7 @@ import de.gematik.ti.openhealthcard.events.request.RequestPaceKeyEvent;
 import de.gematik.ti.openhealthcard.events.response.entities.PaceKey;
 import health.medunited.nfcapp_android.artemis.CardTerminalPublisher;
 
-public class PaceKeyEventSubscriber {
+public class CardEventSubscriber {
 
     private static final String TAG = "PaceKey";
 
@@ -29,7 +29,7 @@ public class PaceKeyEventSubscriber {
 
     private final String canNumber;
 
-    public PaceKeyEventSubscriber(Context context, String canNumber) {
+    public CardEventSubscriber(Context context, String canNumber) {
         this.context = context;
         this.canNumber = canNumber;
     }

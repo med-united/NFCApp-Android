@@ -6,7 +6,7 @@ import org.eclipse.paho.client.mqttv3.MqttClient;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence;
 
-import health.medunited.nfcapp_android.PaceKeyEventSubscriber;
+import health.medunited.nfcapp_android.CardEventSubscriber;
 
 public class DeviceSubscriber {
     //Change this for your IPv4 address to test it
@@ -28,7 +28,7 @@ public class DeviceSubscriber {
                 Log.d("ACTIVEMQ", "Received message: " + payload);
 
                 //TODO: Put the payload as a parameter
-                PaceKeyEventSubscriber.sendReadBinary();
+                CardEventSubscriber.sendReadBinary();
             });
 
             Log.d("ACTIVEMQ", "Subscribed to queue: " + queue);

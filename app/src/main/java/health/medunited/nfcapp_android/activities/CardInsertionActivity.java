@@ -13,7 +13,7 @@ import org.eclipse.paho.client.mqttv3.MqttException;
 import org.greenrobot.eventbus.EventBus;
 
 import de.gematik.ti.cardreader.provider.nfc.entities.NfcCardReader;
-import health.medunited.nfcapp_android.PaceKeyEventSubscriber;
+import health.medunited.nfcapp_android.CardEventSubscriber;
 import health.medunited.nfcapp_android.R;
 import health.medunited.nfcapp_android.artemis.CardTerminalPublisher;
 import health.medunited.nfcapp_android.artemis.DeviceSubscriber;
@@ -47,7 +47,7 @@ public class CardInsertionActivity extends AppCompatActivity {
         }
 
         EventBus eventBus = EventBus.getDefault();
-        eventBus.register(new PaceKeyEventSubscriber(this, digits));
+        eventBus.register(new CardEventSubscriber(this, digits));
 
         // Add any additional logic or functionality here
     }
