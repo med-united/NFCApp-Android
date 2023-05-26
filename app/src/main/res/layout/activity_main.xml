@@ -106,7 +106,7 @@
                 android:contentDescription="@string/redeeming"
                 tools:layout_editor_absoluteX="15dp"
                 tools:layout_editor_absoluteY="42dp"
-                tools:srcCompat="@drawable/erezept_einlosen" />
+                android:src="@drawable/erezept_einlosen" />
 
         </com.google.android.material.card.MaterialCardView>
 
