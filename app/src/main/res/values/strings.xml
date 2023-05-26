@@ -12,4 +12,8 @@
     <string name="zugangsnummer_eingeben">Zugangsnummer eingeben</string>
     <string name="ihre_zugangsnummer_finden_sie_in_der_rechten_oberern_ecke_ihrer_gesundheitskarte">Ihre Zugangsnummer finden Sie in der rechten oberern Ecke Ihrer Gesundheitskarte</string>
     <string name="weiter">Weiter</string>
+    <string name="schritt_3">SCHRITT 3</string>
+    <string name="karte_scannen">Karte scannen</string>
+    <string name="bitte_gesundheitskarte_auf_das_display_legen">Bitte Gesundheitskarte auf das Display legen</string>
+    <string name="karte_verbinden">Karte verbinden</string>
 </resources>

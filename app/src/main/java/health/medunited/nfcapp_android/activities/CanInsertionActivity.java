@@ -1,8 +1,10 @@
 package health.medunited.nfcapp_android.activities;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.widget.Button;
 import android.widget.EditText;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -24,6 +26,13 @@ public class CanInsertionActivity extends AppCompatActivity {
         digit6 = findViewById(R.id.digit6);
 
         setupTextWatchers();
+
+        Button weiterButton = findViewById(R.id.button5);
+        weiterButton.setOnClickListener(v -> {
+            // Start the CardInsertionActivity
+            Intent intent = new Intent(CanInsertionActivity.this, CardInsertionActivity.class);
+            startActivity(intent);
+        });
 
         // Add any additional logic or functionality here
     }
