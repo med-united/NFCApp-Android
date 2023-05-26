@@ -11,4 +11,5 @@
     <string name="schritt_2">SCHRITT 2</string>
     <string name="zugangsnummer_eingeben">Zugangsnummer eingeben</string>
     <string name="ihre_zugangsnummer_finden_sie_in_der_rechten_oberern_ecke_ihrer_gesundheitskarte">Ihre Zugangsnummer finden Sie in der rechten oberern Ecke Ihrer Gesundheitskarte</string>
+    <string name="weiter">Weiter</string>
 </resources>

@@ -115,7 +115,7 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="133dp"
+        android:layout_height="68dp"
         android:orientation="horizontal">
 
         <Space
@@ -207,6 +207,21 @@
             android:layout_height="wrap_content"
             android:layout_weight="1" />
     </LinearLayout>
+
+    <Button
+        android:id="@+id/button5"
+        android:layout_width="399dp"
+        android:layout_height="69dp"
+        android:layout_marginStart="24dp"
+        android:layout_marginEnd="24dp"
+        android:backgroundTint="#dadada"
+        android:drawableEnd="@drawable/resized"
+        android:gravity="start"
+        android:paddingTop="10dp"
+        android:text="@string/weiter"
+        android:textAllCaps="false"
+        android:textColor="#FFFFFF"
+        android:textSize="18sp" />
 
 </LinearLayout>
 
