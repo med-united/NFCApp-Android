@@ -23,15 +23,13 @@ public class MainActivity extends AppCompatActivity {
     private NfcCardReader nfcCardReader;
     private NfcAdapter nfcAdapter;
 
-    private Button gesundheitskarteButton;
-
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        gesundheitskarteButton = findViewById(R.id.button2);
-        gesundheitskarteButton.setOnClickListener(v -> {
+        Button healthCardButton = findViewById(R.id.button2);
+        healthCardButton.setOnClickListener(v -> {
             // Logic to navigate to the next screen
             Intent intent = new Intent(MainActivity.this, CanInsertionActivity.class);
             startActivity(intent);
