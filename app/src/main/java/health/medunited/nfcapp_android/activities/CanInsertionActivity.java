@@ -1,4 +1,4 @@
-package health.medunited.nfcapp_android;
+package health.medunited.nfcapp_android.activities;
 
 import android.os.Bundle;
 import android.text.Editable;
@@ -6,6 +6,8 @@ import android.text.TextWatcher;
 import android.widget.EditText;
 
 import androidx.appcompat.app.AppCompatActivity;
+
+import health.medunited.nfcapp_android.R;
 
 public class CanInsertionActivity extends AppCompatActivity {
     private EditText digit1, digit2, digit3, digit4, digit5, digit6;
