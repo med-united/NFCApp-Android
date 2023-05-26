@@ -215,7 +215,7 @@
         android:layout_marginStart="24dp"
         android:layout_marginEnd="24dp"
         android:backgroundTint="#dadada"
-        android:drawableEnd="@drawable/resized"
+        android:drawableEnd="@drawable/arrow_forward"
         android:gravity="start"
         android:paddingTop="10dp"
         android:text="@string/weiter"
