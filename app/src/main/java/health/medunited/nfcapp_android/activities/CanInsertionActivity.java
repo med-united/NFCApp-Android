@@ -29,8 +29,21 @@ public class CanInsertionActivity extends AppCompatActivity {
 
         Button weiterButton = findViewById(R.id.button5);
         weiterButton.setOnClickListener(v -> {
+            // Get the entered digits
+            String digit1Value = digit1.getText().toString();
+            String digit2Value = digit2.getText().toString();
+            String digit3Value = digit3.getText().toString();
+            String digit4Value = digit4.getText().toString();
+            String digit5Value = digit5.getText().toString();
+            String digit6Value = digit6.getText().toString();
             // Start the CardInsertionActivity
             Intent intent = new Intent(CanInsertionActivity.this, CardInsertionActivity.class);
+            intent.putExtra("digit1", digit1Value);
+            intent.putExtra("digit2", digit2Value);
+            intent.putExtra("digit3", digit3Value);
+            intent.putExtra("digit4", digit4Value);
+            intent.putExtra("digit5", digit5Value);
+            intent.putExtra("digit6", digit6Value);
             startActivity(intent);
         });
 

@@ -27,8 +27,11 @@ public class PaceKeyEventSubscriber {
 
     private static HealthCard healthCard;
 
-    public PaceKeyEventSubscriber(Context context) {
+    private final String canNumber;
+
+    public PaceKeyEventSubscriber(Context context, String canNumber) {
         this.context = context;
+        this.canNumber = canNumber;
     }
 
     @Subscribe
@@ -41,7 +44,7 @@ public class PaceKeyEventSubscriber {
 
         healthCard = new HealthCard(card);
 
-        new TrustedChannelPaceKeyExchange(healthCard, "123123").negotiatePaceKey().subscribe(
+        new TrustedChannelPaceKeyExchange(healthCard, canNumber).negotiatePaceKey().subscribe(
                 new Subscriber<PaceKey>() {
                     @Override
                     public void onSuccess(final PaceKey paceKey) {

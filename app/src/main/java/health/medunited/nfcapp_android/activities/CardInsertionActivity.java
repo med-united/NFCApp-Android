@@ -22,10 +22,15 @@ public class CardInsertionActivity extends AppCompatActivity {
 
     private NfcCardReader nfcCardReader;
     private NfcAdapter nfcAdapter;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_card_insert);
+
+        // Extract the entered digits from the bundle
+        Bundle enteredDigits = getIntent().getExtras();
+        String digits = combineDigits(enteredDigits);
 
         nfcAdapter = NfcAdapter.getDefaultAdapter(this);
 
@@ -42,11 +47,10 @@ public class CardInsertionActivity extends AppCompatActivity {
         }
 
         EventBus eventBus = EventBus.getDefault();
-        eventBus.register(new PaceKeyEventSubscriber(this));
+        eventBus.register(new PaceKeyEventSubscriber(this, digits));
 
         // Add any additional logic or functionality here
     }
-
 
     @Override
     protected void onResume() {
@@ -72,5 +76,14 @@ public class CardInsertionActivity extends AppCompatActivity {
         if (nfcAdapter != null) {
             nfcAdapter.disableForegroundDispatch(this);
         }
+    }
+
+    private String combineDigits(Bundle digitsBundle) {
+        return digitsBundle.getString("digit1") +
+                digitsBundle.getString("digit2") +
+                digitsBundle.getString("digit3") +
+                digitsBundle.getString("digit4") +
+                digitsBundle.getString("digit5") +
+                digitsBundle.getString("digit6");
     }
 }
