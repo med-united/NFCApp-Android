@@ -1,6 +1,7 @@
 package health.medunited.nfcapp_android.activities;
 
 import android.content.Intent;
+import android.graphics.Color;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -8,6 +9,7 @@ import android.widget.Button;
 import android.widget.EditText;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 
 import health.medunited.nfcapp_android.R;
 
@@ -169,6 +171,10 @@ public class CanInsertionActivity extends AppCompatActivity {
                 isDigitEntered(digit6);
 
         continueButton.setEnabled(digitsEntered);
+
+        if (digitsEntered) {
+            continueButton.setBackgroundColor(Color.parseColor("#00463D"));
+        }
     }
 
     private boolean isDigitEntered(EditText editText) {
