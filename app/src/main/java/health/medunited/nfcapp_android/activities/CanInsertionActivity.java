@@ -13,6 +13,7 @@ import health.medunited.nfcapp_android.R;
 
 public class CanInsertionActivity extends AppCompatActivity {
     private EditText digit1, digit2, digit3, digit4, digit5, digit6;
+    private Button continueButton;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -27,8 +28,9 @@ public class CanInsertionActivity extends AppCompatActivity {
 
         setupTextWatchers();
 
-        Button weiterButton = findViewById(R.id.button5);
-        weiterButton.setOnClickListener(v -> {
+        continueButton = findViewById(R.id.button5);
+        continueButton.setEnabled(false);
+        continueButton.setOnClickListener(v -> {
             // Get the entered digits
             String digit1Value = digit1.getText().toString();
             String digit2Value = digit2.getText().toString();
@@ -65,6 +67,7 @@ public class CanInsertionActivity extends AppCompatActivity {
 
             @Override
             public void afterTextChanged(Editable s) {
+                enableContinueButtonIfDigitsEntered();
             }
         });
 
@@ -82,6 +85,7 @@ public class CanInsertionActivity extends AppCompatActivity {
 
             @Override
             public void afterTextChanged(Editable s) {
+                enableContinueButtonIfDigitsEntered();
             }
         });
 
@@ -99,6 +103,7 @@ public class CanInsertionActivity extends AppCompatActivity {
 
             @Override
             public void afterTextChanged(Editable s) {
+                enableContinueButtonIfDigitsEntered();
             }
         });
 
@@ -116,6 +121,7 @@ public class CanInsertionActivity extends AppCompatActivity {
 
             @Override
             public void afterTextChanged(Editable s) {
+                enableContinueButtonIfDigitsEntered();
             }
         });
 
@@ -133,7 +139,40 @@ public class CanInsertionActivity extends AppCompatActivity {
 
             @Override
             public void afterTextChanged(Editable s) {
+                enableContinueButtonIfDigitsEntered();
             }
         });
+
+        digit6.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                // No implementation needed
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                enableContinueButtonIfDigitsEntered();
+            }
+        });
+    }
+
+    private void enableContinueButtonIfDigitsEntered() {
+        boolean digitsEntered = isDigitEntered(digit1) &&
+                isDigitEntered(digit2) &&
+                isDigitEntered(digit3) &&
+                isDigitEntered(digit4) &&
+                isDigitEntered(digit5) &&
+                isDigitEntered(digit6);
+
+        continueButton.setEnabled(digitsEntered);
+    }
+
+    private boolean isDigitEntered(EditText editText) {
+        String digit = editText.getText().toString().trim();
+        return !digit.isEmpty();
     }
 }
