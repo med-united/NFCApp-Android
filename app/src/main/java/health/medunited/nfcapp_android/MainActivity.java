@@ -22,12 +22,21 @@ public class MainActivity extends AppCompatActivity {
     private NfcCardReader nfcCardReader;
     private NfcAdapter nfcAdapter;
 
+    private Button gesundheitskarteButton;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        nfcAdapter = NfcAdapter.getDefaultAdapter(this);
+        gesundheitskarteButton = findViewById(R.id.button2);
+        gesundheitskarteButton.setOnClickListener(v -> {
+            // Logic to navigate to the next screen
+            Intent intent = new Intent(MainActivity.this, CanInsertionActivity.class);
+            startActivity(intent);
+        });
+
+        //nfcAdapter = NfcAdapter.getDefaultAdapter(this);
         // Create an instance of NfcCardReader to listen for NFC tag events
         nfcCardReader = new NfcCardReader(nfcAdapter, this);
 
