@@ -29,14 +29,27 @@ jobs:
       - name: Run Tests
         run: bundle exec fastlane test
 
+      #- name: Decode Keystore File
+      #  uses: timheuer/base64-to-file@v1
+      #  id: android_keystore
+      #  with:
+      #      fileName: "android_keystore.keystore"
+      #      encodedString: ${{ secrets.KEYSTORE_FILE }}
+
       - name: Build APK
         run: bundle exec fastlane deploy
+      #  env:
+      #    KEYSTORE_FILE: ${{ steps.android_keystore.outputs.filePath }}
+      #    STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+      #    KEY_ALIAS: ${{ secrets.KEY_ALIAS}}
+      #    KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+
 
       - name: Upload APK
         uses: actions/upload-artifact@v1
         with:
           name: NFCApp
-          path: app/build/outputs/apk/release/app-release-unsigned.apk
+          path: app/build/outputs/apk/debug/app-debug.apk
 
   release:
     name: Release APK
@@ -62,6 +75,6 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           upload_url: ${{ steps.create_release.outputs.upload_url }}
-          asset_path: NFCApp/app-release-unsigned.apk
+          asset_path: NFCApp/app-debug.apk
           asset_name: ${{ github.event.repository.name }}.apk
           asset_content_type: application/zip

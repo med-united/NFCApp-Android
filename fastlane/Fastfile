@@ -10,7 +10,21 @@ platform :android do
     lane :deploy do
         gradle(
              task: "assemble",
-             build_type: "release"
+             build_type: "debug",
+             #properties:{
+             #   "android.injected.signing.store.file" => ENV["KEYSTORE_FILE"],
+             #   "android.injected.signing.store.password" => ENV["STORE_PASSWORD"],
+             #   "android.injected.signing.key.alias" => ENV["KEY_ALIAS"],
+             #   "android.injected.signing.key.password" => ENV["KEY_PASSWORD"],
+             #}
            )
+        #upload_to_play_store(
+        #    json_key: ENV["ANDROID_JSON_KEY_FILE"],
+        #    track: "internal",
+        #    skip_upload_metadata: true,
+        #    skip_upload_changelogs: true,
+        #    skip_upload_images: true,
+        #   skip_upload_screenshots: true
+        #)
         end
 end
