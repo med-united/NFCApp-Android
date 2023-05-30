@@ -15,7 +15,6 @@ import org.greenrobot.eventbus.EventBus;
 
 import de.gematik.ti.cardreader.provider.nfc.entities.NfcCardReader;
 import health.medunited.nfcapp_android.CardEventSubscriber;
-import health.medunited.nfcapp_android.MainActivity;
 import health.medunited.nfcapp_android.R;
 import health.medunited.nfcapp_android.artemis.CardTerminalPublisher;
 import health.medunited.nfcapp_android.artemis.DeviceSubscriber;
