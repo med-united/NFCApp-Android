@@ -1,0 +1,89 @@
+package health.medunited.nfcapp_android.activities;
+
+import android.app.PendingIntent;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.nfc.NfcAdapter;
+import android.os.Bundle;
+import android.provider.Settings;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import org.eclipse.paho.client.mqttv3.MqttException;
+import org.greenrobot.eventbus.EventBus;
+
+import de.gematik.ti.cardreader.provider.nfc.entities.NfcCardReader;
+import health.medunited.nfcapp_android.CardEventSubscriber;
+import health.medunited.nfcapp_android.R;
+import health.medunited.nfcapp_android.artemis.CardTerminalPublisher;
+import health.medunited.nfcapp_android.artemis.DeviceSubscriber;
+
+public class CardInsertionActivity extends AppCompatActivity {
+
+    private NfcCardReader nfcCardReader;
+    private NfcAdapter nfcAdapter;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_card_insert);
+
+        // Extract the entered digits from the bundle
+        Bundle enteredDigits = getIntent().getExtras();
+        String digits = combineDigits(enteredDigits);
+
+        nfcAdapter = NfcAdapter.getDefaultAdapter(this);
+
+        nfcCardReader = new NfcCardReader(nfcAdapter, this);
+
+        DeviceSubscriber.subscribe(Settings.Secure.getString(
+                getContentResolver(), Settings.Secure.ANDROID_ID));
+
+        try {
+            CardTerminalPublisher.sendFUMessage(Settings.Secure.getString(
+                    getContentResolver(), Settings.Secure.ANDROID_ID));
+        } catch (MqttException e) {
+            throw new RuntimeException(e);
+        }
+
+        EventBus eventBus = EventBus.getDefault();
+        eventBus.register(new CardEventSubscriber(this, digits));
+
+        // Add any additional logic or functionality here
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+
+        if (nfcAdapter != null) {
+            Intent intent = getIntent();
+            if (intent != null) {
+                onNewIntent(intent);
+            }
+            IntentFilter tagDetected = new IntentFilter(NfcAdapter.ACTION_TAG_DISCOVERED);
+            IntentFilter[] filters = new IntentFilter[]{tagDetected};
+            PendingIntent pendingIntent = PendingIntent.getActivity(
+                    this, 0, new Intent(this, getClass()).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE);
+            nfcAdapter.enableForegroundDispatch(this, pendingIntent, filters, null);
+        }
+    }
+
+    @Override
+    protected void onPause() {
+        super.onPause();
+        // Disable foreground dispatch when the activity is paused
+        if (nfcAdapter != null) {
+            nfcAdapter.disableForegroundDispatch(this);
+        }
+    }
+
+    private String combineDigits(Bundle digitsBundle) {
+        return digitsBundle.getString("digit1") +
+                digitsBundle.getString("digit2") +
+                digitsBundle.getString("digit3") +
+                digitsBundle.getString("digit4") +
+                digitsBundle.getString("digit5") +
+                digitsBundle.getString("digit6");
+    }
+}

@@ -1,0 +1,183 @@
+package health.medunited.nfcapp_android.activities;
+
+import android.content.Intent;
+import android.graphics.Color;
+import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.widget.Button;
+import android.widget.EditText;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import health.medunited.nfcapp_android.R;
+
+public class CanInsertionActivity extends AppCompatActivity {
+    private EditText digit1, digit2, digit3, digit4, digit5, digit6;
+    private Button continueButton;
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_can_insert);
+
+        digit1 = findViewById(R.id.digit1);
+        digit2 = findViewById(R.id.digit2);
+        digit3 = findViewById(R.id.digit3);
+        digit4 = findViewById(R.id.digit4);
+        digit5 = findViewById(R.id.digit5);
+        digit6 = findViewById(R.id.digit6);
+
+        setupTextWatchers();
+
+        continueButton = findViewById(R.id.button5);
+        continueButton.setEnabled(false);
+        continueButton.setOnClickListener(v -> {
+            // Get the entered digits
+            String digit1Value = digit1.getText().toString();
+            String digit2Value = digit2.getText().toString();
+            String digit3Value = digit3.getText().toString();
+            String digit4Value = digit4.getText().toString();
+            String digit5Value = digit5.getText().toString();
+            String digit6Value = digit6.getText().toString();
+            // Start the CardInsertionActivity
+            Intent intent = new Intent(CanInsertionActivity.this, CardInsertionActivity.class);
+            intent.putExtra("digit1", digit1Value);
+            intent.putExtra("digit2", digit2Value);
+            intent.putExtra("digit3", digit3Value);
+            intent.putExtra("digit4", digit4Value);
+            intent.putExtra("digit5", digit5Value);
+            intent.putExtra("digit6", digit6Value);
+            startActivity(intent);
+        });
+
+        // Add any additional logic or functionality here
+    }
+
+    private void setupTextWatchers() {
+        digit1.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                if (s.length() == 1) {
+                    digit2.requestFocus();
+                }
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                enableContinueButtonIfDigitsEntered();
+            }
+        });
+
+        digit2.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                if (s.length() == 1) {
+                    digit3.requestFocus();
+                }
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                enableContinueButtonIfDigitsEntered();
+            }
+        });
+
+        digit3.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                if (s.length() == 1) {
+                    digit4.requestFocus();
+                }
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                enableContinueButtonIfDigitsEntered();
+            }
+        });
+
+        digit4.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                if (s.length() == 1) {
+                    digit5.requestFocus();
+                }
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                enableContinueButtonIfDigitsEntered();
+            }
+        });
+
+        digit5.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                if (s.length() == 1) {
+                    digit6.requestFocus();
+                }
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                enableContinueButtonIfDigitsEntered();
+            }
+        });
+
+        digit6.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+                // No implementation needed
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                enableContinueButtonIfDigitsEntered();
+            }
+        });
+    }
+
+    private void enableContinueButtonIfDigitsEntered() {
+        boolean digitsEntered = isDigitEntered(digit1) &&
+                isDigitEntered(digit2) &&
+                isDigitEntered(digit3) &&
+                isDigitEntered(digit4) &&
+                isDigitEntered(digit5) &&
+                isDigitEntered(digit6);
+
+        continueButton.setEnabled(digitsEntered);
+
+        if (digitsEntered) {
+            continueButton.setBackgroundColor(Color.parseColor("#00463D"));
+        }
+    }
+
+    private boolean isDigitEntered(EditText editText) {
+        String digit = editText.getText().toString().trim();
+        return !digit.isEmpty();
+    }
+}
