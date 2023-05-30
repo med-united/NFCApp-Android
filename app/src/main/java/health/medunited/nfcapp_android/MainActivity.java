@@ -21,6 +21,11 @@ public class MainActivity extends AppCompatActivity {
             Intent intent = new Intent(MainActivity.this, CanInsertionActivity.class);
             startActivity(intent);
         });
+
+        Button previousButton = findViewById(R.id.previous_button);
+        previousButton.setOnClickListener(v -> {
+            finishAndRemoveTask();
+        });
     }
 }
 

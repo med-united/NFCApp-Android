@@ -10,6 +10,7 @@ import android.widget.EditText;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import health.medunited.nfcapp_android.MainActivity;
 import health.medunited.nfcapp_android.R;
 
 public class CanInsertionActivity extends AppCompatActivity {
@@ -51,6 +52,13 @@ public class CanInsertionActivity extends AppCompatActivity {
         });
 
         // Add any additional logic or functionality here
+
+        // Go back to MainActivity
+        Button previousButton = findViewById(R.id.previous_button);
+        previousButton.setOnClickListener(v -> {
+            Intent intent = new Intent(CanInsertionActivity.this, MainActivity.class);
+            startActivity(intent);
+        });
     }
 
     private void setupTextWatchers() {

@@ -6,6 +6,7 @@ import android.content.IntentFilter;
 import android.nfc.NfcAdapter;
 import android.os.Bundle;
 import android.provider.Settings;
+import android.widget.Button;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -14,6 +15,7 @@ import org.greenrobot.eventbus.EventBus;
 
 import de.gematik.ti.cardreader.provider.nfc.entities.NfcCardReader;
 import health.medunited.nfcapp_android.CardEventSubscriber;
+import health.medunited.nfcapp_android.MainActivity;
 import health.medunited.nfcapp_android.R;
 import health.medunited.nfcapp_android.artemis.CardTerminalPublisher;
 import health.medunited.nfcapp_android.artemis.DeviceSubscriber;
@@ -50,6 +52,14 @@ public class CardInsertionActivity extends AppCompatActivity {
         eventBus.register(new CardEventSubscriber(this, digits));
 
         // Add any additional logic or functionality here
+
+        // Go back to MainActivity
+        Button previousButton = findViewById(R.id.previous_button);
+        previousButton.setOnClickListener(v -> {
+            Intent intent = new Intent(CardInsertionActivity.this, CanInsertionActivity.class);
+            startActivity(intent);
+        });
+
     }
 
     @Override
