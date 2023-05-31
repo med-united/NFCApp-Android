@@ -99,4 +99,3 @@ public class CanInsertionActivityTest {
         Mockito.verify(activity).startActivity(expectedIntent);
     }
 }
-
