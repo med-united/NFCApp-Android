@@ -18,6 +18,7 @@ import de.gematik.ti.healthcardaccess.operation.Subscriber;
 import de.gematik.ti.openhealthcard.events.request.RequestPaceKeyEvent;
 import de.gematik.ti.openhealthcard.events.response.entities.PaceKey;
 import health.medunited.nfcapp_android.artemis.CardTerminalPublisher;
+import health.medunited.nfcapp_android.codec.Message;
 
 public class CardEventSubscriber {
 
@@ -59,18 +60,16 @@ public class CardEventSubscriber {
                 });
     }
 
-    public static void sendSelectFile() {
+    public static void sendCommand(byte[] sicctWithApduMessage) {
         try {
             // Open a basic channel
             ICardChannel channel = healthCard.getCurrentCardChannel();
 
-            byte[] selectFiledata = new byte[]{(byte) -46, (byte) 118, (byte) 0, (byte) 1, (byte) 68, (byte) -128, (byte) 0};
+            CommandApdu command = unwrapCommandApdu(sicctWithApduMessage);
 
-            CommandApdu selectFileCommand = new CommandApdu(0x00, 0xA4, 0x04, 12, selectFiledata);
+            IResponseApdu response = channel.transmit(command);
 
-            IResponseApdu selectFileResponse = channel.transmit(selectFileCommand);
-
-            Log.d(TAG, "Select file response: " + selectFileResponse.getSW1() + " " + selectFileResponse.getSW2());
+            Log.d(TAG, "Command response: " + response.getSW1() + " " + response.getSW2());
 
         } catch (CardException e) {
             // Handle card connection or APDU transmission errors
@@ -78,37 +77,15 @@ public class CardEventSubscriber {
         }
     }
 
-    public static void sendSelectHca() {
-        try {
-            // Open a basic channel
-            ICardChannel channel = healthCard.getCurrentCardChannel();
-
-            byte[] selectHcaData = new byte[]{(byte) -46, (byte) 118, (byte) 0, (byte) 0, (byte) 1, (byte) 2};
-            CommandApdu selectHcaCommand = new CommandApdu(0x00, 0xA4, 0x04, 12, selectHcaData);
-            IResponseApdu selectHcaResponse = channel.transmit(selectHcaCommand);
-
-            Log.d(TAG, "Select hca response: " + selectHcaResponse.getSW1() + " " + selectHcaResponse.getSW2());
-
-        } catch (CardException e) {
-            // Handle card connection or APDU transmission errors
-            e.printStackTrace();
-        }
-    }
-
-    public static void sendReadBinary() {
-        try {
-            // Open a basic channel
-            ICardChannel channel = healthCard.getCurrentCardChannel();
-
-            CommandApdu readBinaryCommand = new CommandApdu(0x00, 0xB0, 0x81,
-                    0x00, 0xFF);
-            IResponseApdu readBinaryResponse = channel.transmit(readBinaryCommand);
-
-            Log.d(TAG, "Read binary response: " + readBinaryResponse.getSW1() + " " + readBinaryResponse.getSW2());
-
-        } catch (CardException e) {
-            // Handle card connection or APDU transmission errors
-            e.printStackTrace();
+    private static CommandApdu unwrapCommandApdu(byte[] sicctWithApduMessage) {
+        Message message = new Message(sicctWithApduMessage);
+        byte[] apduMessage = message.getBody();
+        // READ BINARY
+        if (message.getP1() == (byte) 0x81) {
+            return new CommandApdu(apduMessage[0] & 0xFF, apduMessage[1] & 0xFF, apduMessage[2] & 0xFF, apduMessage[3] & 0xFF, sicctWithApduMessage[4] & 0xFF);
+        } else {
+            // GET FILE ROOT OR GET HCA
+            return new CommandApdu(apduMessage[0] & 0xFF, apduMessage[1] & 0xFF, apduMessage[2] & 0xFF, apduMessage[3] & 0xFF, message.getAPDUData());
         }
     }
 }
