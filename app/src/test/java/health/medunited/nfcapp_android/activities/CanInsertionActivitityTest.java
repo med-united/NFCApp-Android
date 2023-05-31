@@ -1,6 +1,7 @@
 package health.medunited.nfcapp_android.activities;
 
 import android.content.Intent;
+import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
 
@@ -10,6 +11,7 @@ import org.junit.runner.RunWith;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.MockitoJUnitRunner;
+import health.medunited.nfcapp_android.R;
 
 @RunWith(MockitoJUnitRunner.class)
 public class CanInsertionActivityTest {
