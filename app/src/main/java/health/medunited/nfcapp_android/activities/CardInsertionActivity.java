@@ -15,6 +15,7 @@ import org.greenrobot.eventbus.EventBus;
 
 import de.gematik.ti.cardreader.provider.nfc.control.NfcCardChecker;
 import de.gematik.ti.cardreader.provider.nfc.entities.NfcCardReader;
+import health.medunited.nfcapp_android.egk.CardAbsentEventSubscriber;
 import health.medunited.nfcapp_android.egk.CardCommandHandler;
 import health.medunited.nfcapp_android.egk.CardPresentEventSubscriber;
 import health.medunited.nfcapp_android.R;
@@ -31,6 +32,8 @@ public class CardInsertionActivity extends AppCompatActivity {
 
     private CardPresentEventSubscriber cardPresentEventSubscriber;
 
+    private CardAbsentEventSubscriber cardAbsentEventSubscriber;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -40,36 +43,18 @@ public class CardInsertionActivity extends AppCompatActivity {
         Bundle enteredDigits = getIntent().getExtras();
         String digits = combineDigits(enteredDigits);
 
-        nfcAdapter = NfcAdapter.getDefaultAdapter(this);
-
-        nfcCardReader = new NfcCardReader(nfcAdapter, this);
-
-        nfcCardChecker = new NfcCardChecker(nfcCardReader);
-
-        cardCommandHandler = new CardCommandHandler(this, digits);
-
-        cardPresentEventSubscriber = new CardPresentEventSubscriber();
-
-        EventBus eventBus = EventBus.getDefault();
-        eventBus.register(cardCommandHandler);
-        eventBus.register(cardPresentEventSubscriber);
-
-        DeviceSubscriber.subscribe(Settings.Secure.getString(
-                getContentResolver(), Settings.Secure.ANDROID_ID));
+        initializeNfcAdapter();
+        initializeCardReader();
+        initializeEventBus(digits);
+        subscribeToDeviceEvents();
 
         try {
-            CardTerminalPublisher.sendFUMessage(Settings.Secure.getString(
-                    getContentResolver(), Settings.Secure.ANDROID_ID));
+            publishDeviceFUMessage();
         } catch (MqttException e) {
             throw new RuntimeException(e);
         }
 
-        // Go back to MainActivity
-        Button previousButton = findViewById(R.id.previous_button);
-        previousButton.setOnClickListener(v -> {
-            Intent intent = new Intent(CardInsertionActivity.this, CanInsertionActivity.class);
-            startActivity(intent);
-        });
+        setupPreviousButton();
 
     }
 
@@ -106,6 +91,7 @@ public class CardInsertionActivity extends AppCompatActivity {
         EventBus eventBus = EventBus.getDefault();
         eventBus.unregister(cardCommandHandler);
         eventBus.unregister(cardPresentEventSubscriber);
+        eventBus.unregister(cardAbsentEventSubscriber);
     }
 
     private String combineDigits(Bundle digitsBundle) {
@@ -115,5 +101,42 @@ public class CardInsertionActivity extends AppCompatActivity {
                 digitsBundle.getString("digit4") +
                 digitsBundle.getString("digit5") +
                 digitsBundle.getString("digit6");
+    }
+
+    private void initializeNfcAdapter() {
+        nfcAdapter = NfcAdapter.getDefaultAdapter(this);
+    }
+
+    private void initializeCardReader() {
+        nfcCardReader = new NfcCardReader(nfcAdapter, this);
+        nfcCardChecker = new NfcCardChecker(nfcCardReader);
+    }
+
+    private void initializeEventBus(String digits) {
+        cardCommandHandler = new CardCommandHandler(this, digits);
+        cardPresentEventSubscriber = new CardPresentEventSubscriber();
+        cardAbsentEventSubscriber = new CardAbsentEventSubscriber();
+        EventBus eventBus = EventBus.getDefault();
+        eventBus.register(cardCommandHandler);
+        eventBus.register(cardPresentEventSubscriber);
+        eventBus.register(cardAbsentEventSubscriber);
+    }
+
+    private void subscribeToDeviceEvents() {
+        DeviceSubscriber.subscribe(Settings.Secure.getString(
+                getContentResolver(), Settings.Secure.ANDROID_ID));
+    }
+
+    private void publishDeviceFUMessage() throws MqttException {
+        CardTerminalPublisher.sendFUMessage(Settings.Secure.getString(
+                getContentResolver(), Settings.Secure.ANDROID_ID));
+    }
+
+    private void setupPreviousButton() {
+        Button previousButton = findViewById(R.id.previous_button);
+        previousButton.setOnClickListener(v -> {
+            Intent intent = new Intent(CardInsertionActivity.this, CanInsertionActivity.class);
+            startActivity(intent);
+        });
     }
 }
