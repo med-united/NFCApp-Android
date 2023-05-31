@@ -59,24 +59,51 @@ public class CardEventSubscriber {
                 });
     }
 
-    public static void sendReadBinary() {
+    public static void sendSelectFile() {
         try {
             // Open a basic channel
             ICardChannel channel = healthCard.getCurrentCardChannel();
 
             byte[] selectFiledata = new byte[]{(byte) -46, (byte) 118, (byte) 0, (byte) 1, (byte) 68, (byte) -128, (byte) 0};
-            byte[] selectHcaData = new byte[]{(byte) -46, (byte) 118, (byte) 0, (byte) 0, (byte) 1, (byte) 2};
+
             CommandApdu selectFileCommand = new CommandApdu(0x00, 0xA4, 0x04, 12, selectFiledata);
-            CommandApdu selectHcaCommand = new CommandApdu(0x00, 0xA4, 0x04, 12, selectHcaData);
-            CommandApdu readBinaryCommand = new CommandApdu(0x00, 0xB0, 0x81,
-                    0x00, 0xFF);
 
             IResponseApdu selectFileResponse = channel.transmit(selectFileCommand);
-            IResponseApdu selectHcaResponse = channel.transmit(selectHcaCommand);
-            IResponseApdu readBinaryResponse = channel.transmit(readBinaryCommand);
 
             Log.d(TAG, "Select file response: " + selectFileResponse.getSW1() + " " + selectFileResponse.getSW2());
+
+        } catch (CardException e) {
+            // Handle card connection or APDU transmission errors
+            e.printStackTrace();
+        }
+    }
+
+    public static void sendSelectHca() {
+        try {
+            // Open a basic channel
+            ICardChannel channel = healthCard.getCurrentCardChannel();
+
+            byte[] selectHcaData = new byte[]{(byte) -46, (byte) 118, (byte) 0, (byte) 0, (byte) 1, (byte) 2};
+            CommandApdu selectHcaCommand = new CommandApdu(0x00, 0xA4, 0x04, 12, selectHcaData);
+            IResponseApdu selectHcaResponse = channel.transmit(selectHcaCommand);
+
             Log.d(TAG, "Select hca response: " + selectHcaResponse.getSW1() + " " + selectHcaResponse.getSW2());
+
+        } catch (CardException e) {
+            // Handle card connection or APDU transmission errors
+            e.printStackTrace();
+        }
+    }
+
+    public static void sendReadBinary() {
+        try {
+            // Open a basic channel
+            ICardChannel channel = healthCard.getCurrentCardChannel();
+
+            CommandApdu readBinaryCommand = new CommandApdu(0x00, 0xB0, 0x81,
+                    0x00, 0xFF);
+            IResponseApdu readBinaryResponse = channel.transmit(readBinaryCommand);
+
             Log.d(TAG, "Read binary response: " + readBinaryResponse.getSW1() + " " + readBinaryResponse.getSW2());
 
         } catch (CardException e) {

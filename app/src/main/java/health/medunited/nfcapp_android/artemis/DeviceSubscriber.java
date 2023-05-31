@@ -7,6 +7,8 @@ import org.eclipse.paho.client.mqttv3.MqttConnectOptions;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence;
 
+import java.util.Arrays;
+
 import health.medunited.nfcapp_android.CardEventSubscriber;
 
 public class DeviceSubscriber {
@@ -29,9 +31,11 @@ public class DeviceSubscriber {
 
             client.subscribe(queue, (q, message) -> {
                 String payload = new String(message.getPayload());
-                Log.d("ACTIVEMQ", "Received message: " + payload);
+                Log.d("ACTIVEMQ", "Received message: " + Arrays.toString(payload.getBytes()));
 
-                //TODO: Put the payload as a parameter
+                //TODO: Put the payload as a parameter and decide which case to use
+                CardEventSubscriber.sendSelectFile();
+                CardEventSubscriber.sendSelectHca();
                 CardEventSubscriber.sendReadBinary();
             });
 
