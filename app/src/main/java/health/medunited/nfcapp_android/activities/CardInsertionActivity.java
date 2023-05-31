@@ -13,16 +13,23 @@ import androidx.appcompat.app.AppCompatActivity;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import org.greenrobot.eventbus.EventBus;
 
+import de.gematik.ti.cardreader.provider.nfc.control.NfcCardChecker;
 import de.gematik.ti.cardreader.provider.nfc.entities.NfcCardReader;
-import health.medunited.nfcapp_android.CardEventSubscriber;
+import health.medunited.nfcapp_android.egk.CardCommandHandler;
+import health.medunited.nfcapp_android.egk.CardPresentEventSubscriber;
 import health.medunited.nfcapp_android.R;
 import health.medunited.nfcapp_android.artemis.CardTerminalPublisher;
 import health.medunited.nfcapp_android.artemis.DeviceSubscriber;
 
 public class CardInsertionActivity extends AppCompatActivity {
-
     private NfcCardReader nfcCardReader;
     private NfcAdapter nfcAdapter;
+
+    private NfcCardChecker nfcCardChecker;
+
+    private CardCommandHandler cardCommandHandler;
+
+    private CardPresentEventSubscriber cardPresentEventSubscriber;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -37,6 +44,16 @@ public class CardInsertionActivity extends AppCompatActivity {
 
         nfcCardReader = new NfcCardReader(nfcAdapter, this);
 
+        nfcCardChecker = new NfcCardChecker(nfcCardReader);
+
+        cardCommandHandler = new CardCommandHandler(this, digits);
+
+        cardPresentEventSubscriber = new CardPresentEventSubscriber();
+
+        EventBus eventBus = EventBus.getDefault();
+        eventBus.register(cardCommandHandler);
+        eventBus.register(cardPresentEventSubscriber);
+
         DeviceSubscriber.subscribe(Settings.Secure.getString(
                 getContentResolver(), Settings.Secure.ANDROID_ID));
 
@@ -46,11 +63,6 @@ public class CardInsertionActivity extends AppCompatActivity {
         } catch (MqttException e) {
             throw new RuntimeException(e);
         }
-
-        EventBus eventBus = EventBus.getDefault();
-        eventBus.register(new CardEventSubscriber(this, digits));
-
-        // Add any additional logic or functionality here
 
         // Go back to MainActivity
         Button previousButton = findViewById(R.id.previous_button);
@@ -85,6 +97,15 @@ public class CardInsertionActivity extends AppCompatActivity {
         if (nfcAdapter != null) {
             nfcAdapter.disableForegroundDispatch(this);
         }
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        // Unregister the event subscribers when the activity is destroyed
+        EventBus eventBus = EventBus.getDefault();
+        eventBus.unregister(cardCommandHandler);
+        eventBus.unregister(cardPresentEventSubscriber);
     }
 
     private String combineDigits(Bundle digitsBundle) {

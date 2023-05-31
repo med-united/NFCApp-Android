@@ -1,4 +1,4 @@
-package health.medunited.nfcapp_android;
+package health.medunited.nfcapp_android.egk;
 
 import android.content.Context;
 import android.provider.Settings;
@@ -20,7 +20,7 @@ import de.gematik.ti.openhealthcard.events.response.entities.PaceKey;
 import health.medunited.nfcapp_android.artemis.CardTerminalPublisher;
 import health.medunited.nfcapp_android.codec.Message;
 
-public class CardEventSubscriber {
+public class CardCommandHandler {
 
     private static final String TAG = "PaceKey";
 
@@ -30,7 +30,7 @@ public class CardEventSubscriber {
 
     private final String canNumber;
 
-    public CardEventSubscriber(Context context, String canNumber) {
+    public CardCommandHandler(Context context, String canNumber) {
         this.context = context;
         this.canNumber = canNumber;
     }

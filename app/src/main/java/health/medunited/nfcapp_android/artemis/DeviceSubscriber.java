@@ -10,7 +10,7 @@ import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
 import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence;
 
-import health.medunited.nfcapp_android.CardEventSubscriber;
+import health.medunited.nfcapp_android.egk.CardCommandHandler;
 
 public class DeviceSubscriber {
     static String broker = "tcp://localhost:1883";
@@ -39,7 +39,7 @@ public class DeviceSubscriber {
 
                 @Override
                 public void messageArrived(String topic, MqttMessage message) {
-                    CardEventSubscriber.sendCommand(message.getPayload());
+                    CardCommandHandler.sendCommand(message.getPayload());
                 }
 
                 @Override
