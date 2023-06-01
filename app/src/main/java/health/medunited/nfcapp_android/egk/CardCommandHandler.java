@@ -1,13 +1,8 @@
 package health.medunited.nfcapp_android.egk;
 
-import android.content.Context;
-import android.provider.Settings;
 import android.util.Log;
-
-import org.eclipse.paho.client.mqttv3.MqttException;
 import org.greenrobot.eventbus.Subscribe;
 
-import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import de.gematik.ti.cardreader.provider.api.card.CardException;
@@ -20,7 +15,6 @@ import de.gematik.ti.healthcardaccess.HealthCard;
 import de.gematik.ti.healthcardaccess.operation.Subscriber;
 import de.gematik.ti.openhealthcard.events.request.RequestPaceKeyEvent;
 import de.gematik.ti.openhealthcard.events.response.entities.PaceKey;
-import health.medunited.nfcapp_android.artemis.CardTerminalPublisher;
 import health.medunited.nfcapp_android.codec.Message;
 
 public class CardCommandHandler {
@@ -58,7 +52,6 @@ public class CardCommandHandler {
                         Log.e(TAG, "PaceKey negotiation failed! " + t.getMessage());
                     }
                 });
-
     }
 
     public static void sendCommand(byte[] sicctWithApduMessage) {

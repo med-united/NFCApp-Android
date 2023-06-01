@@ -1,5 +1,6 @@
 package health.medunited.nfcapp_android.activities;
 
+import android.app.Dialog;
 import android.app.PendingIntent;
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -30,6 +31,7 @@ public class CardInsertionActivity extends AppCompatActivity {
     private static final Logger log = Logger.getLogger(CardInsertionActivity.class.getName());
 
     private NfcCardReader nfcCardReader;
+
     private NfcAdapter nfcAdapter;
 
     private NfcCardChecker nfcCardChecker;
@@ -59,6 +61,7 @@ public class CardInsertionActivity extends AppCompatActivity {
         connectCardButton.setOnClickListener(v -> {
             subscribeToDeviceEvents();
             publishDeviceFUMessage();
+            showScanningDialog();
         });
     }
 
@@ -140,7 +143,6 @@ public class CardInsertionActivity extends AppCompatActivity {
         } catch (MqttException e) {
             log.log(Level.SEVERE, "Error communicating with the server: ", e);
         }
-
     }
 
     private void setupPreviousButton() {
@@ -149,5 +151,13 @@ public class CardInsertionActivity extends AppCompatActivity {
             Intent intent = new Intent(CardInsertionActivity.this, CanInsertionActivity.class);
             startActivity(intent);
         });
+    }
+
+    private void showScanningDialog() {
+        Dialog dialog = new Dialog(this);
+        dialog.setContentView(R.layout.dialog_scanning_card);
+        dialog.setCancelable(false); // Prevent dialog from being dismissed by clicking outside
+
+        dialog.show();
     }
 }
