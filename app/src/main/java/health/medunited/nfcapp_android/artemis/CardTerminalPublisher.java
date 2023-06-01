@@ -55,6 +55,10 @@ public class CardTerminalPublisher {
         }
     }
 
+    public static void sendCardRemovedEvent() throws MqttException {
+        // Slotereignis – Karte entfernt with 0x85 CLA
+    }
+
     private static byte[] constructFUSICCTMessage() {
         // 50 indicates an event in SICCT
         // 82 at the 11th position indicates FU hinzugekommen (inserted)
