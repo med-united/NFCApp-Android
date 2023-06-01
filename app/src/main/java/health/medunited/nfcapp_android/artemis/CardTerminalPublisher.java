@@ -3,7 +3,6 @@ package health.medunited.nfcapp_android.artemis;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import org.eclipse.paho.client.mqttv3.MqttClient;
-import org.eclipse.paho.client.mqttv3.MqttConnectOptions;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
 import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence;
@@ -20,12 +19,10 @@ public class CardTerminalPublisher {
     static String cardTerminalQueue = "CardTerminal";
     static ObjectMapper objectMapper = new ObjectMapper();
 
-    private static final String LAST_WILL_MESSAGE = "Client unexpectedly disconnected";
-
     public static void sendFUMessage(String deviceId) throws MqttException {
         MqttClient client = new MqttClient(brokerUrl, deviceId + "_FU", new MemoryPersistence());
 
-        client.connect(configureMqttOptionsWithLWT(cardTerminalQueue, LAST_WILL_MESSAGE));
+        client.connect();
 
         // Create a CardTerminalMessage instance with the deviceId
         DeviceMessage deviceMessage = new DeviceMessage(deviceId, constructFUSICCTMessage());
@@ -41,7 +38,7 @@ public class CardTerminalPublisher {
     public static void sendCardInsertedMessage(String deviceId) throws MqttException {
         MqttClient client = new MqttClient(brokerUrl, deviceId + "_CardInserted", new MemoryPersistence());
 
-        client.connect(configureMqttOptionsWithLWT(cardTerminalQueue, LAST_WILL_MESSAGE));
+        client.connect();
 
         // Create a CardTerminalMessage instance with the deviceId
         DeviceMessage deviceMessage = new DeviceMessage(deviceId, constructCardInsertedMessage());
@@ -57,7 +54,7 @@ public class CardTerminalPublisher {
     public static void sendCardRemovedEvent(String deviceId) throws MqttException {
         MqttClient client = new MqttClient(brokerUrl, deviceId + "_CardRemoved", new MemoryPersistence());
 
-        client.connect(configureMqttOptionsWithLWT(cardTerminalQueue, LAST_WILL_MESSAGE));
+        client.connect();
 
         // Create a CardTerminalMessage instance with the deviceId
         DeviceMessage deviceMessage = new DeviceMessage(deviceId, constructCardRemovedMessage());
@@ -90,12 +87,6 @@ public class CardTerminalPublisher {
 
     private static byte[] serializeObject(Object object) throws IOException {
         return objectMapper.writeValueAsBytes(object);
-    }
-
-    private static MqttConnectOptions configureMqttOptionsWithLWT(String topic, String payload) {
-        MqttConnectOptions connectOptions = new MqttConnectOptions();
-        connectOptions.setWill(topic, payload.getBytes(), 1, true);
-        return connectOptions;
     }
 
 }
