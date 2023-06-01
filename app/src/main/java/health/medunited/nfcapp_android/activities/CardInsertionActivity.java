@@ -115,8 +115,8 @@ public class CardInsertionActivity extends AppCompatActivity {
     }
 
     private void initializeEventBus(String digits) {
-        cardCommandHandler = new CardCommandHandler(this, digits);
-        cardPresentEventSubscriber = new CardPresentEventSubscriber();
+        cardCommandHandler = new CardCommandHandler(digits);
+        cardPresentEventSubscriber = new CardPresentEventSubscriber(this);
         cardAbsentEventSubscriber = new CardAbsentEventSubscriber(this);
         EventBus eventBus = EventBus.getDefault();
         eventBus.register(cardCommandHandler);
