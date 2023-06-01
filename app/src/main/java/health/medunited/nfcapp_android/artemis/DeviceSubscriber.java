@@ -15,12 +15,14 @@ import health.medunited.nfcapp_android.egk.CardCommandHandler;
 public class DeviceSubscriber {
     static String broker = "tcp://localhost:1883";
 
+    static MqttClient client;
+
     public static void subscribe(String deviceId) {
 
         String queue = "Device/" + deviceId;
 
         try {
-            MqttClient client = new MqttClient(broker, deviceId + "_DeviceSubscriber", new MemoryPersistence());
+            client = new MqttClient(broker, deviceId + "_DeviceSubscriber", new MemoryPersistence());
 
             MqttConnectOptions connectOptions = new MqttConnectOptions();
             connectOptions.setCleanSession(false);
@@ -52,6 +54,17 @@ public class DeviceSubscriber {
 
         } catch (MqttException me) {
             Log.e("ACTIVEMQ", "Error: " + me.getMessage());
+        }
+    }
+
+    public static void unsubscribe() {
+        try {
+            if (client != null && client.isConnected()) {
+                client.disconnect();
+                client.close();
+            }
+        } catch (MqttException e) {
+            Log.e("ACTIVEMQ", "Error during MQTT disconnection: " + e.getMessage());
         }
     }
 }

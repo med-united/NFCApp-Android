@@ -94,6 +94,8 @@ public class CardInsertionActivity extends AppCompatActivity {
         eventBus.unregister(cardCommandHandler);
         eventBus.unregister(cardPresentEventSubscriber);
         eventBus.unregister(cardAbsentEventSubscriber);
+        // Unsubscribe from Device queue
+        DeviceSubscriber.unsubscribe();
     }
 
     private String combineDigits(Bundle digitsBundle) {
