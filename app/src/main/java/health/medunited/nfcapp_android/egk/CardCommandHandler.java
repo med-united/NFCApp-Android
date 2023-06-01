@@ -7,6 +7,9 @@ import android.util.Log;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import org.greenrobot.eventbus.Subscribe;
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 import de.gematik.ti.cardreader.provider.api.card.CardException;
 import de.gematik.ti.cardreader.provider.api.card.ICard;
 import de.gematik.ti.cardreader.provider.api.card.ICardChannel;
@@ -22,6 +25,8 @@ import health.medunited.nfcapp_android.codec.Message;
 
 public class CardCommandHandler {
 
+    private static final Logger log = Logger.getLogger(CardCommandHandler.class.getName());
+
     private static final String TAG = "PaceKey";
 
     private final Context context;
@@ -36,28 +41,32 @@ public class CardCommandHandler {
     }
 
     @Subscribe
-    public void onPaceKeyEvent(RequestPaceKeyEvent event) throws MqttException {
+    public void onPaceKeyEvent(RequestPaceKeyEvent event) {
+        try {
+            CardTerminalPublisher.sendCardInsertedMessage(Settings.Secure.getString(
+                    context.getContentResolver(), Settings.Secure.ANDROID_ID));
 
-        CardTerminalPublisher.sendCardInsertedMessage(Settings.Secure.getString(
-                context.getContentResolver(), Settings.Secure.ANDROID_ID));
+            ICard card = event.getCard();
 
-        ICard card = event.getCard();
+            healthCard = new HealthCard(card);
 
-        healthCard = new HealthCard(card);
+            new TrustedChannelPaceKeyExchange(healthCard, canNumber).negotiatePaceKey().subscribe(
+                    new Subscriber<PaceKey>() {
+                        @Override
+                        public void onSuccess(final PaceKey paceKey) {
+                            event.getResponseListener()
+                                    .handlePaceKey(paceKey);
+                        }
 
-        new TrustedChannelPaceKeyExchange(healthCard, canNumber).negotiatePaceKey().subscribe(
-                new Subscriber<PaceKey>() {
-                    @Override
-                    public void onSuccess(final PaceKey paceKey) {
-                        event.getResponseListener()
-                                .handlePaceKey(paceKey);
-                    }
+                        @Override
+                        public void onError(final Throwable t) throws RuntimeException {
+                            Log.e(TAG, "PaceKey negotiation failed! " + t.getMessage());
+                        }
+                    });
+        } catch (MqttException e) {
+            log.log(Level.SEVERE, "Error communicating with the server: ", e);
+        }
 
-                    @Override
-                    public void onError(final Throwable t) throws RuntimeException {
-                        Log.e(TAG, "PaceKey negotiation failed! " + t.getMessage());
-                    }
-                });
     }
 
     public static void sendCommand(byte[] sicctWithApduMessage) {

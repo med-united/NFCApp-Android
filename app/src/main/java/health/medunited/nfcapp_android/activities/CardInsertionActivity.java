@@ -13,6 +13,9 @@ import androidx.appcompat.app.AppCompatActivity;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import org.greenrobot.eventbus.EventBus;
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 import de.gematik.ti.cardreader.provider.nfc.control.NfcCardChecker;
 import de.gematik.ti.cardreader.provider.nfc.entities.NfcCardReader;
 import health.medunited.nfcapp_android.egk.CardAbsentEventSubscriber;
@@ -23,6 +26,9 @@ import health.medunited.nfcapp_android.artemis.CardTerminalPublisher;
 import health.medunited.nfcapp_android.artemis.DeviceSubscriber;
 
 public class CardInsertionActivity extends AppCompatActivity {
+
+    private static final Logger log = Logger.getLogger(CardInsertionActivity.class.getName());
+
     private NfcCardReader nfcCardReader;
     private NfcAdapter nfcAdapter;
 
@@ -48,11 +54,7 @@ public class CardInsertionActivity extends AppCompatActivity {
         initializeEventBus(digits);
         subscribeToDeviceEvents();
 
-        try {
-            publishDeviceFUMessage();
-        } catch (MqttException e) {
-            throw new RuntimeException(e);
-        }
+        publishDeviceFUMessage();
 
         setupPreviousButton();
 
@@ -115,7 +117,7 @@ public class CardInsertionActivity extends AppCompatActivity {
     private void initializeEventBus(String digits) {
         cardCommandHandler = new CardCommandHandler(this, digits);
         cardPresentEventSubscriber = new CardPresentEventSubscriber();
-        cardAbsentEventSubscriber = new CardAbsentEventSubscriber();
+        cardAbsentEventSubscriber = new CardAbsentEventSubscriber(this);
         EventBus eventBus = EventBus.getDefault();
         eventBus.register(cardCommandHandler);
         eventBus.register(cardPresentEventSubscriber);
@@ -127,9 +129,14 @@ public class CardInsertionActivity extends AppCompatActivity {
                 getContentResolver(), Settings.Secure.ANDROID_ID));
     }
 
-    private void publishDeviceFUMessage() throws MqttException {
-        CardTerminalPublisher.sendFUMessage(Settings.Secure.getString(
-                getContentResolver(), Settings.Secure.ANDROID_ID));
+    private void publishDeviceFUMessage() {
+        try {
+            CardTerminalPublisher.sendFUMessage(Settings.Secure.getString(
+                    getContentResolver(), Settings.Secure.ANDROID_ID));
+        } catch (MqttException e) {
+            log.log(Level.SEVERE, "Error communicating with the server: ", e);
+        }
+
     }
 
     private void setupPreviousButton() {
