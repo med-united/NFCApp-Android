@@ -23,7 +23,7 @@ public class CardTerminalPublisher {
     private static final String LAST_WILL_MESSAGE = "Client unexpectedly disconnected";
 
     public static void sendFUMessage(String deviceId) throws MqttException {
-        MqttClient client = new MqttClient(brokerUrl, deviceId, new MemoryPersistence());
+        MqttClient client = new MqttClient(brokerUrl, deviceId + "_FU", new MemoryPersistence());
 
         client.connect(configureMqttOptionsWithLWT(cardTerminalQueue, LAST_WILL_MESSAGE));
 
@@ -39,7 +39,7 @@ public class CardTerminalPublisher {
     }
 
     public static void sendCardInsertedMessage(String deviceId) throws MqttException {
-        MqttClient client = new MqttClient(brokerUrl, deviceId, new MemoryPersistence());
+        MqttClient client = new MqttClient(brokerUrl, deviceId + "_CardInserted", new MemoryPersistence());
 
         client.connect(configureMqttOptionsWithLWT(cardTerminalQueue, LAST_WILL_MESSAGE));
 
@@ -55,7 +55,7 @@ public class CardTerminalPublisher {
     }
 
     public static void sendCardRemovedEvent(String deviceId) throws MqttException {
-        MqttClient client = new MqttClient(brokerUrl, deviceId, new MemoryPersistence());
+        MqttClient client = new MqttClient(brokerUrl, deviceId + "_CardRemoved", new MemoryPersistence());
 
         client.connect(configureMqttOptionsWithLWT(cardTerminalQueue, LAST_WILL_MESSAGE));
 

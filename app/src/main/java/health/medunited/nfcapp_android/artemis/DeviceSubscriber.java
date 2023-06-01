@@ -15,14 +15,12 @@ import health.medunited.nfcapp_android.egk.CardCommandHandler;
 public class DeviceSubscriber {
     static String broker = "tcp://localhost:1883";
 
-    static String CLIENT_ID = "DeviceSubscriber";
-
     public static void subscribe(String deviceId) {
 
         String queue = "Device/" + deviceId;
 
         try {
-            MqttClient client = new MqttClient(broker, CLIENT_ID, new MemoryPersistence());
+            MqttClient client = new MqttClient(broker, deviceId + "_DeviceSubscriber", new MemoryPersistence());
 
             MqttConnectOptions connectOptions = new MqttConnectOptions();
             connectOptions.setCleanSession(false);
