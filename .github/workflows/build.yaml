@@ -15,7 +15,7 @@ jobs:
       - name: Setup JDK
         uses: actions/setup-java@v1
         with:
-            java-version: 17
+          java-version: 17
 
       - name: Set up ruby env
         uses: ruby/setup-ruby@v1
@@ -68,6 +68,22 @@ jobs:
         with:
           tag_name: ${{ github.run_number }}
           release_name: ${{ github.event.repository.name }} v${{ github.run_number }}
+      - name: Get Previous Release ID
+        id: get_previous_release
+        run: |
+          previous_release_id=$(curl --request GET \
+          --header "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+          --header "Accept: application/vnd.github.v3+json" \
+          "https://api.github.com/repos/${{ github.repository }}/releases?per_page=1" \
+          | jq -r '.[0].id')
+          echo "::set-output name=previous_release_id::$previous_release_id"
+      - name: Delete Previous Release
+        if: steps.get_previous_release.outputs.previous_release_id != null
+        run: |
+          curl --request DELETE \
+            --header "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+            --header "Accept: application/vnd.github.v3+json" \
+            "https://api.github.com/repos/${{ github.repository }}/releases/${{ steps.get_previous_release.outputs.previous_release_id }}"
       - name: Upload Release APK
         id: upload_release_asset
         uses: actions/upload-release-asset@v1.0.1
