@@ -48,6 +48,7 @@ public class CardCommandHandler {
                 new Subscriber<PaceKey>() {
                     @Override
                     public void onSuccess(final PaceKey paceKey) {
+                        //TODO: here inform user about successfully reading of card
                         event.getResponseListener()
                                 .handlePaceKey(paceKey);
                     }

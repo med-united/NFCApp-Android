@@ -49,15 +49,17 @@ public class CardInsertionActivity extends AppCompatActivity {
         Bundle enteredDigits = getIntent().getExtras();
         String digits = combineDigits(enteredDigits);
 
+        setupPreviousButton();
+
         initializeNfcAdapter();
         initializeCardReader();
         initializeEventBus(digits);
-        subscribeToDeviceEvents();
 
-        publishDeviceFUMessage();
-
-        setupPreviousButton();
-
+        Button connectCardButton = findViewById(R.id.button5);
+        connectCardButton.setOnClickListener(v -> {
+            subscribeToDeviceEvents();
+            publishDeviceFUMessage();
+        });
     }
 
     @Override

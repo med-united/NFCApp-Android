@@ -16,7 +16,7 @@ public class CardPresentEventSubscriber {
 
     private static final Logger log = Logger.getLogger(CardAbsentEventSubscriber.class.getName());
 
-    private Context context;
+    private final Context context;
 
     public CardPresentEventSubscriber(Context context) {
         this.context = context;
