@@ -11,6 +11,7 @@ import java.util.logging.Logger;
 
 import de.gematik.ti.cardreader.provider.api.events.card.CardPresentEvent;
 import health.medunited.nfcapp_android.artemis.CardTerminalPublisher;
+import health.medunited.nfcapp_android.util.DeviceUtils;
 
 public class CardPresentEventSubscriber {
 
@@ -25,8 +26,7 @@ public class CardPresentEventSubscriber {
     @Subscribe
     public void onCardPresentEvent(CardPresentEvent event) {
         try {
-            CardTerminalPublisher.sendCardInsertedMessage(Settings.Secure.getString(
-                    context.getContentResolver(), Settings.Secure.ANDROID_ID));
+            CardTerminalPublisher.sendCardInsertedMessage(DeviceUtils.getDeviceId(context));
         } catch (MqttException e) {
             log.log(Level.SEVERE, "Error communicating with the server: ", e);
         }

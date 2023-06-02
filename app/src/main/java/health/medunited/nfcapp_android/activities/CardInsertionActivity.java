@@ -27,6 +27,7 @@ import health.medunited.nfcapp_android.egk.CardPresentEventSubscriber;
 import health.medunited.nfcapp_android.R;
 import health.medunited.nfcapp_android.artemis.CardTerminalPublisher;
 import health.medunited.nfcapp_android.artemis.DeviceSubscriber;
+import health.medunited.nfcapp_android.util.DeviceUtils;
 
 public class CardInsertionActivity extends AppCompatActivity {
 
@@ -134,14 +135,12 @@ public class CardInsertionActivity extends AppCompatActivity {
     }
 
     private void subscribeToDeviceEvents() {
-        DeviceSubscriber.subscribe(Settings.Secure.getString(
-                getContentResolver(), Settings.Secure.ANDROID_ID));
+        DeviceSubscriber.subscribe(DeviceUtils.getDeviceId(this));
     }
 
     private void publishDeviceFUMessage() {
         try {
-            CardTerminalPublisher.sendFUMessage(Settings.Secure.getString(
-                    getContentResolver(), Settings.Secure.ANDROID_ID));
+            CardTerminalPublisher.sendFUMessage(DeviceUtils.getDeviceId(this));
         } catch (MqttException e) {
             log.log(Level.SEVERE, "Error communicating with the server: ", e);
         }
