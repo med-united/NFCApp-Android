@@ -16,4 +16,8 @@
     <string name="karte_scannen">Karte scannen</string>
     <string name="bitte_gesundheitskarte_auf_das_display_legen">Bitte Gesundheitskarte auf das Display legen</string>
     <string name="karte_verbinden">Karte verbinden</string>
+    <string name="bereit_zum_scannen">Bereit zum Scannen</string>
+    <string name="retrieving_tag_image">Retrieving tag image</string>
+    <string name="nfc_wird_gelesen_bitte_gesundheitskarte_ruhig_und_lange_genug_an_das_phone_halten">NFC wird gelesen. Bitte Gesundheitskarte ruhig und lange genug an das Phone halten</string>
+    <string name="abbrechen">Abbrechen</string>
 </resources>

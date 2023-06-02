@@ -11,6 +11,8 @@ import android.widget.Button;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.google.android.material.bottomsheet.BottomSheetDialog;
+
 import org.eclipse.paho.client.mqttv3.MqttException;
 import org.greenrobot.eventbus.EventBus;
 
@@ -154,10 +156,10 @@ public class CardInsertionActivity extends AppCompatActivity {
     }
 
     private void showScanningDialog() {
-        Dialog dialog = new Dialog(this);
-        dialog.setContentView(R.layout.dialog_scanning_card);
-        dialog.setCancelable(false); // Prevent dialog from being dismissed by clicking outside
 
-        dialog.show();
+        final BottomSheetDialog bottomSheetDialog = new BottomSheetDialog(this);
+        bottomSheetDialog.setContentView(R.layout.dialog_scanning_card);
+        bottomSheetDialog.show();
+
     }
 }
