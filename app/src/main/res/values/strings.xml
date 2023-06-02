@@ -21,4 +21,7 @@
     <string name="nfc_wird_gelesen_bitte_gesundheitskarte_ruhig_und_lange_genug_an_das_phone_halten">NFC wird gelesen. Bitte Gesundheitskarte ruhig und lange genug an das Phone halten</string>
     <string name="abbrechen">Abbrechen</string>
     <string name="karte_erfolgreich_gelesen">Karte erfolgreich gelesen</string>
+    <string name="schritt_4">SCHRITT 4</string>
+    <string name="e_rezepte_abrufen">E-Rezepte abrufen</string>
+    <string name="m_chten_sie_jetzt_ihre_rezepte_abrufen">Möchten Sie jetzt Ihre Rezepte abrufen?</string>
 </resources>
