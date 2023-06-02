@@ -1,0 +1,33 @@
+<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <!-- Main content layout -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:layout_alignParentBottom="false">
+
+        <ImageView
+            android:layout_width="155dp"
+            android:layout_height="98dp"
+            android:layout_gravity="center_horizontal"
+            android:contentDescription="@string/retrieving_tag_image"
+            android:src="@drawable/blue_check"
+            android:paddingTop="30dp"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/karte_erfolgreich_gelesen"
+            android:textSize="14sp"
+            android:textColor="#000000"
+            android:textAlignment="center"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="8dp"
+            android:paddingBottom="30dp"/>
+
+    </LinearLayout>
+
+</RelativeLayout>

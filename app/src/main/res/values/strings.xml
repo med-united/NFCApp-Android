@@ -20,4 +20,5 @@
     <string name="retrieving_tag_image">Retrieving tag image</string>
     <string name="nfc_wird_gelesen_bitte_gesundheitskarte_ruhig_und_lange_genug_an_das_phone_halten">NFC wird gelesen. Bitte Gesundheitskarte ruhig und lange genug an das Phone halten</string>
     <string name="abbrechen">Abbrechen</string>
+    <string name="karte_erfolgreich_gelesen">Karte erfolgreich gelesen</string>
 </resources>
