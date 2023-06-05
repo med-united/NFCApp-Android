@@ -8,6 +8,8 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
 import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence;
 
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.util.Arrays;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -73,10 +75,24 @@ public class CardTerminalPublisher {
 
         client.connect();
 
-        // byte[] newArray = Arrays.copyOfRange(oldArray, startIndex, endIndex);
+        byte[] sicctEnvelope = Arrays.copyOfRange(commandBytes, 0, 10);
+        // set this as response message
+        sicctEnvelope[0] = (byte) 0x83;
+        byte[] responseBytes = response.getBytes();
+        byte[] adpuLength = ByteBuffer.allocate(4).putInt(responseBytes.length).array();
+        // set the size of the adpu
+        sicctEnvelope[6] = adpuLength[0];
+        sicctEnvelope[7] = adpuLength[1];
+        sicctEnvelope[8] = adpuLength[2];
+        sicctEnvelope[9] = adpuLength[3];
+
+        // create message by first setting the sicctEnvelope and than setting the response bytes
+        byte[] sicctMessage = new byte[sicctEnvelope.length + responseBytes.length];
+        System.arraycopy(sicctEnvelope, 0, sicctMessage, 0, sicctEnvelope.length);
+        System.arraycopy(responseBytes, 0, sicctMessage, sicctEnvelope.length, responseBytes.length);
 
         // Create a CardTerminalMessage instance with the deviceId
-        DeviceMessage deviceMessage = new DeviceMessage(deviceId, response.getBytes());
+        DeviceMessage deviceMessage = new DeviceMessage(deviceId, sicctMessage);
         try {
             byte[] payload = serializeObject(deviceMessage);
             MqttMessage message = new MqttMessage(payload);
