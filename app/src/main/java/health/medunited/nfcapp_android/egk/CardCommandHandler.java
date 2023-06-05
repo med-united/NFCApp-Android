@@ -8,6 +8,7 @@ import java.util.logging.Logger;
 import de.gematik.ti.cardreader.provider.api.card.CardException;
 import de.gematik.ti.cardreader.provider.api.card.ICard;
 import de.gematik.ti.cardreader.provider.api.card.ICardChannel;
+import de.gematik.ti.cardreader.provider.api.command.AbstractApdu;
 import de.gematik.ti.cardreader.provider.api.command.CommandApdu;
 import de.gematik.ti.cardreader.provider.api.command.IResponseApdu;
 import de.gematik.ti.healthcard.control.common.pace.TrustedChannelPaceKeyExchange;
@@ -77,13 +78,13 @@ public class CardCommandHandler {
     private static CommandApdu unwrapCommandApdu(byte[] sicctWithApduMessage) {
         Message message = new Message(sicctWithApduMessage);
         byte[] apduMessage = message.getBody();
-        // READ BINARY
-        if (message.getP1() == (byte) 0x81) {
-            return new CommandApdu(apduMessage[0] & 0xFF, apduMessage[1] & 0xFF, apduMessage[2] & 0xFF, apduMessage[3] & 0xFF, sicctWithApduMessage[4] & 0xFF);
+        CommandApdu commandApdu;
+        if(message.getAPDUData() != null && message.getAPDUData().length > 0) {
+            commandApdu = new CommandApdu(apduMessage[0] & 0xFF, apduMessage[1] & 0xFF, apduMessage[2]  & 0xFF, apduMessage[3] & 0xFF, message.getAPDUData(), AbstractApdu.EXPECTED_LENGTH_WILDCARD_EXTENDED);
         } else {
-            // GET FILE ROOT OR GET HCA
-            return new CommandApdu(apduMessage[0] & 0xFF, apduMessage[1] & 0xFF, apduMessage[2] & 0xFF, apduMessage[3] & 0xFF, message.getAPDUData());
+            commandApdu = new CommandApdu(apduMessage[0] & 0xFF, apduMessage[1] & 0xFF, apduMessage[2] & 0xFF, apduMessage[3] & 0xFF, AbstractApdu.EXPECTED_LENGTH_WILDCARD_EXTENDED);
         }
+        return commandApdu;
     }
 }
 
