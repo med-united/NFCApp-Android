@@ -8,19 +8,28 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import org.xmlpull.v1.XmlPullParser;
 import org.xmlpull.v1.XmlPullParserException;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Objects;
 import java.util.logging.Logger;
 
+import health.medunited.nfcapp_android.prescription.Prescription;
+import health.medunited.nfcapp_android.prescription.PrescriptionAdapter;
 import health.medunited.nfcapp_android.R;
 
 public class PrescriptionRedeemActivity extends AppCompatActivity {
 
     private static final Logger log = Logger.getLogger(PrescriptionRedeemActivity.class.getName());
+
+    private List<Prescription> prescriptions = new ArrayList<>();
+    private PrescriptionAdapter prescriptionAdapter;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -30,14 +39,28 @@ public class PrescriptionRedeemActivity extends AppCompatActivity {
         // Get the LinearLayout to add TextViews dynamically
         LinearLayout linearLayout = findViewById(R.id.linearLayout);
 
-        // Get the ConstraintLayout containing the header text
-        LinearLayout layoutBelowHeader = findViewById(R.id.layoutBelowHeader);
+        // Add prescription data to the list
+        //TODO: this is just a test
+        prescriptions.add(new Prescription("Prescription ID 1", "https://fullUrl1", "Authored On 1"));
+        prescriptions.add(new Prescription("Prescription ID 2", "https://fullUrl2", "Authored On 2"));
 
-        try {
-            getPrescriptionsFromXml(this, linearLayout, layoutBelowHeader);
-        } catch (XmlPullParserException | IOException e) {
-            throw new RuntimeException(e);
-        }
+        // Set up RecyclerView and adapter
+        RecyclerView recyclerView = findViewById(R.id.prescriptionRecyclerView);
+        prescriptionAdapter = new PrescriptionAdapter(prescriptions);
+        recyclerView.setAdapter(prescriptionAdapter);
+
+        // Set the layout manager for RecyclerView
+        recyclerView.setLayoutManager(new LinearLayoutManager(this));
+
+        // Get the ConstraintLayout containing the header text
+        //LinearLayout layoutBelowHeader = findViewById(R.id.layoutBelowHeader);
+
+        //TODO: get the prescriptions from the xml
+//        try {
+//            getPrescriptionsFromXml(this, linearLayout, layoutBelowHeader);
+//        } catch (XmlPullParserException | IOException e) {
+//            throw new RuntimeException(e);
+//        }
     }
 
     private void getPrescriptionsFromXml(Activity activity, LinearLayout linearLayout, LinearLayout layoutBelowHeader)

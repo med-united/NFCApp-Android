@@ -63,32 +63,34 @@
 
         <TextView
             android:id="@+id/textView3"
-            android:layout_width="324dp"
-            android:layout_height="32dp"
+            android:layout_width="325dp"
+            android:layout_height="41dp"
             android:layout_marginTop="129dp"
-            android:layout_marginBottom="22dp"
+            android:layout_marginBottom="36dp"
             android:gravity="center"
             android:text="@string/w_hlen_sie_die_rezepte_die_sie_einl_sen_m_chten"
             android:textAlignment="center"
             android:textAppearance="@style/TextAppearance.AppCompat.Body1"
             android:textSize="14sp"
-            app:layout_constraintBottom_toTopOf="@+id/layoutBelowHeader"
+            app:layout_constraintBottom_toTopOf="@+id/prescriptionRecyclerView"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_bias="0.493"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent" />
 
-        <LinearLayout
-            android:id="@+id/layoutBelowHeader"
-            android:layout_width="383dp"
-            android:layout_height="417dp"
-            android:layout_marginStart="56dp"
-            android:layout_marginTop="64dp"
-            android:layout_marginEnd="56dp"
-            android:orientation="vertical"
+        <!-- Prescription cards layout -->
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/prescriptionRecyclerView"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_marginBottom="16dp"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
+            app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/textView3" />
+            app:layout_constraintTop_toBottomOf="@+id/textView3"
+            tools:listitem="@layout/item_prescription_card" />
 
         <TextView
             android:id="@+id/textView2"
