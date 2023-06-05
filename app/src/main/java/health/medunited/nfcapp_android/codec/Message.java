@@ -5,9 +5,10 @@ import java.util.Arrays;
 
 import javax.xml.bind.DatatypeConverter;
 
+
 public class Message {
     private byte[] raw;
-    
+
     public Message(byte[] raw) {
         this.raw = raw;
     }
@@ -111,3 +112,4 @@ public class Message {
         return DatatypeConverter.printHexBinary(raw);
     }
 }
+
