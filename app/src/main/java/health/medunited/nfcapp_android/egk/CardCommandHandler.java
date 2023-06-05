@@ -54,7 +54,7 @@ public class CardCommandHandler {
                 });
     }
 
-    public static void sendCommand(byte[] sicctWithApduMessage) {
+    public static IResponseApdu sendCommand(byte[] sicctWithApduMessage) {
         try {
             // Open a basic channel
             ICardChannel channel = healthCard.getCurrentCardChannel();
@@ -65,9 +65,12 @@ public class CardCommandHandler {
 
             Log.d(TAG, "Command response: " + response.getSW1() + " " + response.getSW2());
 
+            return response;
+
         } catch (CardException e) {
             // Handle card connection or APDU transmission errors
             e.printStackTrace();
+            return null;
         }
     }
 

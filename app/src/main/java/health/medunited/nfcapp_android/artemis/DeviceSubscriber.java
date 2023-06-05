@@ -10,10 +10,10 @@ import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
 import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence;
 
+import de.gematik.ti.cardreader.provider.api.command.IResponseApdu;
 import health.medunited.nfcapp_android.egk.CardCommandHandler;
 
 public class DeviceSubscriber {
-    static String broker = "tcp://localhost:1883";
 
     static MqttClient client;
 
@@ -22,13 +22,13 @@ public class DeviceSubscriber {
         String queue = "Device/" + deviceId;
 
         try {
-            client = new MqttClient(broker, deviceId + "_DeviceSubscriber", new MemoryPersistence());
+            client = new MqttClient(Broker.brokerUrl, deviceId + "_DeviceSubscriber", new MemoryPersistence());
 
             MqttConnectOptions connectOptions = new MqttConnectOptions();
             connectOptions.setCleanSession(false);
 
             client.connect(connectOptions);
-            Log.d("ACTIVEMQ", "Connected to broker: " + broker);
+            Log.d("ACTIVEMQ", "Connected to broker: " + Broker.brokerUrl);
 
             client.subscribe(queue);
 
@@ -41,7 +41,12 @@ public class DeviceSubscriber {
 
                 @Override
                 public void messageArrived(String topic, MqttMessage message) {
-                    CardCommandHandler.sendCommand(message.getPayload());
+                    IResponseApdu iResponseApdu = CardCommandHandler.sendCommand(message.getPayload());
+                    try {
+                        CardTerminalPublisher.sendCardResponseEvent(deviceId, message.getPayload(), iResponseApdu);
+                    } catch (MqttException e) {
+                        Log.e("ACTIVEMQ", "Can't send response: " + e.getMessage());
+                    }
                 }
 
                 @Override
