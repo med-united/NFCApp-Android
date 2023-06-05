@@ -42,6 +42,10 @@
 
         <activity android:name=".activities.CardInsertionActivity"></activity>
 
+        <activity android:name=".activities.PrescriptionRetrieveActivity"></activity>
+
+        <activity android:name=".activities.PrescriptionRedeemActivity"></activity>
+
         <service android:name="org.eclipse.paho.android.service.MqttService" />
 
     </application>
