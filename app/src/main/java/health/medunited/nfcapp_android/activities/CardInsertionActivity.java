@@ -1,12 +1,12 @@
 package health.medunited.nfcapp_android.activities;
 
-import android.app.Dialog;
 import android.app.PendingIntent;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.nfc.NfcAdapter;
 import android.os.Bundle;
-import android.provider.Settings;
+import android.os.Handler;
+import android.os.Looper;
 import android.widget.Button;
 
 import androidx.appcompat.app.AppCompatActivity;
@@ -45,10 +45,15 @@ public class CardInsertionActivity extends AppCompatActivity {
 
     private CardAbsentEventSubscriber cardAbsentEventSubscriber;
 
+    private BottomSheetDialog bottomSheetDialog;
+
+    private Handler handler;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_card_insert);
+        handler = new Handler(Looper.getMainLooper());
 
         // Extract the entered digits from the bundle
         Bundle enteredDigits = getIntent().getExtras();
@@ -125,7 +130,7 @@ public class CardInsertionActivity extends AppCompatActivity {
     }
 
     private void initializeEventBus(String digits) {
-        cardCommandHandler = new CardCommandHandler(digits);
+        cardCommandHandler = new CardCommandHandler(digits, this);
         cardPresentEventSubscriber = new CardPresentEventSubscriber(this);
         cardAbsentEventSubscriber = new CardAbsentEventSubscriber(this);
         EventBus eventBus = EventBus.getDefault();
@@ -155,10 +160,19 @@ public class CardInsertionActivity extends AppCompatActivity {
     }
 
     private void showScanningDialog() {
-
-        final BottomSheetDialog bottomSheetDialog = new BottomSheetDialog(this);
+        bottomSheetDialog = new BottomSheetDialog(this);
         bottomSheetDialog.setContentView(R.layout.dialog_scanning_card);
         bottomSheetDialog.show();
+    }
 
+    public void showScanningCompletedDialog() {
+        bottomSheetDialog.dismiss();
+        bottomSheetDialog.setContentView(R.layout.dialog_card_reading_completed);
+        bottomSheetDialog.show();
+        // Wait for 1 second and navigate to the next screen
+        handler.postDelayed(() -> {
+            Intent intent = new Intent(CardInsertionActivity.this, PrescriptionRetrieveActivity.class);
+            startActivity(intent);
+        }, 1000);
     }
 }

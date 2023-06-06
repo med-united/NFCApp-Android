@@ -1,11 +1,11 @@
 package health.medunited.nfcapp_android.egk;
 
 import android.util.Log;
+
 import org.greenrobot.eventbus.Subscribe;
 
 import java.util.logging.Logger;
 
-import de.gematik.ti.cardreader.provider.api.card.CardException;
 import de.gematik.ti.cardreader.provider.api.card.ICard;
 import de.gematik.ti.cardreader.provider.api.card.ICardChannel;
 import de.gematik.ti.cardreader.provider.api.command.AbstractApdu;
@@ -17,6 +17,7 @@ import de.gematik.ti.healthcardaccess.HealthCard;
 import de.gematik.ti.healthcardaccess.operation.Subscriber;
 import de.gematik.ti.openhealthcard.events.request.RequestPaceKeyEvent;
 import de.gematik.ti.openhealthcard.events.response.entities.PaceKey;
+import health.medunited.nfcapp_android.activities.CardInsertionActivity;
 import health.medunited.nfcapp_android.codec.Message;
 
 public class CardCommandHandler {
@@ -29,8 +30,11 @@ public class CardCommandHandler {
 
     private final String canNumber;
 
-    public CardCommandHandler(String canNumber) {
+    private final CardInsertionActivity cardInsertionActivity;
+
+    public CardCommandHandler(String canNumber, CardInsertionActivity cardInsertionActivity) {
         this.canNumber = canNumber;
+        this.cardInsertionActivity = cardInsertionActivity;
     }
 
     @Subscribe
@@ -44,7 +48,8 @@ public class CardCommandHandler {
                 new Subscriber<PaceKey>() {
                     @Override
                     public void onSuccess(final PaceKey paceKey) {
-                        //TODO: here inform user about successfully reading of card
+                        //TODO: maybe we need to put this in another place toinform user about successfully reading of card
+                        cardInsertionActivity.runOnUiThread(cardInsertionActivity::showScanningCompletedDialog);
                         event.getResponseListener()
                                 .handlePaceKey(paceKey);
                     }
@@ -58,7 +63,7 @@ public class CardCommandHandler {
 
     public static IResponseApdu sendCommand(byte[] sicctWithApduMessage) {
         try {
-            if(healthCard == null) {
+            if (healthCard == null) {
                 Log.w(TAG, "healthCard is null");
                 return new ResponseApdu(new byte[] {0x62, 0x00});
             }

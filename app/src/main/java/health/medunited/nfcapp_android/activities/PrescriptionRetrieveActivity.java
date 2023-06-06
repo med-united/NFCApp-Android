@@ -1,6 +1,8 @@
 package health.medunited.nfcapp_android.activities;
 
+import android.content.Intent;
 import android.os.Bundle;
+import android.widget.Button;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -16,5 +18,13 @@ public class PrescriptionRetrieveActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_prescription_retrieve);
+        Button retrieveButton = findViewById(R.id.button5);
+
+        retrieveButton.setOnClickListener(v -> {
+            Intent intent = new Intent(PrescriptionRetrieveActivity.this, PrescriptionRedeemActivity.class);
+            startActivity(intent);
+        });
     }
+
+
 }
