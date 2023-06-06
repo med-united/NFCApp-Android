@@ -84,9 +84,10 @@ public class CardCommandHandler {
         byte[] apduMessage = message.getBody();
         CommandApdu commandApdu;
         if(message.getAPDUData() != null && message.getAPDUData().length > 0) {
-            commandApdu = new CommandApdu(apduMessage[0] & 0xFF, apduMessage[1] & 0xFF, apduMessage[2]  & 0xFF, apduMessage[3] & 0xFF, message.getAPDUData());
+            Integer ne = (apduMessage[0] == (byte) 0x00 && apduMessage[1] == (byte) 0x88 && (apduMessage.length - 6) == message.getAPDULength()) ? (int) apduMessage[apduMessage.length-1] : null;
+            commandApdu = new CommandApdu(apduMessage[0] & 0xFF, apduMessage[1] & 0xFF, apduMessage[2]  & 0xFF, apduMessage[3] & 0xFF, message.getAPDUData(), ne);
         } else {
-            commandApdu = new CommandApdu(apduMessage[0] & 0xFF, apduMessage[1] & 0xFF, apduMessage[2] & 0xFF, apduMessage[3] & 0xFF, AbstractApdu.EXPECTED_LENGTH_WILDCARD_EXTENDED);
+            commandApdu = new CommandApdu(apduMessage[0] & 0xFF, apduMessage[1] & 0xFF, apduMessage[2] & 0xFF, apduMessage[3] & 0xFF, apduMessage.length == 5 ? message.getExpectedLength() : AbstractApdu.EXPECTED_LENGTH_WILDCARD_EXTENDED);
         }
         return commandApdu;
     }

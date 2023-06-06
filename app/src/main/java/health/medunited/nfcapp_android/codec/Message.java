@@ -88,8 +88,10 @@ public class Message {
         return getBody()[3];
     }
     public int getAPDULength() {
-        if(getBody()[4] != 0) {
+        if(getBody()[4] != 0 && getBody().length > 5) {
             return getBody()[4];
+        } else if(getBody().length == 5) {
+            return 0;
         } else if(getBody().length > 6) {
             byte[] body = getBody();
             return ByteBuffer.wrap(new byte[] {0x00, 0x00, body[5], body[6]}).getInt();
@@ -99,7 +101,7 @@ public class Message {
     }
     public byte[] getAPDUData() {
         byte[] body = getBody();
-        if(body[4] != 0) {
+        if(body[4] != 0 && body.length > 5) {
             return Arrays.copyOfRange(body, 5, getAPDULength()+5);
         } else if(getAPDULength() > 0) {
             return Arrays.copyOfRange(body, 7, getAPDULength()+7);
@@ -107,7 +109,6 @@ public class Message {
             return new byte[0];
         }
     }
-
     /**
      * Inspired by https://github.com/openjdk-mirror/jdk7u-jdk/blob/master/src/share/classes/javax/smartcardio/CommandAPDU.java#L290 parse
      *
@@ -116,6 +117,12 @@ public class Message {
     public int getExpectedLength() {
         byte[] apdu = getBody();
         int l1 = apdu[4] & 0xff;
+
+        if (apdu.length == 5) {
+            // case 2s
+            return (l1 == 0) ? 256 : l1;
+        }
+
         if (l1 != 0) {
             if (apdu.length == 4 + 1 + l1) {
                 return 0;
