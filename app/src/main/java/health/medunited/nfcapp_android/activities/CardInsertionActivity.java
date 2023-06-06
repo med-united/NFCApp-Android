@@ -34,90 +34,50 @@ public class CardInsertionActivity extends AppCompatActivity {
     private static final Logger log = Logger.getLogger(CardInsertionActivity.class.getName());
 
     private NfcCardReader nfcCardReader;
-
     private NfcAdapter nfcAdapter;
-
     private NfcCardChecker nfcCardChecker;
 
     private CardCommandHandler cardCommandHandler;
-
     private CardPresentEventSubscriber cardPresentEventSubscriber;
-
     private CardAbsentEventSubscriber cardAbsentEventSubscriber;
 
     private BottomSheetDialog bottomSheetDialog;
-
     private Handler handler;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_card_insert);
+
         handler = new Handler(Looper.getMainLooper());
-
-        // Extract the entered digits from the bundle
-        Bundle enteredDigits = getIntent().getExtras();
-        String digits = combineDigits(enteredDigits);
-
-        setupPreviousButton();
-
+        initializeViews();
         initializeNfcAdapter();
         initializeCardReader();
-        initializeEventBus(digits);
-
-        Button connectCardButton = findViewById(R.id.button5);
-        connectCardButton.setOnClickListener(v -> {
-            subscribeToDeviceEvents();
-            publishDeviceFUMessage();
-            showScanningDialog();
-        });
+        initializeEventBus(getCombinedDigits());
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-
-        if (nfcAdapter != null) {
-            Intent intent = getIntent();
-            if (intent != null) {
-                onNewIntent(intent);
-            }
-            IntentFilter tagDetected = new IntentFilter(NfcAdapter.ACTION_TAG_DISCOVERED);
-            IntentFilter[] filters = new IntentFilter[]{tagDetected};
-            PendingIntent pendingIntent = PendingIntent.getActivity(
-                    this, 0, new Intent(this, getClass()).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE);
-            nfcAdapter.enableForegroundDispatch(this, pendingIntent, filters, null);
-        }
+        enableForegroundDispatch();
     }
 
     @Override
     protected void onPause() {
         super.onPause();
-        // Disable foreground dispatch when the activity is paused
-        if (nfcAdapter != null) {
-            nfcAdapter.disableForegroundDispatch(this);
-        }
+        disableForegroundDispatch();
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        // Unregister the event subscribers when the activity is destroyed
-        EventBus eventBus = EventBus.getDefault();
-        eventBus.unregister(cardCommandHandler);
-        eventBus.unregister(cardPresentEventSubscriber);
-        eventBus.unregister(cardAbsentEventSubscriber);
-        // Unsubscribe from Device queue
+        unregisterEventBus();
         DeviceSubscriber.unsubscribe();
     }
 
-    private String combineDigits(Bundle digitsBundle) {
-        return digitsBundle.getString("digit1") +
-                digitsBundle.getString("digit2") +
-                digitsBundle.getString("digit3") +
-                digitsBundle.getString("digit4") +
-                digitsBundle.getString("digit5") +
-                digitsBundle.getString("digit6");
+    private void initializeViews() {
+        setupPreviousButton();
+        setupConnectCardButton();
     }
 
     private void initializeNfcAdapter() {
@@ -137,6 +97,24 @@ public class CardInsertionActivity extends AppCompatActivity {
         eventBus.register(cardCommandHandler);
         eventBus.register(cardPresentEventSubscriber);
         eventBus.register(cardAbsentEventSubscriber);
+    }
+
+    private void unregisterEventBus() {
+        EventBus eventBus = EventBus.getDefault();
+        eventBus.unregister(cardCommandHandler);
+        eventBus.unregister(cardPresentEventSubscriber);
+        eventBus.unregister(cardAbsentEventSubscriber);
+    }
+
+    private String getCombinedDigits() {
+        Bundle enteredDigits = getIntent().getExtras();
+        String digit1 = enteredDigits.getString("digit1");
+        String digit2 = enteredDigits.getString("digit2");
+        String digit3 = enteredDigits.getString("digit3");
+        String digit4 = enteredDigits.getString("digit4");
+        String digit5 = enteredDigits.getString("digit5");
+        String digit6 = enteredDigits.getString("digit6");
+        return digit1 + digit2 + digit3 + digit4 + digit5 + digit6;
     }
 
     private void subscribeToDeviceEvents() {
@@ -159,6 +137,15 @@ public class CardInsertionActivity extends AppCompatActivity {
         });
     }
 
+    private void setupConnectCardButton() {
+        Button connectCardButton = findViewById(R.id.button5);
+        connectCardButton.setOnClickListener(v -> {
+            subscribeToDeviceEvents();
+            publishDeviceFUMessage();
+            showScanningDialog();
+        });
+    }
+
     private void showScanningDialog() {
         bottomSheetDialog = new BottomSheetDialog(this);
         bottomSheetDialog.setContentView(R.layout.dialog_scanning_card);
@@ -174,5 +161,25 @@ public class CardInsertionActivity extends AppCompatActivity {
             Intent intent = new Intent(CardInsertionActivity.this, PrescriptionRetrieveActivity.class);
             startActivity(intent);
         }, 1000);
+    }
+
+    private void enableForegroundDispatch() {
+        if (nfcAdapter != null) {
+            Intent intent = getIntent();
+            if (intent != null) {
+                onNewIntent(intent);
+            }
+            IntentFilter tagDetected = new IntentFilter(NfcAdapter.ACTION_TAG_DISCOVERED);
+            IntentFilter[] filters = new IntentFilter[]{tagDetected};
+            PendingIntent pendingIntent = PendingIntent.getActivity(
+                    this, 0, new Intent(this, getClass()).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE);
+            nfcAdapter.enableForegroundDispatch(this, pendingIntent, filters, null);
+        }
+    }
+
+    private void disableForegroundDispatch() {
+        if (nfcAdapter != null) {
+            nfcAdapter.disableForegroundDispatch(this);
+        }
     }
 }

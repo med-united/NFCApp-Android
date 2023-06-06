@@ -31,6 +31,7 @@ public class PrescriptionRetrieveActivity extends AppCompatActivity {
     private void setupPreviousButton() {
         Button previousButton = findViewById(R.id.previous_button);
         previousButton.setOnClickListener(v -> {
+            //TODO: this does not work
             Intent intent = new Intent(PrescriptionRetrieveActivity.this, CardInsertionActivity.class);
             startActivity(intent);
         });
