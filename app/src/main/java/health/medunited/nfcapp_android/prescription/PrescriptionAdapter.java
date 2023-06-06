@@ -12,9 +12,9 @@ import java.util.List;
 
 import health.medunited.nfcapp_android.R;
 
-public class PrescriptionAdapter extends RecyclerView.Adapter {
+public class PrescriptionAdapter extends RecyclerView.Adapter<PrescriptionAdapter.PrescriptionViewHolder> {
 
-    private List<Prescription> prescriptions;
+    private final List<Prescription> prescriptions;
 
     public PrescriptionAdapter(List<Prescription> prescriptions) {
         this.prescriptions = prescriptions;
@@ -28,12 +28,10 @@ public class PrescriptionAdapter extends RecyclerView.Adapter {
     }
 
     @Override
-    public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
+    public void onBindViewHolder(@NonNull PrescriptionViewHolder holder, int position) {
         Prescription prescription = prescriptions.get(position);
-        ((PrescriptionViewHolder)holder).prescriptionIdTextView.setText(prescription.getPrescriptionId());
-        ((PrescriptionViewHolder)holder).fullUrlTextView.setText(prescription.getFullUrl());
-        ((PrescriptionViewHolder)holder).authoredOnTextView.setText(prescription.getAuthoredOn());
-        // Bind more data as needed
+        holder.prescriptionIdTextView.setText(prescription.getPrescriptionId());
+        holder.accessCodeTextView.setText(prescription.getAccessCode());
     }
 
     @Override
@@ -43,14 +41,12 @@ public class PrescriptionAdapter extends RecyclerView.Adapter {
 
     static class PrescriptionViewHolder extends RecyclerView.ViewHolder {
         TextView prescriptionIdTextView;
-        TextView fullUrlTextView;
-        TextView authoredOnTextView;
+        TextView accessCodeTextView;
 
         PrescriptionViewHolder(@NonNull View itemView) {
             super(itemView);
             prescriptionIdTextView = itemView.findViewById(R.id.prescriptionIdTextView);
-            fullUrlTextView = itemView.findViewById(R.id.fullUrlTextView);
-            authoredOnTextView = itemView.findViewById(R.id.authoredOnTextView);
+            accessCodeTextView = itemView.findViewById(R.id.accessCodeTextView);
             // Bind more views as needed
         }
     }

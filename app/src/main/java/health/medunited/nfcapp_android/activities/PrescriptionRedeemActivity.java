@@ -4,8 +4,6 @@ import android.app.Activity;
 import android.content.res.Resources;
 import android.content.res.XmlResourceParser;
 import android.os.Bundle;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -27,59 +25,59 @@ import health.medunited.nfcapp_android.R;
 public class PrescriptionRedeemActivity extends AppCompatActivity {
 
     private static final Logger log = Logger.getLogger(PrescriptionRedeemActivity.class.getName());
-
-    private List<Prescription> prescriptions = new ArrayList<>();
-    private PrescriptionAdapter prescriptionAdapter;
+    private final List<Prescription> prescriptions = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_prescription_redeem);
 
-        // Get the LinearLayout to add TextViews dynamically
-        LinearLayout linearLayout = findViewById(R.id.linearLayout);
-
-        // Add prescription data to the list
-        //TODO: this is just a test
-        prescriptions.add(new Prescription("Prescription ID 1", "https://fullUrl1", "Authored On 1"));
-        prescriptions.add(new Prescription("Prescription ID 2", "https://fullUrl2", "Authored On 2"));
+        try {
+            getPrescriptionsFromXml(this);
+        } catch (XmlPullParserException | IOException e) {
+            throw new RuntimeException(e);
+        }
 
         // Set up RecyclerView and adapter
         RecyclerView recyclerView = findViewById(R.id.prescriptionRecyclerView);
-        prescriptionAdapter = new PrescriptionAdapter(prescriptions);
+        PrescriptionAdapter prescriptionAdapter = new PrescriptionAdapter(prescriptions);
         recyclerView.setAdapter(prescriptionAdapter);
 
         // Set the layout manager for RecyclerView
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
-
-        // Get the ConstraintLayout containing the header text
-        //LinearLayout layoutBelowHeader = findViewById(R.id.layoutBelowHeader);
-
-        //TODO: get the prescriptions from the xml
-//        try {
-//            getPrescriptionsFromXml(this, linearLayout, layoutBelowHeader);
-//        } catch (XmlPullParserException | IOException e) {
-//            throw new RuntimeException(e);
-//        }
     }
 
-    private void getPrescriptionsFromXml(Activity activity, LinearLayout linearLayout, LinearLayout layoutBelowHeader)
+    private void getPrescriptionsFromXml(Activity activity)
             throws XmlPullParserException, IOException {
         Resources res = activity.getResources();
         XmlResourceParser xpp = res.getXml(R.xml.task_with_pnw);
         xpp.next();
         int eventType = xpp.getEventType();
+        String prescriptionId = "";
+        String accessCode = "";
         while (eventType != XmlPullParser.END_DOCUMENT) {
-            if (eventType == XmlPullParser.START_TAG && Objects.equals(xpp.getName(), "fullUrl")) {
-                String fullUrl = xpp.getAttributeValue(null, "value");
-                // Extract the last string after the '/' character
-                String[] parts = fullUrl.split("/");
-                String lastString = parts[parts.length - 1];
-                // Create a new TextView and set the extracted string as its text
-                TextView textView = new TextView(activity);
-                textView.setText(lastString);
-                // Add the TextView to the LinearLayout
-                layoutBelowHeader.addView(textView);}
+            if (eventType == XmlPullParser.START_TAG && Objects.equals(xpp.getName(), "identifier")) {
+                String systemValue = "";
+                String value = "";
+                while (!(eventType == XmlPullParser.END_TAG && Objects.equals(xpp.getName(), "identifier"))) {
+                    if (eventType == XmlPullParser.START_TAG && Objects.equals(xpp.getName(), "system")) {
+                        systemValue = xpp.getAttributeValue(null, "value");
+                    } else if (eventType == XmlPullParser.START_TAG && Objects.equals(xpp.getName(), "value")) {
+                        value = xpp.getAttributeValue(null, "value");
+                    }
+                    eventType = xpp.next();
+                }
+                if (Objects.equals(systemValue, "https://gematik.de/fhir/erp/NamingSystem/GEM_ERP_NS_PrescriptionId")) {
+                    prescriptionId = value;
+                } else if (Objects.equals(systemValue, "https://gematik.de/fhir/erp/NamingSystem/GEM_ERP_NS_AccessCode")) {
+                    accessCode = value;
+                }
+
+            } else if (eventType == XmlPullParser.END_TAG && Objects.equals(xpp.getName(), "entry")) {
+                // Create a new Prescription object with the extracted data
+                Prescription prescription = new Prescription(prescriptionId, accessCode);
+                prescriptions.add(prescription);
+            }
             eventType = xpp.next();
         }
     }
