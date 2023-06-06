@@ -11,6 +11,7 @@ import de.gematik.ti.cardreader.provider.api.card.ICardChannel;
 import de.gematik.ti.cardreader.provider.api.command.AbstractApdu;
 import de.gematik.ti.cardreader.provider.api.command.CommandApdu;
 import de.gematik.ti.cardreader.provider.api.command.IResponseApdu;
+import de.gematik.ti.cardreader.provider.api.command.ResponseApdu;
 import de.gematik.ti.healthcard.control.common.pace.TrustedChannelPaceKeyExchange;
 import de.gematik.ti.healthcardaccess.HealthCard;
 import de.gematik.ti.healthcardaccess.operation.Subscriber;
@@ -59,7 +60,7 @@ public class CardCommandHandler {
         try {
             if(healthCard == null) {
                 Log.w(TAG, "healthCard is null");
-                return null;
+                return new ResponseApdu(new byte[] {0x62, 0x00});
             }
             // Open a basic channel
             ICardChannel channel = healthCard.getCurrentCardChannel();
@@ -72,10 +73,10 @@ public class CardCommandHandler {
 
             return response;
 
-        } catch (CardException e) {
+        } catch (Exception e) {
             // Handle card connection or APDU transmission errors
-            e.printStackTrace();
-            return null;
+            Log.e(TAG, "Could not communicate with card", e);
+            return new ResponseApdu(new byte[] {0x62, 0x00});
         }
     }
 

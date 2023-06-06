@@ -33,6 +33,7 @@ public class CardTerminalPublisher {
             byte[] payload = serializeObject(deviceMessage);
             MqttMessage message = new MqttMessage(payload);
             client.publish(cardTerminalQueue, message);
+            client.disconnect();
         } catch (IOException e) {
             log.log(Level.SEVERE, "Could not serialize the payload", e);
         }
@@ -49,6 +50,7 @@ public class CardTerminalPublisher {
             byte[] payload = serializeObject(deviceMessage);
             MqttMessage message = new MqttMessage(payload);
             client.publish(cardTerminalQueue, message);
+            client.disconnect();
         } catch (IOException e) {
             log.log(Level.SEVERE, "Could not serialize the payload", e);
         }
@@ -65,40 +67,42 @@ public class CardTerminalPublisher {
             byte[] payload = serializeObject(deviceMessage);
             MqttMessage message = new MqttMessage(payload);
             client.publish(cardTerminalQueue, message);
+            client.disconnect();
         } catch (IOException e) {
             log.log(Level.SEVERE, "Could not serialize the payload", e);
         }
     }
 
-    public static void sendCardResponseEvent(String deviceId, byte[] commandBytes, IResponseApdu response) throws MqttException {
-        MqttClient client = new MqttClient(Broker.brokerUrl, deviceId + "_CardResponse", new MemoryPersistence());
-
-        client.connect();
-
-        byte[] sicctEnvelope = Arrays.copyOfRange(commandBytes, 0, 10);
-        // set this as response message
-        sicctEnvelope[0] = (byte) 0x83;
-        byte[] responseBytes = response.getBytes();
-        byte[] adpuLength = ByteBuffer.allocate(4).putInt(responseBytes.length).array();
-        // set the size of the adpu
-        sicctEnvelope[6] = adpuLength[0];
-        sicctEnvelope[7] = adpuLength[1];
-        sicctEnvelope[8] = adpuLength[2];
-        sicctEnvelope[9] = adpuLength[3];
-
-        // create message by first setting the sicctEnvelope and than setting the response bytes
-        byte[] sicctMessage = new byte[sicctEnvelope.length + responseBytes.length];
-        System.arraycopy(sicctEnvelope, 0, sicctMessage, 0, sicctEnvelope.length);
-        System.arraycopy(responseBytes, 0, sicctMessage, sicctEnvelope.length, responseBytes.length);
-
-        // Create a CardTerminalMessage instance with the deviceId
-        DeviceMessage deviceMessage = new DeviceMessage(deviceId, sicctMessage);
+    public static void sendCardResponseEvent(String deviceId, byte[] commandBytes, IResponseApdu response) {
         try {
+            MqttClient client = new MqttClient(Broker.brokerUrl, deviceId + "_CardResponse", new MemoryPersistence());
+
+            client.connect();
+
+            byte[] sicctEnvelope = Arrays.copyOfRange(commandBytes, 0, 10);
+            // set this as response message
+            sicctEnvelope[0] = (byte) 0x83;
+            byte[] responseBytes = response.getBytes();
+            byte[] adpuLength = ByteBuffer.allocate(4).putInt(responseBytes.length).array();
+            // set the size of the adpu
+            sicctEnvelope[6] = adpuLength[0];
+            sicctEnvelope[7] = adpuLength[1];
+            sicctEnvelope[8] = adpuLength[2];
+            sicctEnvelope[9] = adpuLength[3];
+
+            // create message by first setting the sicctEnvelope and than setting the response bytes
+            byte[] sicctMessage = new byte[sicctEnvelope.length + responseBytes.length];
+            System.arraycopy(sicctEnvelope, 0, sicctMessage, 0, sicctEnvelope.length);
+            System.arraycopy(responseBytes, 0, sicctMessage, sicctEnvelope.length, responseBytes.length);
+
+            // Create a CardTerminalMessage instance with the deviceId
+            DeviceMessage deviceMessage = new DeviceMessage(deviceId, sicctMessage);
             byte[] payload = serializeObject(deviceMessage);
             MqttMessage message = new MqttMessage(payload);
             client.publish(cardTerminalQueue, message);
-        } catch (IOException e) {
-            log.log(Level.SEVERE, "Could not serialize the payload", e);
+            client.disconnect();
+        } catch (MqttException | IOException e) {
+            log.log(Level.SEVERE, "Could not send message with payload", e);
         }
     }
 

@@ -11,6 +11,7 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
 import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence;
 
 import de.gematik.ti.cardreader.provider.api.command.IResponseApdu;
+import de.gematik.ti.cardreader.provider.api.command.ResponseApdu;
 import health.medunited.nfcapp_android.egk.CardCommandHandler;
 
 public class DeviceSubscriber {
@@ -48,7 +49,7 @@ public class DeviceSubscriber {
                         } else {
                             Log.w("APDU", "No response given");
                         }
-                    } catch (MqttException e) {
+                    } catch (Exception e) {
                         Log.e("ACTIVEMQ", "Can't send response: " + e.getMessage());
                     }
                 }
