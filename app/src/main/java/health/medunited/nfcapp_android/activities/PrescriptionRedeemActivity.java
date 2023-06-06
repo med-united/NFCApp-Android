@@ -1,9 +1,11 @@
 package health.medunited.nfcapp_android.activities;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.content.res.Resources;
 import android.content.res.XmlResourceParser;
 import android.os.Bundle;
+import android.widget.Button;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -31,6 +33,8 @@ public class PrescriptionRedeemActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_prescription_redeem);
+
+        setupPreviousButton();
 
         try {
             getPrescriptionsFromXml(this);
@@ -80,5 +84,13 @@ public class PrescriptionRedeemActivity extends AppCompatActivity {
             }
             eventType = xpp.next();
         }
+    }
+
+    private void setupPreviousButton() {
+        Button previousButton = findViewById(R.id.previous_button);
+        previousButton.setOnClickListener(v -> {
+            Intent intent = new Intent(PrescriptionRedeemActivity.this, PrescriptionRetrieveActivity.class);
+            startActivity(intent);
+        });
     }
 }
