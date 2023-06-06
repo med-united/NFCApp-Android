@@ -105,19 +105,19 @@ public class CardTerminalPublisher {
     private static byte[] constructFUSICCTMessage() {
         // 50 indicates an event in SICCT
         // 82 at the 11th position indicates FU hinzugekommen (inserted)
-        return DatatypeConverter.parseHexBinary("500000000E000000000182020000");
+        return DatatypeConverter.parseHexBinary("500000000E000000000482020000");
     }
 
     private static byte[] constructCardInsertedMessage() {
         // 50 indicates an event in SICCT
         // 84 at the 11th position indicates Karte eingesteckt
-        return DatatypeConverter.parseHexBinary("500000000E000000000184020000");
+        return DatatypeConverter.parseHexBinary("500000000E000000000484020000");
     }
 
     private static byte[] constructCardRemovedMessage() {
         // 50 indicates an event in SICCT
         // 85 at the 11th position indicates Karte entfernt
-        return DatatypeConverter.parseHexBinary("500000000E000000000185020000");
+        return DatatypeConverter.parseHexBinary("500000000E000000000485020000");
     }
 
     private static byte[] serializeObject(Object object) throws IOException {
