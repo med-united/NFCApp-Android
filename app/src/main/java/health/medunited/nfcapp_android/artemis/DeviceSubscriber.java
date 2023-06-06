@@ -35,7 +35,7 @@ public class DeviceSubscriber {
             client.setCallback(new MqttCallback() {
                 @Override
                 public void connectionLost(Throwable cause) {
-                    Log.e("ACTIVEMQ", "Connection lost: " + cause.getMessage());
+                    Log.e("ACTIVEMQ", "Connection lost: " + cause.getMessage(), cause);
                     // Handle connection loss and potential reconnection logic here
                 }
 
@@ -43,7 +43,11 @@ public class DeviceSubscriber {
                 public void messageArrived(String topic, MqttMessage message) {
                     IResponseApdu iResponseApdu = CardCommandHandler.sendCommand(message.getPayload());
                     try {
-                        CardTerminalPublisher.sendCardResponseEvent(deviceId, message.getPayload(), iResponseApdu);
+                        if(iResponseApdu != null) {
+                            CardTerminalPublisher.sendCardResponseEvent(deviceId, message.getPayload(), iResponseApdu);
+                        } else {
+                            Log.w("APDU", "No response given");
+                        }
                     } catch (MqttException e) {
                         Log.e("ACTIVEMQ", "Can't send response: " + e.getMessage());
                     }
@@ -58,7 +62,7 @@ public class DeviceSubscriber {
             Log.d("ACTIVEMQ", "Subscribed to queue: " + queue);
 
         } catch (MqttException me) {
-            Log.e("ACTIVEMQ", "Error: " + me.getMessage());
+            Log.e("ACTIVEMQ", "Error: " + me.getMessage(), me);
         }
     }
 

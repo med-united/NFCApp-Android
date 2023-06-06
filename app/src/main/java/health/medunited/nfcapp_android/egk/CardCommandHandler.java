@@ -57,6 +57,10 @@ public class CardCommandHandler {
 
     public static IResponseApdu sendCommand(byte[] sicctWithApduMessage) {
         try {
+            if(healthCard == null) {
+                Log.w(TAG, "healthCard is null");
+                return null;
+            }
             // Open a basic channel
             ICardChannel channel = healthCard.getCurrentCardChannel();
 
@@ -80,7 +84,7 @@ public class CardCommandHandler {
         byte[] apduMessage = message.getBody();
         CommandApdu commandApdu;
         if(message.getAPDUData() != null && message.getAPDUData().length > 0) {
-            commandApdu = new CommandApdu(apduMessage[0] & 0xFF, apduMessage[1] & 0xFF, apduMessage[2]  & 0xFF, apduMessage[3] & 0xFF, message.getAPDUData(), AbstractApdu.EXPECTED_LENGTH_WILDCARD_EXTENDED);
+            commandApdu = new CommandApdu(apduMessage[0] & 0xFF, apduMessage[1] & 0xFF, apduMessage[2]  & 0xFF, apduMessage[3] & 0xFF, message.getAPDUData());
         } else {
             commandApdu = new CommandApdu(apduMessage[0] & 0xFF, apduMessage[1] & 0xFF, apduMessage[2] & 0xFF, apduMessage[3] & 0xFF, AbstractApdu.EXPECTED_LENGTH_WILDCARD_EXTENDED);
         }

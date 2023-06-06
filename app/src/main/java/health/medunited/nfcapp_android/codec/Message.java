@@ -108,6 +108,47 @@ public class Message {
         }
     }
 
+    /**
+     * Inspired by https://github.com/openjdk-mirror/jdk7u-jdk/blob/master/src/share/classes/javax/smartcardio/CommandAPDU.java#L290 parse
+     *
+     * @return
+     */
+    public int getExpectedLength() {
+        byte[] apdu = getBody();
+        int l1 = apdu[4] & 0xff;
+        if (l1 != 0) {
+            if (apdu.length == 4 + 1 + l1) {
+                return 0;
+            } else if (apdu.length == 4 + 2 + l1) {
+                int l2 = apdu[apdu.length - 1] & 0xff;
+                return (l2 == 0) ? 256 : l2;
+            } else {
+                throw new IllegalArgumentException
+                        ("Invalid APDU: length=" + apdu.length + ", b1=" + l1);
+            }
+        }
+        int l2 = ((apdu[5] & 0xff) << 8) | (apdu[6] & 0xff);
+
+        if (apdu.length == 7) {
+            // case 2e
+            return (l2 == 0) ? 65536 : l2;
+        }
+
+        if (l2 == 0) {
+            throw new IllegalArgumentException("Invalid APDU: length="
+                    + apdu.length + ", b1=" + l1 + ", b2||b3=" + l2);
+        }
+
+        if (apdu.length == 4 + 5 + l2) {
+            int leOfs = apdu.length - 2;
+            int l3 = ((apdu[leOfs] & 0xff) << 8) | (apdu[leOfs + 1] & 0xff);
+            return (l3 == 0) ? 65536 : l3;
+        } else {
+            throw new IllegalArgumentException("Invalid APDU: length="
+                    + apdu.length + ", b1=" + l1 + ", b2||b3=" + l2);
+        }
+    }
+
     public String toString() {
         return DatatypeConverter.printHexBinary(raw);
     }
