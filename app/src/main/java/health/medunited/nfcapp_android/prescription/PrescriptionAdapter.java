@@ -1,5 +1,6 @@
 package health.medunited.nfcapp_android.prescription;
 
+import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -7,6 +8,8 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.android.material.card.MaterialCardView;
 
 import java.util.List;
 
@@ -56,10 +59,21 @@ public class PrescriptionAdapter extends RecyclerView.Adapter<PrescriptionAdapte
             accessCodeTextView.setText(prescription.getAccessCode());
 
             itemView.setOnClickListener(v -> {
+                prescription.setSelected(!prescription.isSelected());
+                updateSelectedPrescriptionsBorders(prescription.isSelected());
                 if (listener != null) {
                     listener.onItemClick(prescription);
                 }
             });
+        }
+
+        void updateSelectedPrescriptionsBorders(boolean isSelected) {
+            if (isSelected) {
+                ((MaterialCardView)itemView).setStrokeColor(Color.parseColor("#00463D"));
+                ((MaterialCardView)itemView).setStrokeWidth(4);
+            } else {
+                ((MaterialCardView)itemView).setStrokeWidth(0);
+            }
         }
     }
 
