@@ -28,11 +28,13 @@ public class PrescriptionRedeemActivity extends AppCompatActivity implements Pre
 
     private static final Logger log = Logger.getLogger(PrescriptionRedeemActivity.class.getName());
     private final List<Prescription> prescriptions = new ArrayList<>();
+    private List<Prescription> selectedPrescriptions;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_prescription_redeem);
+        selectedPrescriptions = new ArrayList<>();
 
         setupPreviousButton();
 
@@ -53,7 +55,12 @@ public class PrescriptionRedeemActivity extends AppCompatActivity implements Pre
 
     @Override
     public void onItemClick(Prescription prescription) {
-        //TODO: store the prescriptions somewhere (e.g.: a List) and add to the basket
+        // Toggle the selection state of the clicked prescription
+        if (selectedPrescriptions.contains(prescription)) {
+            selectedPrescriptions.remove(prescription);
+        } else {
+            selectedPrescriptions.add(prescription);
+        }
     }
 
     private void getPrescriptionsFromXml(Activity activity)
