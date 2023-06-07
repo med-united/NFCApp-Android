@@ -49,7 +49,7 @@ public class CardCommandHandler {
                     @Override
                     public void onSuccess(final PaceKey paceKey) {
                         //TODO: maybe we need to put this in another place toinform user about successfully reading of card
-                        cardInsertionActivity.runOnUiThread(cardInsertionActivity::showScanningCompletedDialog);
+                        // cardInsertionActivity.runOnUiThread(cardInsertionActivity::showScanningCompletedDialog);
                         event.getResponseListener()
                                 .handlePaceKey(paceKey);
                     }
