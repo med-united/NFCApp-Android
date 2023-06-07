@@ -24,7 +24,7 @@ import health.medunited.nfcapp_android.prescription.Prescription;
 import health.medunited.nfcapp_android.prescription.PrescriptionAdapter;
 import health.medunited.nfcapp_android.R;
 
-public class PrescriptionRedeemActivity extends AppCompatActivity {
+public class PrescriptionRedeemActivity extends AppCompatActivity implements PrescriptionAdapter.OnItemClickListener {
 
     private static final Logger log = Logger.getLogger(PrescriptionRedeemActivity.class.getName());
     private final List<Prescription> prescriptions = new ArrayList<>();
@@ -44,11 +44,16 @@ public class PrescriptionRedeemActivity extends AppCompatActivity {
 
         // Set up RecyclerView and adapter
         RecyclerView recyclerView = findViewById(R.id.prescriptionRecyclerView);
-        PrescriptionAdapter prescriptionAdapter = new PrescriptionAdapter(prescriptions);
+        PrescriptionAdapter prescriptionAdapter = new PrescriptionAdapter(prescriptions, this);
         recyclerView.setAdapter(prescriptionAdapter);
 
         // Set the layout manager for RecyclerView
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
+    }
+
+    @Override
+    public void onItemClick(Prescription prescription) {
+        //TODO: store the prescriptions somewhere (e.g.: a List) and add to the basket
     }
 
     private void getPrescriptionsFromXml(Activity activity)

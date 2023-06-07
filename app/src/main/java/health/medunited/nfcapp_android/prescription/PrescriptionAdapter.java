@@ -15,9 +15,11 @@ import health.medunited.nfcapp_android.R;
 public class PrescriptionAdapter extends RecyclerView.Adapter<PrescriptionAdapter.PrescriptionViewHolder> {
 
     private final List<Prescription> prescriptions;
+    private final OnItemClickListener listener;
 
-    public PrescriptionAdapter(List<Prescription> prescriptions) {
+    public PrescriptionAdapter(List<Prescription> prescriptions, OnItemClickListener listener) {
         this.prescriptions = prescriptions;
+        this.listener = listener;
     }
 
     @NonNull
@@ -30,8 +32,7 @@ public class PrescriptionAdapter extends RecyclerView.Adapter<PrescriptionAdapte
     @Override
     public void onBindViewHolder(@NonNull PrescriptionViewHolder holder, int position) {
         Prescription prescription = prescriptions.get(position);
-        holder.prescriptionIdTextView.setText(prescription.getPrescriptionId());
-        holder.accessCodeTextView.setText(prescription.getAccessCode());
+        holder.bind(prescription, listener);
     }
 
     @Override
@@ -49,5 +50,21 @@ public class PrescriptionAdapter extends RecyclerView.Adapter<PrescriptionAdapte
             accessCodeTextView = itemView.findViewById(R.id.accessCodeTextView);
             // Bind more views as needed
         }
+
+        void bind(Prescription prescription, OnItemClickListener listener) {
+            prescriptionIdTextView.setText(prescription.getPrescriptionId());
+            accessCodeTextView.setText(prescription.getAccessCode());
+
+            itemView.setOnClickListener(v -> {
+                if (listener != null) {
+                    listener.onItemClick(prescription);
+                }
+            });
+        }
     }
+
+    public interface OnItemClickListener {
+        void onItemClick(Prescription prescription);
+    }
+
 }
