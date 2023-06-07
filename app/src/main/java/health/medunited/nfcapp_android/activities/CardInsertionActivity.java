@@ -21,11 +21,11 @@ import java.util.logging.Logger;
 
 import de.gematik.ti.cardreader.provider.nfc.control.NfcCardChecker;
 import de.gematik.ti.cardreader.provider.nfc.entities.NfcCardReader;
+import health.medunited.nfcapp_android.artemis.MQTTClient;
 import health.medunited.nfcapp_android.egk.CardAbsentEventSubscriber;
 import health.medunited.nfcapp_android.egk.CardCommandHandler;
 import health.medunited.nfcapp_android.egk.CardPresentEventSubscriber;
 import health.medunited.nfcapp_android.R;
-import health.medunited.nfcapp_android.artemis.CardTerminalPublisher;
 import health.medunited.nfcapp_android.artemis.DeviceSubscriber;
 import health.medunited.nfcapp_android.util.DeviceUtils;
 
@@ -40,14 +40,15 @@ public class CardInsertionActivity extends AppCompatActivity {
     private CardCommandHandler cardCommandHandler;
     private CardPresentEventSubscriber cardPresentEventSubscriber;
     private CardAbsentEventSubscriber cardAbsentEventSubscriber;
-
     private BottomSheetDialog bottomSheetDialog;
     private Handler handler;
+    private MQTTClient mqttClient;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_card_insert);
+        mqttClient = MQTTClient.getInstance();
         handler = new Handler(Looper.getMainLooper());
         initializeViews();
         initializeNfcAdapter();
@@ -116,13 +117,9 @@ public class CardInsertionActivity extends AppCompatActivity {
         return digit1 + digit2 + digit3 + digit4 + digit5 + digit6;
     }
 
-    private void subscribeToDeviceEvents() {
-        DeviceSubscriber.subscribe(DeviceUtils.getDeviceId(this));
-    }
-
     private void publishDeviceFUMessage() {
         try {
-            CardTerminalPublisher.sendFUMessage(DeviceUtils.getDeviceId(this));
+            mqttClient.sendFUMessage(DeviceUtils.getDeviceId(this));
         } catch (MqttException e) {
             log.log(Level.SEVERE, "Error communicating with the server: ", e);
         }
@@ -139,7 +136,6 @@ public class CardInsertionActivity extends AppCompatActivity {
     private void setupConnectCardButton() {
         Button connectCardButton = findViewById(R.id.button5);
         connectCardButton.setOnClickListener(v -> {
-            subscribeToDeviceEvents();
             publishDeviceFUMessage();
             showScanningDialog();
         });
