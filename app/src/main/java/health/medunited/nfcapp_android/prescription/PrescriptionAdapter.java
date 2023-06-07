@@ -4,6 +4,7 @@ import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -46,11 +47,13 @@ public class PrescriptionAdapter extends RecyclerView.Adapter<PrescriptionAdapte
     static class PrescriptionViewHolder extends RecyclerView.ViewHolder {
         TextView prescriptionIdTextView;
         TextView accessCodeTextView;
+        ImageView checkmarkImageView;
 
         PrescriptionViewHolder(@NonNull View itemView) {
             super(itemView);
             prescriptionIdTextView = itemView.findViewById(R.id.prescriptionIdTextView);
             accessCodeTextView = itemView.findViewById(R.id.accessCodeTextView);
+            checkmarkImageView = itemView.findViewById(R.id.checkmarkImageView);
             // Bind more views as needed
         }
 
@@ -61,6 +64,7 @@ public class PrescriptionAdapter extends RecyclerView.Adapter<PrescriptionAdapte
             itemView.setOnClickListener(v -> {
                 prescription.setSelected(!prescription.isSelected());
                 updateSelectedPrescriptionsBorders(prescription.isSelected());
+                updateCheckmark(prescription.isSelected());
                 if (listener != null) {
                     listener.onItemClick(prescription);
                 }
@@ -73,6 +77,14 @@ public class PrescriptionAdapter extends RecyclerView.Adapter<PrescriptionAdapte
                 ((MaterialCardView)itemView).setStrokeWidth(4);
             } else {
                 ((MaterialCardView)itemView).setStrokeWidth(0);
+            }
+        }
+
+        void updateCheckmark(boolean isSelected) {
+            if (isSelected) {
+                checkmarkImageView.setImageResource(R.drawable.circle_checkmark);
+            } else {
+                checkmarkImageView.setImageResource(R.drawable.circle_empty);
             }
         }
     }
