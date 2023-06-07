@@ -33,6 +33,7 @@ import javax.crypto.IllegalBlockSizeException;
 import javax.crypto.NoSuchPaddingException;
 import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
+import javax.xml.bind.DatatypeConverter;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -244,7 +245,7 @@ public class SecureMessaging {
 
     private void checkResponseApduSize(final byte[] responseApduBytes) {
         if (responseApduBytes.length < MIN_RESPONSE_SIZE) {
-            throw new IllegalArgumentException("Malformed Secure Messaging APDU.");
+            throw new IllegalArgumentException("Malformed Secure Messaging APDU. "+ DatatypeConverter.printHexBinary(responseApduBytes));
         }
     }
 
