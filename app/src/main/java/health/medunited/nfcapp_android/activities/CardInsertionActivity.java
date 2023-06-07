@@ -48,7 +48,6 @@ public class CardInsertionActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_card_insert);
-
         handler = new Handler(Looper.getMainLooper());
         initializeViews();
         initializeNfcAdapter();
@@ -160,6 +159,7 @@ public class CardInsertionActivity extends AppCompatActivity {
         handler.postDelayed(() -> {
             Intent intent = new Intent(CardInsertionActivity.this, PrescriptionRetrieveActivity.class);
             startActivity(intent);
+            unregisterEventBus();
         }, 1000);
     }
 
