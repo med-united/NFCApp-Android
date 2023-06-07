@@ -1,5 +1,6 @@
 package health.medunited.nfcapp_android.egk;
 
+import android.content.Intent;
 import android.util.Log;
 
 import org.greenrobot.eventbus.Subscribe;
@@ -14,9 +15,11 @@ import de.gematik.ti.cardreader.provider.api.command.IResponseApdu;
 import de.gematik.ti.cardreader.provider.api.command.ResponseApdu;
 import de.gematik.ti.healthcard.control.common.pace.TrustedChannelPaceKeyExchange;
 import de.gematik.ti.healthcardaccess.HealthCard;
+import de.gematik.ti.healthcardaccess.exceptions.runtime.BasicChannelException;
 import de.gematik.ti.healthcardaccess.operation.Subscriber;
 import de.gematik.ti.openhealthcard.events.request.RequestPaceKeyEvent;
 import de.gematik.ti.openhealthcard.events.response.entities.PaceKey;
+import health.medunited.nfcapp_android.activities.CanInsertionActivity;
 import health.medunited.nfcapp_android.activities.CardInsertionActivity;
 import health.medunited.nfcapp_android.codec.Message;
 
@@ -30,7 +33,7 @@ public class CardCommandHandler {
 
     private final String canNumber;
 
-    private final CardInsertionActivity cardInsertionActivity;
+    private static CardInsertionActivity cardInsertionActivity;
 
     public CardCommandHandler(String canNumber, CardInsertionActivity cardInsertionActivity) {
         this.canNumber = canNumber;
@@ -41,24 +44,28 @@ public class CardCommandHandler {
     public void onPaceKeyEvent(RequestPaceKeyEvent event) {
 
         ICard card = event.getCard();
+        try {
+            healthCard = new HealthCard(card);
 
-        healthCard = new HealthCard(card);
+            new TrustedChannelPaceKeyExchange(healthCard, canNumber).negotiatePaceKey().subscribe(
+                    new Subscriber<PaceKey>() {
+                        @Override
+                        public void onSuccess(final PaceKey paceKey) {
+                            //TODO: maybe we need to put this in another place toinform user about successfully reading of card
+                            cardInsertionActivity.runOnUiThread(cardInsertionActivity::showScanningCompletedDialog);
+                            event.getResponseListener()
+                                    .handlePaceKey(paceKey);
+                        }
 
-        new TrustedChannelPaceKeyExchange(healthCard, canNumber).negotiatePaceKey().subscribe(
-                new Subscriber<PaceKey>() {
-                    @Override
-                    public void onSuccess(final PaceKey paceKey) {
-                        //TODO: maybe we need to put this in another place toinform user about successfully reading of card
-                        // cardInsertionActivity.runOnUiThread(cardInsertionActivity::showScanningCompletedDialog);
-                        event.getResponseListener()
-                                .handlePaceKey(paceKey);
-                    }
-
-                    @Override
-                    public void onError(final Throwable t) throws RuntimeException {
-                        Log.e(TAG, "PaceKey negotiation failed! " + t.getMessage());
-                    }
-                });
+                        @Override
+                        public void onError(final Throwable t) throws RuntimeException {
+                            Log.e(TAG, "PaceKey negotiation failed! " + t.getMessage());
+                            // Intent intent = new Intent(CardCommandHandler.cardInsertionActivity, CanInsertionActivity.class);
+                        }
+                    });
+        } catch(BasicChannelException bce) {
+            Log.e(TAG, "Card can't be read", bce);
+        }
     }
 
     public static IResponseApdu sendCommand(byte[] sicctWithApduMessage) {
