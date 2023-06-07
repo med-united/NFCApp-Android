@@ -1,12 +1,14 @@
 package health.medunited.nfcapp_android.prescription;
 
 public class Prescription {
-    private String prescriptionId;
-    private String accessCode;
+    private final String prescriptionId;
+    private final String accessCode;
+    private boolean selected;
 
     public Prescription(String prescriptionId, String accessCode) {
         this.prescriptionId = prescriptionId;
         this.accessCode = accessCode;
+        this.selected = false; // Initialize as unselected
     }
 
     public String getPrescriptionId() {
@@ -15,6 +17,14 @@ public class Prescription {
 
     public String getAccessCode() {
         return accessCode;
+    }
+
+    public boolean isSelected() {
+        return selected;
+    }
+
+    public void setSelected(boolean selected) {
+        this.selected = selected;
     }
 
 }

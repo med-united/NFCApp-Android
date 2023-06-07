@@ -1,6 +1,7 @@
 package health.medunited.nfcapp_android.activities;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.res.Resources;
 import android.content.res.XmlResourceParser;
@@ -24,17 +25,20 @@ import health.medunited.nfcapp_android.prescription.Prescription;
 import health.medunited.nfcapp_android.prescription.PrescriptionAdapter;
 import health.medunited.nfcapp_android.R;
 
-public class PrescriptionRedeemActivity extends AppCompatActivity {
+public class PrescriptionRedeemActivity extends AppCompatActivity implements PrescriptionAdapter.OnItemClickListener {
 
     private static final Logger log = Logger.getLogger(PrescriptionRedeemActivity.class.getName());
     private final List<Prescription> prescriptions = new ArrayList<>();
+    private List<Prescription> selectedPrescriptions;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_prescription_redeem);
+        selectedPrescriptions = new ArrayList<>();
 
         setupPreviousButton();
+        setupAddToBasketButton();
 
         try {
             getPrescriptionsFromXml(this);
@@ -44,11 +48,21 @@ public class PrescriptionRedeemActivity extends AppCompatActivity {
 
         // Set up RecyclerView and adapter
         RecyclerView recyclerView = findViewById(R.id.prescriptionRecyclerView);
-        PrescriptionAdapter prescriptionAdapter = new PrescriptionAdapter(prescriptions);
+        PrescriptionAdapter prescriptionAdapter = new PrescriptionAdapter(prescriptions, this);
         recyclerView.setAdapter(prescriptionAdapter);
 
         // Set the layout manager for RecyclerView
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
+    }
+
+    @Override
+    public void onItemClick(Prescription prescription) {
+        // Toggle the selection state of the clicked prescription
+        if (selectedPrescriptions.contains(prescription)) {
+            selectedPrescriptions.remove(prescription);
+        } else {
+            selectedPrescriptions.add(prescription);
+        }
     }
 
     private void getPrescriptionsFromXml(Activity activity)
@@ -91,6 +105,23 @@ public class PrescriptionRedeemActivity extends AppCompatActivity {
         previousButton.setOnClickListener(v -> {
             Intent intent = new Intent(PrescriptionRedeemActivity.this, PrescriptionRetrieveActivity.class);
             startActivity(intent);
+        });
+    }
+
+    private void setupAddToBasketButton() {
+        Button addToBasketButton = findViewById(R.id.button5);
+        addToBasketButton.setOnClickListener(v -> {
+            int numPrescriptions = selectedPrescriptions.size();
+            String message = "Im Warenkorb sind " + numPrescriptions + " Rezepte vorhanden";
+
+            AlertDialog.Builder builder = new AlertDialog.Builder(this);
+            builder.setMessage(message)
+                    .setPositiveButton("OK", (dialog, which) -> {
+                        // Perform any additional actions upon dialog button click if needed
+                    })
+                    .setCancelable(false)
+                    .create()
+                    .show();
         });
     }
 }
