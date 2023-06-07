@@ -104,9 +104,9 @@
                 android:layout_width="371dp"
                 android:layout_height="222dp"
                 android:contentDescription="@string/redeeming"
+                android:src="@drawable/erezept_einlosen"
                 tools:layout_editor_absoluteX="15dp"
-                tools:layout_editor_absoluteY="42dp"
-                android:src="@drawable/erezept_einlosen" />
+                tools:layout_editor_absoluteY="42dp" />
 
         </com.google.android.material.card.MaterialCardView>
 
@@ -118,12 +118,11 @@
             android:layout_marginEnd="25dp"
             android:layout_marginBottom="214dp"
             android:backgroundTint="#00463D"
+            android:drawableLeft="@drawable/card"
+            android:drawableRight="@drawable/forward_white"
             android:text="@string/gesundheitskarte_einlesen"
             android:textAllCaps="false"
             android:textSize="16sp"
-            app:icon="@drawable/card"
-            app:iconPadding="-34dp"
-            app:iconSize="40dp"
             app:layout_constraintBottom_toBottomOf="parent"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_bias="0.0"
@@ -138,14 +137,13 @@
             android:layout_marginTop="8dp"
             android:layout_marginEnd="25dp"
             android:backgroundTint="@color/white"
+            android:drawableLeft="@drawable/scanner"
+            android:drawableRight="@drawable/forward_black"
             android:text="@string/e_rezept_scannen"
             android:textAllCaps="false"
             android:textColor="#000000"
             android:textSize="16sp"
-            app:icon="@drawable/scanner"
-            app:iconPadding="-108dp"
-            app:iconSize="40dp"
-            app:iconTint="#000000"
+
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintHorizontal_bias="0.666"
             app:layout_constraintStart_toStartOf="parent"
