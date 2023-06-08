@@ -117,7 +117,7 @@ public class CardInsertionActivity extends AppCompatActivity {
     }
 
     private void subscribeToDeviceEvents() {
-        DeviceSubscriber.subscribe(DeviceUtils.getDeviceId(this));
+        DeviceSubscriber.subscribe(DeviceUtils.getDeviceId(this), this);
     }
 
     private void publishDeviceFUMessage() {
@@ -148,6 +148,13 @@ public class CardInsertionActivity extends AppCompatActivity {
     private void showScanningDialog() {
         bottomSheetDialog = new BottomSheetDialog(this);
         bottomSheetDialog.setContentView(R.layout.dialog_scanning_card);
+        Button buttonCancel = bottomSheetDialog.findViewById(R.id.button_cancel);
+        buttonCancel.setOnClickListener(v -> {
+            Intent intent = new Intent(CardInsertionActivity.this, CanInsertionActivity.class);
+            startActivity(intent);
+            unregisterEventBus();
+        });
+
         bottomSheetDialog.show();
     }
 
