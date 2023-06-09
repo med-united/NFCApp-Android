@@ -25,9 +25,10 @@ public class DeviceSubscriber {
 
 
     static boolean first = true;
+    static int messageCount = 0;
 
     public static void subscribe(String deviceId, CardInsertionActivity cardInsertionActivity) {
-
+        messageCount = 0;
         first = true;
         String queue = "Device/" + deviceId;
 
@@ -51,6 +52,10 @@ public class DeviceSubscriber {
 
                 @Override
                 public void messageArrived(String topic, MqttMessage message) {
+                    messageCount++;
+                    cardInsertionActivity.runOnUiThread(() -> {
+                        cardInsertionActivity.setMessageCount(messageCount);
+                    });
                     IResponseApdu iResponseApdu = CardCommandHandler.sendCommand(message.getPayload());
                     try {
                         if(iResponseApdu != null) {
