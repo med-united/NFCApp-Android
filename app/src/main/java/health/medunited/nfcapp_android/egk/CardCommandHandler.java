@@ -1,6 +1,5 @@
 package health.medunited.nfcapp_android.egk;
 
-import android.content.Intent;
 import android.util.Log;
 
 import org.greenrobot.eventbus.Subscribe;
@@ -19,7 +18,6 @@ import de.gematik.ti.healthcardaccess.exceptions.runtime.BasicChannelException;
 import de.gematik.ti.healthcardaccess.operation.Subscriber;
 import de.gematik.ti.openhealthcard.events.request.RequestPaceKeyEvent;
 import de.gematik.ti.openhealthcard.events.response.entities.PaceKey;
-import health.medunited.nfcapp_android.activities.CanInsertionActivity;
 import health.medunited.nfcapp_android.activities.CardInsertionActivity;
 import health.medunited.nfcapp_android.codec.Message;
 

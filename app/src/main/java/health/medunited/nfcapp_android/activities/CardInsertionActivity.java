@@ -157,6 +157,7 @@ public class CardInsertionActivity extends AppCompatActivity {
     private void setupConnectCardButton() {
         Button connectCardButton = findViewById(R.id.button5);
         connectCardButton.setOnClickListener(v -> {
+            subscribeToDeviceEvents();
             publishDeviceFUMessage();
             showScanningDialog();
         });
