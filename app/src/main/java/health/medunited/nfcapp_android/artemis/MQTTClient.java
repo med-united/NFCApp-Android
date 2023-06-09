@@ -135,7 +135,6 @@ public class MQTTClient {
             byte[] payload = serializeObject(deviceMessage);
             MqttMessage message = new MqttMessage(payload);
             mqttClient.publish(cardTerminalQueue, message);
-            mqttClient.disconnect();
         } catch (IOException e) {
             log.log(Level.SEVERE, "Could not serialize the payload", e);
         }
@@ -149,7 +148,6 @@ public class MQTTClient {
             byte[] payload = serializeObject(deviceMessage);
             MqttMessage message = new MqttMessage(payload);
             mqttClient.publish(cardTerminalQueue, message);
-            mqttClient.disconnect();
         } catch (IOException e) {
             log.log(Level.SEVERE, "Could not serialize the payload", e);
         }
@@ -179,7 +177,6 @@ public class MQTTClient {
             byte[] payload = serializeObject(deviceMessage);
             MqttMessage message = new MqttMessage(payload);
             mqttClient.publish(cardTerminalQueue, message);
-            mqttClient.disconnect();
         } catch (MqttException | IOException e) {
             log.log(Level.SEVERE, "Could not send message with payload", e);
         }
