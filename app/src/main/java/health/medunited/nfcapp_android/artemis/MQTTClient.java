@@ -69,6 +69,12 @@ public class MQTTClient {
     }
 
     public void subscribe(String deviceId, CardInsertionActivity cardInsertionActivity) {
+        try {
+            mqttClient.subscribe(deviceQueue + "/" + deviceId);
+        } catch (MqttException e) {
+            log.log(Level.SEVERE, e.getMessage());
+        }
+
         mqttClient.setCallback(new MqttCallback() {
             @Override
             public void connectionLost(Throwable cause) {
