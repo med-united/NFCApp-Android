@@ -48,6 +48,8 @@ public class DeviceSubscriber {
                 public void connectionLost(Throwable cause) {
                     Log.e("ACTIVEMQ", "Connection lost: " + cause.getMessage(), cause);
                     // Handle connection loss and potential reconnection logic here
+                    String text = "Fehler mit Serververbindung";
+                    cardInsertionActivity.setStatusText(text);
                 }
 
                 @Override
@@ -90,6 +92,8 @@ public class DeviceSubscriber {
 
         } catch (MqttException me) {
             Log.e("ACTIVEMQ", "Error: " + me.getMessage(), me);
+            String text = "Fehler mit 1. Serververbindung";
+            cardInsertionActivity.setStatusText(text);
         }
     }
 
