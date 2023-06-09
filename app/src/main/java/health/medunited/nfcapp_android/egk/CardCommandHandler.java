@@ -49,7 +49,9 @@ public class CardCommandHandler {
                     new Subscriber<PaceKey>() {
                         @Override
                         public void onSuccess(final PaceKey paceKey) {
-                            //TODO: maybe we need to put this in another place toinform user about successfully reading of card
+                            CardCommandHandler.this.cardInsertionActivity.runOnUiThread(() -> {
+                                CardCommandHandler.this.cardInsertionActivity.setStatusText("Verschlüsselung aktiviert");
+                            });
                             event.getResponseListener()
                                     .handlePaceKey(paceKey);
                         }
@@ -57,11 +59,17 @@ public class CardCommandHandler {
                         @Override
                         public void onError(final Throwable t) throws RuntimeException {
                             Log.e(TAG, "PaceKey negotiation failed! " + t.getMessage());
-                            // Intent intent = new Intent(CardCommandHandler.cardInsertionActivity, CanInsertionActivity.class);
+
+                            CardCommandHandler.this.cardInsertionActivity.runOnUiThread(() -> {
+                                CardCommandHandler.this.cardInsertionActivity.setStatusText("Verschlüsselung fehlgeschlagen");
+                            });
                         }
                     });
         } catch(BasicChannelException bce) {
             Log.e(TAG, "Card can't be read", bce);
+            CardCommandHandler.this.cardInsertionActivity.runOnUiThread(() -> {
+                CardCommandHandler.this.cardInsertionActivity.setStatusText("Karte nicht lesbar");
+            });
         }
     }
 
@@ -69,6 +77,9 @@ public class CardCommandHandler {
         try {
             if (healthCard == null) {
                 Log.w(TAG, "healthCard is null");
+                cardInsertionActivity.runOnUiThread(() -> {
+                    cardInsertionActivity.setStatusText("Karte wurde entfernt");
+                });
                 return new ResponseApdu(new byte[] {0x62, 0x00});
             }
             // Open a basic channel
@@ -85,6 +96,9 @@ public class CardCommandHandler {
         } catch (Exception e) {
             // Handle card connection or APDU transmission errors
             Log.e(TAG, "Could not communicate with card", e);
+            cardInsertionActivity.runOnUiThread(() -> {
+                cardInsertionActivity.setStatusText("Fehler bei Karte lesen");
+            });
             return new ResponseApdu(new byte[] {0x62, 0x00});
         }
     }
