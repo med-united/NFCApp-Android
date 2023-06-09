@@ -12,23 +12,32 @@ import org.eclipse.paho.client.mqttv3.MqttMessage;
 import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence;
 
 import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.util.Arrays;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import javax.xml.bind.DatatypeConverter;
 
 import de.gematik.ti.cardreader.provider.api.command.IResponseApdu;
+import health.medunited.nfcapp_android.activities.CardInsertionActivity;
+import health.medunited.nfcapp_android.activities.task.FetchPrescriptions;
+import health.medunited.nfcapp_android.codec.Message;
 import health.medunited.nfcapp_android.egk.CardCommandHandler;
 
 public class MQTTClient {
+
+    private static final Logger log = Logger.getLogger(MQTTClient.class.getName());
     private static MQTTClient instance;
     private MqttClient mqttClient;
-    private final boolean isConnected;
     static String cardTerminalQueue = "CardTerminal";
-
     String deviceQueue = "Device";
     static ObjectMapper objectMapper = new ObjectMapper();
 
+    static boolean first = true;
+
     private MQTTClient() {
-        isConnected = false;
+
     }
 
     public static MQTTClient getInstance() {
@@ -38,56 +47,70 @@ public class MQTTClient {
         return instance;
     }
 
-    public boolean isConnected() {
-        return isConnected;
-    }
 
     public void connect(String deviceId) {
-        if (!isConnected) {
+        if (!mqttClient.isConnected()) {
             try {
                 mqttClient = new MqttClient(Broker.brokerUrl, deviceId, new MemoryPersistence());
                 mqttClient.connect();
                 mqttClient.subscribe(deviceQueue + "/" + deviceId);
-                mqttClient.setCallback(new MqttCallback() {
-                    @Override
-                    public void connectionLost(Throwable cause) {
-                        Log.e("ACTIVEMQ", "Connection lost: " + cause.getMessage(), cause);
-                        // Handle connection loss and potential reconnection logic here
-                    }
 
-                    @Override
-                    public void messageArrived(String topic, MqttMessage message) {
-                        IResponseApdu iResponseApdu = CardCommandHandler.sendCommand(message.getPayload());
-                        try {
-                            if (iResponseApdu != null) {
-                                CardTerminalPublisher.sendCardResponseEvent(deviceId, message.getPayload(), iResponseApdu);
-                            } else {
-                                Log.w("APDU", "No response given");
-                            }
-                        } catch (Exception e) {
-                            Log.e("ACTIVEMQ", "Can't send response: " + e.getMessage());
-                        }
-                    }
-
-                    @Override
-                    public void deliveryComplete(IMqttDeliveryToken token) {
-                        // Handle delivery complete if needed
-                    }
-                });
             } catch (MqttException e) {
-                //log.log(Level.SEVERE, "Error communicating with the server: ", e);
+                log.log(Level.SEVERE, "Error communicating with the server: ", e);
             }
         }
     }
 
     public void disconnect() {
-        if (isConnected) {
-            try {
+        try {
+            if (mqttClient != null && mqttClient.isConnected()) {
                 mqttClient.disconnect();
-            } catch (MqttException e) {
-
+                mqttClient.close();
             }
+        } catch (MqttException e) {
+            Log.e("ACTIVEMQ", "Error during MQTT disconnection: " + e.getMessage());
         }
+    }
+
+    public void subscribe(String deviceId, CardInsertionActivity cardInsertionActivity) {
+        mqttClient.setCallback(new MqttCallback() {
+            @Override
+            public void connectionLost(Throwable cause) {
+                Log.e("ACTIVEMQ", "Connection lost: " + cause.getMessage(), cause);
+                // Handle connection loss and potential reconnection logic here
+            }
+
+            @Override
+            public void messageArrived(String topic, MqttMessage message) {
+                IResponseApdu iResponseApdu = CardCommandHandler.sendCommand(message.getPayload());
+                try {
+                    if (iResponseApdu != null) {
+                        sendCardResponseEvent(deviceId, message.getPayload(), iResponseApdu);
+                    } else {
+                        Log.w("APDU", "No response given");
+                    }
+                    Message sicct = new Message(message.getPayload());
+                    // last message: 6B00020EA0000000000700B08700000000
+                    if (sicct.getCLA() == 0x00 && sicct.getIns() == (byte) 0xB0 && sicct.getP1() == (byte) 0x87 && sicct.getP2() == 0x00) {
+                        if (first) {
+                            first = false;
+                        } else {
+                            cardInsertionActivity.runOnUiThread(() -> {
+                                new FetchPrescriptions(cardInsertionActivity).execute();
+                            });
+                        }
+
+                    }
+                } catch (Exception e) {
+                    Log.e("ACTIVEMQ", "Can't send response: " + e.getMessage());
+                }
+            }
+
+            @Override
+            public void deliveryComplete(IMqttDeliveryToken token) {
+                // Handle delivery complete if needed
+            }
+        });
     }
 
     public void sendFUMessage(String deviceId) throws MqttException {
@@ -98,18 +121,88 @@ public class MQTTClient {
             MqttMessage message = new MqttMessage(payload);
             mqttClient.publish(cardTerminalQueue, message);
         } catch (IOException e) {
-            //log.log(Level.SEVERE, "Could not serialize the payload", e);
+            log.log(Level.SEVERE, "Could not serialize the payload", e);
         }
     }
 
-    private static byte[] serializeObject(Object object) throws IOException {
-        return objectMapper.writeValueAsBytes(object);
+    public void sendCardInsertedMessage(String deviceId) throws MqttException {
+
+        // Create a CardTerminalMessage instance with the deviceId
+        DeviceMessage deviceMessage = new DeviceMessage(deviceId, constructCardInsertedMessage());
+        try {
+            byte[] payload = serializeObject(deviceMessage);
+            MqttMessage message = new MqttMessage(payload);
+            mqttClient.publish(cardTerminalQueue, message);
+            mqttClient.disconnect();
+        } catch (IOException e) {
+            log.log(Level.SEVERE, "Could not serialize the payload", e);
+        }
     }
 
-    private static byte[] constructFUSICCTMessage() {
+    public void sendCardRemovedEvent(String deviceId) throws MqttException {
+
+        // Create a CardTerminalMessage instance with the deviceId
+        DeviceMessage deviceMessage = new DeviceMessage(deviceId, constructCardRemovedMessage());
+        try {
+            byte[] payload = serializeObject(deviceMessage);
+            MqttMessage message = new MqttMessage(payload);
+            mqttClient.publish(cardTerminalQueue, message);
+            mqttClient.disconnect();
+        } catch (IOException e) {
+            log.log(Level.SEVERE, "Could not serialize the payload", e);
+        }
+    }
+
+    private void sendCardResponseEvent(String deviceId, byte[] commandBytes, IResponseApdu response) {
+        try {
+
+            byte[] sicctEnvelope = Arrays.copyOfRange(commandBytes, 0, 10);
+            // set this as response message
+            sicctEnvelope[0] = (byte) 0x83;
+            byte[] responseBytes = response.getBytes();
+            byte[] adpuLength = ByteBuffer.allocate(4).putInt(responseBytes.length).array();
+            // set the size of the adpu
+            sicctEnvelope[6] = adpuLength[0];
+            sicctEnvelope[7] = adpuLength[1];
+            sicctEnvelope[8] = adpuLength[2];
+            sicctEnvelope[9] = adpuLength[3];
+
+            // create message by first setting the sicctEnvelope and than setting the response bytes
+            byte[] sicctMessage = new byte[sicctEnvelope.length + responseBytes.length];
+            System.arraycopy(sicctEnvelope, 0, sicctMessage, 0, sicctEnvelope.length);
+            System.arraycopy(responseBytes, 0, sicctMessage, sicctEnvelope.length, responseBytes.length);
+
+            // Create a CardTerminalMessage instance with the deviceId
+            DeviceMessage deviceMessage = new DeviceMessage(deviceId, sicctMessage);
+            byte[] payload = serializeObject(deviceMessage);
+            MqttMessage message = new MqttMessage(payload);
+            mqttClient.publish(cardTerminalQueue, message);
+            mqttClient.disconnect();
+        } catch (MqttException | IOException e) {
+            log.log(Level.SEVERE, "Could not send message with payload", e);
+        }
+    }
+
+    private byte[] constructFUSICCTMessage() {
         // 50 indicates an event in SICCT
         // 82 at the 11th position indicates FU hinzugekommen (inserted)
         return DatatypeConverter.parseHexBinary("500000000E000000000482020000");
+    }
+
+    private byte[] constructCardInsertedMessage() {
+        // 50 indicates an event in SICCT
+        // 84 at the 11th position indicates Karte eingesteckt
+        return DatatypeConverter.parseHexBinary("500000000E000000000484020000");
+    }
+
+    private byte[] constructCardRemovedMessage() {
+        // 50 indicates an event in SICCT
+        // 85 at the 11th position indicates Karte entfernt
+        return DatatypeConverter.parseHexBinary("500000000E000000000485020000");
+    }
+
+    private byte[] serializeObject(Object object) throws IOException {
+        return objectMapper.writeValueAsBytes(object);
     }
 }
 

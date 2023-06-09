@@ -26,7 +26,6 @@ import health.medunited.nfcapp_android.egk.CardAbsentEventSubscriber;
 import health.medunited.nfcapp_android.egk.CardCommandHandler;
 import health.medunited.nfcapp_android.egk.CardPresentEventSubscriber;
 import health.medunited.nfcapp_android.R;
-import health.medunited.nfcapp_android.artemis.DeviceSubscriber;
 import health.medunited.nfcapp_android.util.DeviceUtils;
 
 public class CardInsertionActivity extends AppCompatActivity {
@@ -72,7 +71,6 @@ public class CardInsertionActivity extends AppCompatActivity {
     protected void onDestroy() {
         super.onDestroy();
         unregisterEventBus();
-        DeviceSubscriber.unsubscribe();
     }
 
     private void initializeViews() {
@@ -118,7 +116,7 @@ public class CardInsertionActivity extends AppCompatActivity {
     }
 
     private void subscribeToDeviceEvents() {
-        DeviceSubscriber.subscribe(DeviceUtils.getDeviceId(this), this);
+        mqttClient.subscribe(DeviceUtils.getDeviceId(this), this);
     }
 
     private void publishDeviceFUMessage() {
