@@ -89,7 +89,7 @@ public class Message {
     }
     public int getAPDULength() {
         if(getBody()[4] != 0 && getBody().length > 5) {
-            return getBody()[4];
+            return getBody()[4] & 0xff;
         } else if(getBody().length == 5) {
             return 0;
         } else if(getBody().length > 6) {

@@ -117,6 +117,10 @@ public class CardInsertionActivity extends AppCompatActivity {
         return digit1 + digit2 + digit3 + digit4 + digit5 + digit6;
     }
 
+    private void subscribeToDeviceEvents() {
+        DeviceSubscriber.subscribe(DeviceUtils.getDeviceId(this), this);
+    }
+
     private void publishDeviceFUMessage() {
         try {
             mqttClient.sendFUMessage(DeviceUtils.getDeviceId(this));
@@ -144,6 +148,13 @@ public class CardInsertionActivity extends AppCompatActivity {
     private void showScanningDialog() {
         bottomSheetDialog = new BottomSheetDialog(this);
         bottomSheetDialog.setContentView(R.layout.dialog_scanning_card);
+        Button buttonCancel = bottomSheetDialog.findViewById(R.id.button_cancel);
+        buttonCancel.setOnClickListener(v -> {
+            Intent intent = new Intent(CardInsertionActivity.this, CanInsertionActivity.class);
+            startActivity(intent);
+            unregisterEventBus();
+        });
+
         bottomSheetDialog.show();
     }
 
