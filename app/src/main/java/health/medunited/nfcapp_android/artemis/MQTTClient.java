@@ -49,15 +49,13 @@ public class MQTTClient {
 
 
     public void connect(String deviceId) {
-        if (!mqttClient.isConnected()) {
-            try {
-                mqttClient = new MqttClient(Broker.brokerUrl, deviceId, new MemoryPersistence());
-                mqttClient.connect();
-                mqttClient.subscribe(deviceQueue + "/" + deviceId);
+        try {
+            mqttClient = new MqttClient(Broker.brokerUrl, deviceId, new MemoryPersistence());
+            mqttClient.connect();
+            mqttClient.subscribe(deviceQueue + "/" + deviceId);
 
-            } catch (MqttException e) {
-                log.log(Level.SEVERE, "Error communicating with the server: ", e);
-            }
+        } catch (MqttException e) {
+            log.log(Level.SEVERE, "Error communicating with the server: ", e);
         }
     }
 
