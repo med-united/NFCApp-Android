@@ -7,7 +7,11 @@ import android.nfc.NfcAdapter;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Log;
 import android.widget.Button;
+import android.widget.TextView;
+import android.widget.ProgressBar;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -117,13 +121,28 @@ public class CardInsertionActivity extends AppCompatActivity {
 
     private void subscribeToDeviceEvents() {
         mqttClient.subscribe(DeviceUtils.getDeviceId(this), this);
+        String text = "Für Nachrichten angemeldet";
+        setStatusText(text);
     }
 
     private void publishDeviceFUMessage() {
         try {
             mqttClient.sendFUMessage(DeviceUtils.getDeviceId(this));
+            String text = "Neues Gerät angemeldet";
+            setStatusText(text);
         } catch (MqttException e) {
             log.log(Level.SEVERE, "Error communicating with the server: ", e);
+            String text = "Fehler bei Gerät anmelden";
+            setStatusText(text);
+        }
+    }
+
+    public void setStatusText(String text) {
+        if(bottomSheetDialog != null) {
+            TextView textView = bottomSheetDialog.findViewById(R.id.statusText);
+            textView.setText(text);
+        } else {
+            Log.w("VIEW", "bottomSheetDialog not available yet");
         }
     }
 
@@ -154,6 +173,11 @@ public class CardInsertionActivity extends AppCompatActivity {
         });
 
         bottomSheetDialog.show();
+    }
+
+    public void setMessageCount(int progress) {
+        ProgressBar progressBar = bottomSheetDialog.findViewById(R.id.progressBar);
+        progressBar.setProgress(progress, true);
     }
 
     public void showScanningCompletedDialog() {

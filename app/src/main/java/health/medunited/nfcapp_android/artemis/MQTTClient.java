@@ -33,8 +33,8 @@ public class MQTTClient {
     static String cardTerminalQueue = "CardTerminal";
     String deviceQueue = "Device";
     static ObjectMapper objectMapper = new ObjectMapper();
-
     static boolean first = true;
+    static int messageCount = 0;
 
     private MQTTClient() {
 
@@ -76,21 +76,27 @@ public class MQTTClient {
             public void connectionLost(Throwable cause) {
                 Log.e("ACTIVEMQ", "Connection lost: " + cause.getMessage(), cause);
                 // Handle connection loss and potential reconnection logic here
+                String text = "Fehler mit Serververbindung";
+                cardInsertionActivity.setStatusText(text);
             }
 
             @Override
             public void messageArrived(String topic, MqttMessage message) {
+                messageCount++;
+                cardInsertionActivity.runOnUiThread(() -> {
+                    cardInsertionActivity.setMessageCount(messageCount);
+                });
                 IResponseApdu iResponseApdu = CardCommandHandler.sendCommand(message.getPayload());
                 try {
-                    if (iResponseApdu != null) {
+                    if(iResponseApdu != null) {
                         sendCardResponseEvent(deviceId, message.getPayload(), iResponseApdu);
                     } else {
                         Log.w("APDU", "No response given");
                     }
                     Message sicct = new Message(message.getPayload());
                     // last message: 6B00020EA0000000000700B08700000000
-                    if (sicct.getCLA() == 0x00 && sicct.getIns() == (byte) 0xB0 && sicct.getP1() == (byte) 0x87 && sicct.getP2() == 0x00) {
-                        if (first) {
+                    if(sicct.getCLA() == 0x00 && sicct.getIns() == (byte)0xB0 && sicct.getP1() == (byte) 0x87 && sicct.getP2() == 0x00) {
+                        if(first) {
                             first = false;
                         } else {
                             cardInsertionActivity.runOnUiThread(() -> {
