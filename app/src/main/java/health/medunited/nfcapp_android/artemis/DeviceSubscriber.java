@@ -14,6 +14,7 @@ import de.gematik.ti.cardreader.provider.api.command.IResponseApdu;
 import de.gematik.ti.cardreader.provider.api.command.ResponseApdu;
 import health.medunited.nfcapp_android.activities.CardInsertionActivity;
 import health.medunited.nfcapp_android.activities.PrescriptionRedeemActivity;
+import health.medunited.nfcapp_android.activities.task.FetchPrescriptions;
 import health.medunited.nfcapp_android.codec.Message;
 import health.medunited.nfcapp_android.egk.CardCommandHandler;
 import health.medunited.nfcapp_android.prescription.Prescription;
@@ -22,8 +23,12 @@ public class DeviceSubscriber {
 
     static MqttClient client;
 
+
+    static boolean first = true;
+
     public static void subscribe(String deviceId, CardInsertionActivity cardInsertionActivity) {
 
+        first = true;
         String queue = "Device/" + deviceId;
 
         try {
@@ -56,8 +61,14 @@ public class DeviceSubscriber {
                         Message sicct = new Message(message.getPayload());
                         // last message: 6B00020EA0000000000700B08700000000
                         if(sicct.getCLA() == 0x00 && sicct.getIns() == (byte)0xB0 && sicct.getP1() == (byte) 0x87 && sicct.getP2() == 0x00) {
-                            PrescriptionRedeemActivity.prescriptions = PrescriptionRedeemActivity.getPrescriptions();
-                            cardInsertionActivity.runOnUiThread(cardInsertionActivity::showScanningCompletedDialog);
+                            if(first) {
+                                first = false;
+                            } else {
+                                cardInsertionActivity.runOnUiThread(() -> {
+                                    new FetchPrescriptions(cardInsertionActivity).execute();
+                                });
+                            }
+
                         }
                     } catch (Exception e) {
                         Log.e("ACTIVEMQ", "Can't send response: " + e.getMessage());
