@@ -18,7 +18,7 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
 
         MQTTClient client = MQTTClient.getInstance();
-        client.connect(DeviceUtils.getDeviceId(this));
+        client.connect(DeviceUtils.getDeviceId(this), this);
 
         setupNextActivityButton();
 

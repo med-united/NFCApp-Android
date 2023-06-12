@@ -1,5 +1,6 @@
 package health.medunited.nfcapp_android.artemis;
 
+import android.content.Context;
 import android.util.Log;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -7,19 +8,25 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
 import org.eclipse.paho.client.mqttv3.MqttCallback;
 import org.eclipse.paho.client.mqttv3.MqttClient;
+import org.eclipse.paho.client.mqttv3.MqttConnectOptions;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
 import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence;
-
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.ByteBuffer;
+import java.security.KeyStore;
 import java.util.Arrays;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+import javax.net.ssl.KeyManagerFactory;
+import javax.net.ssl.SSLContext;
+import javax.net.ssl.SSLSocketFactory;
 import javax.xml.bind.DatatypeConverter;
 
 import de.gematik.ti.cardreader.provider.api.command.IResponseApdu;
+import health.medunited.nfcapp_android.R;
 import health.medunited.nfcapp_android.activities.CardInsertionActivity;
 import health.medunited.nfcapp_android.activities.task.FetchPrescriptions;
 import health.medunited.nfcapp_android.codec.Message;
@@ -48,13 +55,42 @@ public class MQTTClient {
     }
 
 
-    public void connect(String deviceId) {
+    public void connect(String deviceId, Context context) {
         try {
             mqttClient = new MqttClient(Broker.brokerUrl, deviceId, new MemoryPersistence());
-            mqttClient.connect();
+            // Create MQTT connection options
+            MqttConnectOptions options = new MqttConnectOptions();
+
+            // Configure SSL/TLS options
+            options.setSocketFactory(createSSLSocketFactory(context));
+            mqttClient.connect(options);
         } catch (MqttException e) {
             log.log(Level.SEVERE, "Error communicating with the server: ", e);
         }
+    }
+
+    private SSLSocketFactory createSSLSocketFactory(Context context) {
+        try {
+
+            // Load the keystore
+            KeyStore ks = KeyStore.getInstance(KeyStore.getDefaultType());
+            InputStream ksFile = context.getResources().openRawResource(R.raw.client);
+            ks.load(ksFile, "123456".toCharArray());
+
+            // Create KeyManagerFactory and initialize it with the keystore
+            KeyManagerFactory kmf = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
+            kmf.init(ks, "123456".toCharArray());
+
+            // Create SSL context and configure it with the truststore
+            SSLContext sslContext = SSLContext.getInstance("SSL");
+            sslContext.init(kmf.getKeyManagers(), null, null);
+
+            // Return the SSLSocketFactory from the SSL context
+            return sslContext.getSocketFactory();
+        } catch (Exception e) {
+            log.log(Level.SEVERE, "Error creating SSL Socket Factory: ", e);
+        }
+        return null;
     }
 
     public void disconnect() {
