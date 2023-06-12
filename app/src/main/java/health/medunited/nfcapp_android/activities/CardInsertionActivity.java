@@ -140,6 +140,7 @@ public class CardInsertionActivity extends AppCompatActivity {
     public void setStatusText(String text) {
         if(bottomSheetDialog != null) {
             TextView textView = bottomSheetDialog.findViewById(R.id.statusText);
+            assert textView != null;
             textView.setText(text);
         } else {
             Log.w("VIEW", "bottomSheetDialog not available yet");
@@ -149,8 +150,7 @@ public class CardInsertionActivity extends AppCompatActivity {
     private void setupPreviousButton() {
         Button previousButton = findViewById(R.id.previous_button);
         previousButton.setOnClickListener(v -> {
-            Intent intent = new Intent(CardInsertionActivity.this, CanInsertionActivity.class);
-            startActivity(intent);
+            finishAndRemoveTask();
         });
     }
 
@@ -167,17 +167,17 @@ public class CardInsertionActivity extends AppCompatActivity {
         bottomSheetDialog = new BottomSheetDialog(this);
         bottomSheetDialog.setContentView(R.layout.dialog_scanning_card);
         Button buttonCancel = bottomSheetDialog.findViewById(R.id.button_cancel);
-        buttonCancel.setOnClickListener(v -> {
-            Intent intent = new Intent(CardInsertionActivity.this, CanInsertionActivity.class);
-            startActivity(intent);
-            unregisterEventBus();
-        });
-
+        assert buttonCancel != null;
         bottomSheetDialog.show();
+        buttonCancel.setOnClickListener(v -> {
+            bottomSheetDialog.dismiss();
+            finishAndRemoveTask();
+        });
     }
 
     public void setMessageCount(int progress) {
         ProgressBar progressBar = bottomSheetDialog.findViewById(R.id.progressBar);
+        assert progressBar != null;
         progressBar.setProgress(progress, true);
     }
 

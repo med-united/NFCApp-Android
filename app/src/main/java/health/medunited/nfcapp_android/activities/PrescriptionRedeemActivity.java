@@ -62,8 +62,7 @@ public class PrescriptionRedeemActivity extends AppCompatActivity implements Pre
     private void setupPreviousButton() {
         Button previousButton = findViewById(R.id.previous_button);
         previousButton.setOnClickListener(v -> {
-            Intent intent = new Intent(PrescriptionRedeemActivity.this, PrescriptionRetrieveActivity.class);
-            startActivity(intent);
+            finishAndRemoveTask();
         });
     }
 

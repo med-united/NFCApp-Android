@@ -56,8 +56,7 @@ public class CanInsertionActivity extends AppCompatActivity {
         // Go back to MainActivity
         Button previousButton = findViewById(R.id.previous_button);
         previousButton.setOnClickListener(v -> {
-            Intent intent = new Intent(CanInsertionActivity.this, MainActivity.class);
-            startActivity(intent);
+            finishAndRemoveTask();
         });
     }
 

@@ -4,6 +4,7 @@ import android.util.Log;
 
 import org.greenrobot.eventbus.Subscribe;
 
+import java.util.Objects;
 import java.util.logging.Logger;
 
 import de.gematik.ti.cardreader.provider.api.card.ICard;
@@ -35,7 +36,7 @@ public class CardCommandHandler {
 
     public CardCommandHandler(String canNumber, CardInsertionActivity cardInsertionActivity) {
         this.canNumber = canNumber;
-        this.cardInsertionActivity = cardInsertionActivity;
+        CardCommandHandler.cardInsertionActivity = cardInsertionActivity;
     }
 
     @Subscribe
@@ -49,8 +50,8 @@ public class CardCommandHandler {
                     new Subscriber<PaceKey>() {
                         @Override
                         public void onSuccess(final PaceKey paceKey) {
-                            CardCommandHandler.this.cardInsertionActivity.runOnUiThread(() -> {
-                                CardCommandHandler.this.cardInsertionActivity.setStatusText("Verschlüsselung aktiviert");
+                            CardCommandHandler.cardInsertionActivity.runOnUiThread(() -> {
+                                CardCommandHandler.cardInsertionActivity.setStatusText("Verschlüsselung aktiviert");
                             });
                             event.getResponseListener()
                                     .handlePaceKey(paceKey);
@@ -59,16 +60,21 @@ public class CardCommandHandler {
                         @Override
                         public void onError(final Throwable t) throws RuntimeException {
                             Log.e(TAG, "PaceKey negotiation failed! " + t.getMessage());
-
-                            CardCommandHandler.this.cardInsertionActivity.runOnUiThread(() -> {
-                                CardCommandHandler.this.cardInsertionActivity.setStatusText("Verschlüsselung fehlgeschlagen");
-                            });
+                            if(Objects.requireNonNull(t.getMessage()).contains("AUTHENTICATION_FAILURE")) {
+                                CardCommandHandler.cardInsertionActivity.runOnUiThread(() -> {
+                                    CardCommandHandler.cardInsertionActivity.setStatusText("Falsche PIN");
+                                });
+                            } else {
+                                CardCommandHandler.cardInsertionActivity.runOnUiThread(() -> {
+                                    CardCommandHandler.cardInsertionActivity.setStatusText("Verschlüsselung fehlgeschlagen");
+                                });
+                            }
                         }
                     });
         } catch(BasicChannelException bce) {
             Log.e(TAG, "Card can't be read", bce);
-            CardCommandHandler.this.cardInsertionActivity.runOnUiThread(() -> {
-                CardCommandHandler.this.cardInsertionActivity.setStatusText("Karte nicht lesbar");
+            CardCommandHandler.cardInsertionActivity.runOnUiThread(() -> {
+                CardCommandHandler.cardInsertionActivity.setStatusText("Karte nicht lesbar");
             });
         }
     }
