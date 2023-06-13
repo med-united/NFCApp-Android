@@ -11,18 +11,33 @@ import health.medunited.nfcapp_android.artemis.MQTTClient;
 import health.medunited.nfcapp_android.util.DeviceUtils;
 
 public class MainActivity extends AppCompatActivity {
+    private MQTTClient mqttClient;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        MQTTClient client = MQTTClient.getInstance();
-        client.connect(DeviceUtils.getDeviceId(this), this);
+        mqttClient = MQTTClient.getInstance();
+        mqttClient.connect(DeviceUtils.getDeviceId(this), this);
 
         setupNextActivityButton();
 
         setupPreviousButton();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Connect to MQTT broker
+        mqttClient.connect(DeviceUtils.getDeviceId(this), this);
+    }
+
+    @Override
+    protected void onDestroy() {
+        super.onDestroy();
+        // Disconnect from MQTT broker
+        mqttClient.disconnect();
     }
 
     private void setupPreviousButton() {
