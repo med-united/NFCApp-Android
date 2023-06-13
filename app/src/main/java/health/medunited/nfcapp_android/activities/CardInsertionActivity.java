@@ -166,6 +166,7 @@ public class CardInsertionActivity extends AppCompatActivity {
     private void showScanningDialog() {
         bottomSheetDialog = new BottomSheetDialog(this);
         bottomSheetDialog.setContentView(R.layout.dialog_scanning_card);
+        bottomSheetDialog.setCanceledOnTouchOutside(false);
         Button buttonCancel = bottomSheetDialog.findViewById(R.id.button_cancel);
         assert buttonCancel != null;
         bottomSheetDialog.show();
