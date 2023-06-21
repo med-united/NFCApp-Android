@@ -107,6 +107,7 @@ public class MQTTClient {
     public void subscribe(String deviceId, CardInsertionActivity cardInsertionActivity) {
         try {
             mqttClient.subscribe(deviceQueue + "/" + deviceId);
+            mqttClient.subscribe("PaceKey");
         } catch (MqttException e) {
             log.log(Level.SEVERE, e.getMessage());
         }
@@ -122,32 +123,47 @@ public class MQTTClient {
 
             @Override
             public void messageArrived(String topic, MqttMessage message) {
-                messageCount++;
-                cardInsertionActivity.runOnUiThread(() -> {
-                    cardInsertionActivity.setMessageCount(messageCount);
-                });
-                IResponseApdu iResponseApdu = CardCommandHandler.sendCommand(message.getPayload());
-                try {
-                    if(iResponseApdu != null) {
-                        sendCardResponseEvent(deviceId, message.getPayload(), iResponseApdu);
-                    } else {
-                        Log.w("APDU", "No response given");
+                // Handle messages received from the PaceKey queue
+                if (topic.equals("PaceKey")) {
+                    // Process PaceKey messages
+                    IResponseApdu responseApdu = CardCommandHandler.sendPaceKeyExchangeCommand(message.getPayload());
+                    MqttMessage mqttResponse = new MqttMessage(responseApdu.getBytes());
+                    try {
+                        mqttClient.publish("PaceKeyResponse", mqttResponse);
+                    } catch (MqttException e) {
+                        log.log(Level.SEVERE, e.getMessage());
                     }
-                    Message sicct = new Message(message.getPayload());
-                    // last message: 6B00020EA0000000000700B08700000000
-                    if(sicct.getCLA() == 0x00 && sicct.getIns() == (byte)0xB0 && sicct.getP1() == (byte) 0x87 && sicct.getP2() == 0x00) {
-                        if(first) {
-                            first = false;
-                        } else {
-                            cardInsertionActivity.runOnUiThread(() -> {
-                                new FetchPrescriptions(cardInsertionActivity).execute();
-                            });
-                        }
 
+                    log.log(Level.FINE, "PaceKey exchange IN PROGRESS");
+                } else {
+                    messageCount++;
+                    cardInsertionActivity.runOnUiThread(() -> {
+                        cardInsertionActivity.setMessageCount(messageCount);
+                    });
+                    IResponseApdu iResponseApdu = CardCommandHandler.sendCommand(message.getPayload());
+                    try {
+                        if(iResponseApdu != null) {
+                            sendCardResponseEvent(deviceId, message.getPayload(), iResponseApdu);
+                        } else {
+                            Log.w("APDU", "No response given");
+                        }
+                        Message sicct = new Message(message.getPayload());
+                        // last message: 6B00020EA0000000000700B08700000000
+                        if(sicct.getCLA() == 0x00 && sicct.getIns() == (byte)0xB0 && sicct.getP1() == (byte) 0x87 && sicct.getP2() == 0x00) {
+                            if(first) {
+                                first = false;
+                            } else {
+                                cardInsertionActivity.runOnUiThread(() -> {
+                                    new FetchPrescriptions(cardInsertionActivity).execute();
+                                });
+                            }
+
+                        }
+                    } catch (Exception e) {
+                        Log.e("ACTIVEMQ", "Can't send response: " + e.getMessage());
                     }
-                } catch (Exception e) {
-                    Log.e("ACTIVEMQ", "Can't send response: " + e.getMessage());
                 }
+
             }
 
             @Override

@@ -5,12 +5,15 @@ import android.util.Log;
 import org.greenrobot.eventbus.Subscribe;
 
 import java.util.Objects;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
+import de.gematik.ti.cardreader.provider.api.card.CardException;
 import de.gematik.ti.cardreader.provider.api.card.ICard;
 import de.gematik.ti.cardreader.provider.api.card.ICardChannel;
 import de.gematik.ti.cardreader.provider.api.command.AbstractApdu;
 import de.gematik.ti.cardreader.provider.api.command.CommandApdu;
+import de.gematik.ti.cardreader.provider.api.command.ICommandApdu;
 import de.gematik.ti.cardreader.provider.api.command.IResponseApdu;
 import de.gematik.ti.cardreader.provider.api.command.ResponseApdu;
 import de.gematik.ti.healthcard.control.common.pace.TrustedChannelPaceKeyExchange;
@@ -60,7 +63,7 @@ public class CardCommandHandler {
                         @Override
                         public void onError(final Throwable t) throws RuntimeException {
                             Log.e(TAG, "PaceKey negotiation failed! " + t.getMessage());
-                            if(Objects.requireNonNull(t.getMessage()).contains("AUTHENTICATION_FAILURE")) {
+                            if (Objects.requireNonNull(t.getMessage()).contains("AUTHENTICATION_FAILURE")) {
                                 CardCommandHandler.cardInsertionActivity.runOnUiThread(() -> {
                                     CardCommandHandler.cardInsertionActivity.setStatusText("Falsche PIN");
                                 });
@@ -71,12 +74,24 @@ public class CardCommandHandler {
                             }
                         }
                     });
-        } catch(BasicChannelException bce) {
+        } catch (BasicChannelException bce) {
             Log.e(TAG, "Card can't be read", bce);
             CardCommandHandler.cardInsertionActivity.runOnUiThread(() -> {
                 CardCommandHandler.cardInsertionActivity.setStatusText("Karte nicht lesbar");
             });
         }
+    }
+
+    public static IResponseApdu sendPaceKeyExchangeCommand(byte[] command) {
+        // Open a basic channel
+        ICardChannel channel = healthCard.getCurrentCardChannel();
+        ICommandApdu commandApdu = new CommandApdu(command[0] & 0xFF, command[1] & 0xFF, command[2] & 0xFF, command[3] & 0xFF, 0);
+        try {
+            return channel.transmit(commandApdu);
+        } catch (CardException e) {
+            log.log(Level.SEVERE, e.getMessage());
+        }
+        return null;
     }
 
     public static IResponseApdu sendCommand(byte[] sicctWithApduMessage) {
@@ -86,7 +101,7 @@ public class CardCommandHandler {
                 cardInsertionActivity.runOnUiThread(() -> {
                     cardInsertionActivity.setStatusText("Karte wurde entfernt");
                 });
-                return new ResponseApdu(new byte[] {0x62, 0x00});
+                return new ResponseApdu(new byte[]{0x62, 0x00});
             }
             // Open a basic channel
             ICardChannel channel = healthCard.getCurrentCardChannel();
@@ -105,7 +120,7 @@ public class CardCommandHandler {
             cardInsertionActivity.runOnUiThread(() -> {
                 cardInsertionActivity.setStatusText("Fehler bei Karte lesen");
             });
-            return new ResponseApdu(new byte[] {0x62, 0x00});
+            return new ResponseApdu(new byte[]{0x62, 0x00});
         }
     }
 
@@ -113,9 +128,9 @@ public class CardCommandHandler {
         Message message = new Message(sicctWithApduMessage);
         byte[] apduMessage = message.getBody();
         CommandApdu commandApdu;
-        if(message.getAPDUData() != null && message.getAPDUData().length > 0) {
-            Integer ne = (apduMessage[0] == (byte) 0x00 && apduMessage[1] == (byte) 0x88 && (apduMessage.length - 6) == message.getAPDULength()) ? (int) apduMessage[apduMessage.length-1] : null;
-            commandApdu = new CommandApdu(apduMessage[0] & 0xFF, apduMessage[1] & 0xFF, apduMessage[2]  & 0xFF, apduMessage[3] & 0xFF, message.getAPDUData(), ne);
+        if (message.getAPDUData() != null && message.getAPDUData().length > 0) {
+            Integer ne = (apduMessage[0] == (byte) 0x00 && apduMessage[1] == (byte) 0x88 && (apduMessage.length - 6) == message.getAPDULength()) ? (int) apduMessage[apduMessage.length - 1] : null;
+            commandApdu = new CommandApdu(apduMessage[0] & 0xFF, apduMessage[1] & 0xFF, apduMessage[2] & 0xFF, apduMessage[3] & 0xFF, message.getAPDUData(), ne);
         } else {
             commandApdu = new CommandApdu(apduMessage[0] & 0xFF, apduMessage[1] & 0xFF, apduMessage[2] & 0xFF, apduMessage[3] & 0xFF, apduMessage.length == 5 ? message.getExpectedLength() : AbstractApdu.EXPECTED_LENGTH_WILDCARD_EXTENDED);
         }
