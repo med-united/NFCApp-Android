@@ -85,7 +85,16 @@ public class CardCommandHandler {
     public static IResponseApdu sendPaceKeyExchangeCommand(byte[] command) {
         // Open a basic channel
         ICardChannel channel = healthCard.getCurrentCardChannel();
-        ICommandApdu commandApdu = new CommandApdu(command[0] & 0xFF, command[1] & 0xFF, command[2] & 0xFF, command[3] & 0xFF, 0);
+        CommandApdu commandApdu;
+        if (command.length > 7) {
+            commandApdu = new CommandApdu(command[0] & 0xFF, command[1] & 0xFF, command[2] & 0xFF, command[3] & 0xFF, new byte[]{command[5], command[6], command[7], command[8], command[9], command[10], command[11], command[12], command[13], command[14], command[15], command[16], command[17], command[18], command[19]}, null);
+
+        } else if (command[command.length - 1] != 0) {
+            commandApdu = new CommandApdu(command[0] & 0xFF, command[1] & 0xFF, command[2] & 0xFF, command[3] & 0xFF, new byte[]{command[5], command[6]}, null);
+
+        } else {
+            commandApdu = new CommandApdu(command[0] & 0xFF, command[1] & 0xFF, command[2] & 0xFF, command[3] & 0xFF, 0);
+        }
         try {
             return channel.transmit(commandApdu);
         } catch (CardException e) {
