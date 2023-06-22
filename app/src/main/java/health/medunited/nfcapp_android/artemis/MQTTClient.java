@@ -39,6 +39,7 @@ public class MQTTClient {
     private MqttClient mqttClient;
     static String cardTerminalQueue = "CardTerminal";
     String deviceQueue = "Device";
+    String paceKeyQueue = "PaceKey";
     static ObjectMapper objectMapper = new ObjectMapper();
     static boolean first = true;
     static int messageCount = 0;
@@ -107,7 +108,7 @@ public class MQTTClient {
     public void subscribe(String deviceId, CardInsertionActivity cardInsertionActivity) {
         try {
             mqttClient.subscribe(deviceQueue + "/" + deviceId);
-            mqttClient.subscribe("PaceKey");
+            mqttClient.subscribe(paceKeyQueue + "/" + deviceId);
         } catch (MqttException e) {
             log.log(Level.SEVERE, e.getMessage());
         }
@@ -124,17 +125,16 @@ public class MQTTClient {
             @Override
             public void messageArrived(String topic, MqttMessage message) {
                 // Handle messages received from the PaceKey queue
-                if (topic.equals("PaceKey")) {
+                if (topic.equals("PaceKey/" + deviceId)) {
                     // Process PaceKey messages
                     IResponseApdu responseApdu = CardCommandHandler.sendPaceKeyExchangeCommand(message.getPayload());
+                    assert responseApdu != null;
                     MqttMessage mqttResponse = new MqttMessage(responseApdu.getBytes());
                     try {
                         mqttClient.publish("PaceKeyResponse", mqttResponse);
                     } catch (MqttException e) {
                         log.log(Level.SEVERE, e.getMessage());
                     }
-
-                    log.log(Level.FINE, "PaceKey exchange IN PROGRESS");
                 } else {
                     messageCount++;
                     cardInsertionActivity.runOnUiThread(() -> {
@@ -185,10 +185,10 @@ public class MQTTClient {
         }
     }
 
-    public void sendCardInsertedMessage(String deviceId) throws MqttException {
+    public void sendCardInsertedMessage(String deviceId, String canNumber) throws MqttException {
 
         // Create a CardTerminalMessage instance with the deviceId
-        DeviceMessage deviceMessage = new DeviceMessage(deviceId, constructCardInsertedMessage());
+        DeviceMessage deviceMessage = new DeviceMessage(deviceId, constructCardInsertedMessage(), canNumber);
         try {
             byte[] payload = serializeObject(deviceMessage);
             MqttMessage message = new MqttMessage(payload);

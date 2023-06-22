@@ -93,7 +93,7 @@ public class CardInsertionActivity extends AppCompatActivity {
 
     private void initializeEventBus(String digits) {
         cardCommandHandler = new CardCommandHandler(digits, this);
-        cardPresentEventSubscriber = new CardPresentEventSubscriber(this);
+        cardPresentEventSubscriber = new CardPresentEventSubscriber(this, digits);
         cardAbsentEventSubscriber = new CardAbsentEventSubscriber(this);
         EventBus eventBus = EventBus.getDefault();
         eventBus.register(cardCommandHandler);

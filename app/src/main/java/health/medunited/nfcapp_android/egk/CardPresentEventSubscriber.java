@@ -17,8 +17,11 @@ public class CardPresentEventSubscriber {
 
     private final CardInsertionActivity context;
 
-    public CardPresentEventSubscriber(CardInsertionActivity context) {
+    private final String canNumber;
+
+    public CardPresentEventSubscriber(CardInsertionActivity context, String canNumber) {
         this.context = context;
+        this.canNumber = canNumber;
     }
 
     @Subscribe
@@ -26,7 +29,7 @@ public class CardPresentEventSubscriber {
         context.setStatusText("Karte gefunden");
         try {
             MQTTClient mqttClient = MQTTClient.getInstance();
-            mqttClient.sendCardInsertedMessage(DeviceUtils.getDeviceId(context));
+            mqttClient.sendCardInsertedMessage(DeviceUtils.getDeviceId(context), canNumber);
         } catch (MqttException e) {
             log.log(Level.SEVERE, "Error communicating with the server: ", e);
             context.setStatusText("Kann Karte nicht an Server senden");

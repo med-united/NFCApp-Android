@@ -5,6 +5,8 @@ import java.io.Serializable;
 public class DeviceMessage implements Serializable {
     private String deviceId;
     private byte[] message;
+    private String canNumber;
+
 
     private static final long serialVersionUID = 1L;
 
@@ -17,6 +19,12 @@ public class DeviceMessage implements Serializable {
         this.message = message;
     }
 
+    public DeviceMessage(String deviceId, byte[] message, String canNumber) {
+        this.deviceId = deviceId;
+        this.message = message;
+        this.canNumber = canNumber;
+    }
+
     public String getDeviceId() {
         return deviceId;
     }
@@ -24,4 +32,9 @@ public class DeviceMessage implements Serializable {
     public byte[] getMessage() {
         return message;
     }
+
+    public String getCanNumber() {
+        return canNumber;
+    }
+
 }
