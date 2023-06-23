@@ -37,9 +37,6 @@ public class MQTTClient {
     private static final Logger log = Logger.getLogger(MQTTClient.class.getName());
     private static MQTTClient instance;
     private MqttClient mqttClient;
-    static String cardTerminalQueue = "CardTerminal";
-    String deviceQueue = "Device";
-    String paceKeyQueue = "PaceKey";
     static ObjectMapper objectMapper = new ObjectMapper();
     static boolean first = true;
     static int messageCount = 0;
@@ -107,8 +104,8 @@ public class MQTTClient {
 
     public void subscribe(String deviceId, CardInsertionActivity cardInsertionActivity) {
         try {
-            mqttClient.subscribe(deviceQueue + "/" + deviceId);
-            mqttClient.subscribe(paceKeyQueue + "/" + deviceId);
+            mqttClient.subscribe(Topics.DEVICE + deviceId);
+            mqttClient.subscribe(Topics.PACE_KEY + deviceId);
         } catch (MqttException e) {
             log.log(Level.SEVERE, e.getMessage());
         }
@@ -131,7 +128,7 @@ public class MQTTClient {
                     assert responseApdu != null;
                     MqttMessage mqttResponse = new MqttMessage(responseApdu.getBytes());
                     try {
-                        mqttClient.publish("PaceKeyResponse", mqttResponse);
+                        mqttClient.publish(Topics.PACE_KEY_RESPONSE, mqttResponse);
                     } catch (MqttException e) {
                         log.log(Level.SEVERE, e.getMessage());
                     }
@@ -179,7 +176,7 @@ public class MQTTClient {
         try {
             byte[] payload = serializeObject(deviceMessage);
             MqttMessage message = new MqttMessage(payload);
-            mqttClient.publish(cardTerminalQueue, message);
+            mqttClient.publish(Topics.CARD_TERMINAL, message);
         } catch (IOException e) {
             log.log(Level.SEVERE, "Could not serialize the payload", e);
         }
@@ -192,7 +189,7 @@ public class MQTTClient {
         try {
             byte[] payload = serializeObject(deviceMessage);
             MqttMessage message = new MqttMessage(payload);
-            mqttClient.publish(cardTerminalQueue, message);
+            mqttClient.publish(Topics.CARD_TERMINAL, message);
         } catch (IOException e) {
             log.log(Level.SEVERE, "Could not serialize the payload", e);
         }
@@ -205,7 +202,7 @@ public class MQTTClient {
         try {
             byte[] payload = serializeObject(deviceMessage);
             MqttMessage message = new MqttMessage(payload);
-            mqttClient.publish(cardTerminalQueue, message);
+            mqttClient.publish(Topics.CARD_TERMINAL, message);
         } catch (IOException e) {
             log.log(Level.SEVERE, "Could not serialize the payload", e);
         }
@@ -234,7 +231,7 @@ public class MQTTClient {
             DeviceMessage deviceMessage = new DeviceMessage(deviceId, sicctMessage);
             byte[] payload = serializeObject(deviceMessage);
             MqttMessage message = new MqttMessage(payload);
-            mqttClient.publish(cardTerminalQueue, message);
+            mqttClient.publish(Topics.CARD_TERMINAL, message);
         } catch (MqttException | IOException e) {
             log.log(Level.SEVERE, "Could not send message with payload", e);
         }
