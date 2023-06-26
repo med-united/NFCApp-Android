@@ -31,6 +31,7 @@ import health.medunited.nfcapp_android.activities.CardInsertionActivity;
 import health.medunited.nfcapp_android.activities.task.FetchPrescriptions;
 import health.medunited.nfcapp_android.codec.Message;
 import health.medunited.nfcapp_android.egk.CardCommandHandler;
+import health.medunited.nfcapp_android.util.DeviceUtils;
 
 public class MQTTClient {
 
@@ -125,7 +126,7 @@ public class MQTTClient {
                         SerializablePaceKey paceKey = objectMapper.readValue(message.getPayload(), SerializablePaceKey.class);
                         CardCommandHandler.setPaceKey(paceKey);
                     } catch (IOException e) {
-                        processPaceKeyCommand(message);
+                        processPaceKeyCommand(message, cardInsertionActivity);
                     }
                 } else {
                     messageCount++;
@@ -165,12 +166,12 @@ public class MQTTClient {
         });
     }
 
-    private void processPaceKeyCommand(MqttMessage message) {
+    private void processPaceKeyCommand(MqttMessage message, CardInsertionActivity cardInsertionActivity) {
         IResponseApdu responseApdu = CardCommandHandler.sendPaceKeyExchangeCommand(message.getPayload());
         assert responseApdu != null;
         MqttMessage mqttResponse = new MqttMessage(responseApdu.getBytes());
         try {
-            mqttClient.publish(Topics.PACE_KEY_RESPONSE, mqttResponse);
+            mqttClient.publish(Topics.PACE_KEY_RESPONSE + DeviceUtils.getDeviceId(cardInsertionActivity), mqttResponse);
         } catch (MqttException e) {
             log.log(Level.SEVERE, e.getMessage());
         }
