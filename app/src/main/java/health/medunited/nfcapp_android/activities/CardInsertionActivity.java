@@ -28,7 +28,6 @@ import de.gematik.ti.cardreader.provider.nfc.entities.NfcCardReader;
 import health.medunited.nfcapp_android.artemis.MQTTClient;
 import health.medunited.nfcapp_android.egk.CardAbsentEventSubscriber;
 import health.medunited.nfcapp_android.egk.CardCommandHandler;
-import health.medunited.nfcapp_android.egk.CardPresentEventSubscriber;
 import health.medunited.nfcapp_android.R;
 import health.medunited.nfcapp_android.util.DeviceUtils;
 
@@ -41,7 +40,6 @@ public class CardInsertionActivity extends AppCompatActivity {
     private NfcCardChecker nfcCardChecker;
 
     private CardCommandHandler cardCommandHandler;
-    private CardPresentEventSubscriber cardPresentEventSubscriber;
     private CardAbsentEventSubscriber cardAbsentEventSubscriber;
     private BottomSheetDialog bottomSheetDialog;
     private Handler handler;
@@ -93,18 +91,15 @@ public class CardInsertionActivity extends AppCompatActivity {
 
     private void initializeEventBus(String digits) {
         cardCommandHandler = new CardCommandHandler(digits, this);
-        cardPresentEventSubscriber = new CardPresentEventSubscriber(this, digits);
         cardAbsentEventSubscriber = new CardAbsentEventSubscriber(this);
         EventBus eventBus = EventBus.getDefault();
         eventBus.register(cardCommandHandler);
-        eventBus.register(cardPresentEventSubscriber);
         eventBus.register(cardAbsentEventSubscriber);
     }
 
     private void unregisterEventBus() {
         EventBus eventBus = EventBus.getDefault();
         eventBus.unregister(cardCommandHandler);
-        eventBus.unregister(cardPresentEventSubscriber);
         eventBus.unregister(cardAbsentEventSubscriber);
     }
 

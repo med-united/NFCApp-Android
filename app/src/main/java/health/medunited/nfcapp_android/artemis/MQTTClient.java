@@ -61,7 +61,11 @@ public class MQTTClient {
 
             // Configure SSL/TLS options
             options.setSocketFactory(createSSLSocketFactory(context));
+
             mqttClient.connect(options);
+
+            mqttClient.subscribe(Topics.DEVICE + deviceId);
+            mqttClient.subscribe(Topics.PACE_KEY + deviceId);
         } catch (MqttException e) {
             log.log(Level.SEVERE, "Error communicating with the server: ", e);
         }
@@ -103,12 +107,6 @@ public class MQTTClient {
     }
 
     public void subscribe(String deviceId, CardInsertionActivity cardInsertionActivity) {
-        try {
-            mqttClient.subscribe(Topics.DEVICE + deviceId);
-            mqttClient.subscribe(Topics.PACE_KEY + deviceId);
-        } catch (MqttException e) {
-            log.log(Level.SEVERE, e.getMessage());
-        }
 
         mqttClient.setCallback(new MqttCallback() {
             @Override
@@ -123,14 +121,11 @@ public class MQTTClient {
             public void messageArrived(String topic, MqttMessage message) {
                 // Handle messages received from the PaceKey queue
                 if (topic.equals("PaceKey/" + deviceId)) {
-                    // Process PaceKey messages
-                    IResponseApdu responseApdu = CardCommandHandler.sendPaceKeyExchangeCommand(message.getPayload());
-                    assert responseApdu != null;
-                    MqttMessage mqttResponse = new MqttMessage(responseApdu.getBytes());
                     try {
-                        mqttClient.publish(Topics.PACE_KEY_RESPONSE, mqttResponse);
-                    } catch (MqttException e) {
-                        log.log(Level.SEVERE, e.getMessage());
+                        SerializablePaceKey paceKey = objectMapper.readValue(message.getPayload(), SerializablePaceKey.class);
+                        CardCommandHandler.setPaceKey(paceKey);
+                    } catch (IOException e) {
+                        processPaceKeyCommand(message);
                     }
                 } else {
                     messageCount++;
@@ -139,15 +134,15 @@ public class MQTTClient {
                     });
                     IResponseApdu iResponseApdu = CardCommandHandler.sendCommand(message.getPayload());
                     try {
-                        if(iResponseApdu != null) {
+                        if (iResponseApdu != null) {
                             sendCardResponseEvent(deviceId, message.getPayload(), iResponseApdu);
                         } else {
                             Log.w("APDU", "No response given");
                         }
                         Message sicct = new Message(message.getPayload());
                         // last message: 6B00020EA0000000000700B08700000000
-                        if(sicct.getCLA() == 0x00 && sicct.getIns() == (byte)0xB0 && sicct.getP1() == (byte) 0x87 && sicct.getP2() == 0x00) {
-                            if(first) {
+                        if (sicct.getCLA() == 0x00 && sicct.getIns() == (byte) 0xB0 && sicct.getP1() == (byte) 0x87 && sicct.getP2() == 0x00) {
+                            if (first) {
                                 first = false;
                             } else {
                                 cardInsertionActivity.runOnUiThread(() -> {
@@ -168,6 +163,17 @@ public class MQTTClient {
                 // Handle delivery complete if needed
             }
         });
+    }
+
+    private void processPaceKeyCommand(MqttMessage message) {
+        IResponseApdu responseApdu = CardCommandHandler.sendPaceKeyExchangeCommand(message.getPayload());
+        assert responseApdu != null;
+        MqttMessage mqttResponse = new MqttMessage(responseApdu.getBytes());
+        try {
+            mqttClient.publish(Topics.PACE_KEY_RESPONSE, mqttResponse);
+        } catch (MqttException e) {
+            log.log(Level.SEVERE, e.getMessage());
+        }
     }
 
     public void sendFUMessage(String deviceId) throws MqttException {

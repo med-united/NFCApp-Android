@@ -2,10 +2,10 @@ package health.medunited.nfcapp_android.egk;
 
 import android.util.Log;
 
+import org.eclipse.paho.client.mqttv3.MqttException;
 import org.greenrobot.eventbus.Subscribe;
 
 import java.util.Arrays;
-import java.util.Objects;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -16,14 +16,15 @@ import de.gematik.ti.cardreader.provider.api.command.AbstractApdu;
 import de.gematik.ti.cardreader.provider.api.command.CommandApdu;
 import de.gematik.ti.cardreader.provider.api.command.IResponseApdu;
 import de.gematik.ti.cardreader.provider.api.command.ResponseApdu;
-import de.gematik.ti.healthcard.control.common.pace.TrustedChannelPaceKeyExchange;
 import de.gematik.ti.healthcardaccess.HealthCard;
 import de.gematik.ti.healthcardaccess.exceptions.runtime.BasicChannelException;
-import de.gematik.ti.healthcardaccess.operation.Subscriber;
 import de.gematik.ti.openhealthcard.events.request.RequestPaceKeyEvent;
 import de.gematik.ti.openhealthcard.events.response.entities.PaceKey;
 import health.medunited.nfcapp_android.activities.CardInsertionActivity;
+import health.medunited.nfcapp_android.artemis.MQTTClient;
+import health.medunited.nfcapp_android.artemis.SerializablePaceKey;
 import health.medunited.nfcapp_android.codec.Message;
+import health.medunited.nfcapp_android.util.DeviceUtils;
 
 public class CardCommandHandler {
 
@@ -34,6 +35,8 @@ public class CardCommandHandler {
     private static HealthCard healthCard;
 
     private final String canNumber;
+
+    private static RequestPaceKeyEvent requestPaceKeyEvent;
 
     private static CardInsertionActivity cardInsertionActivity;
 
@@ -48,38 +51,30 @@ public class CardCommandHandler {
         ICard card = event.getCard();
         try {
             healthCard = new HealthCard(card);
+            requestPaceKeyEvent = event;
 
-            new TrustedChannelPaceKeyExchange(healthCard, canNumber).negotiatePaceKey().subscribe(
-                    new Subscriber<PaceKey>() {
-                        @Override
-                        public void onSuccess(final PaceKey paceKey) {
-                            CardCommandHandler.cardInsertionActivity.runOnUiThread(() -> {
-                                CardCommandHandler.cardInsertionActivity.setStatusText("Verschlüsselung aktiviert");
-                            });
-                            event.getResponseListener()
-                                    .handlePaceKey(paceKey);
-                        }
-
-                        @Override
-                        public void onError(final Throwable t) throws RuntimeException {
-                            Log.e(TAG, "PaceKey negotiation failed! " + t.getMessage());
-                            if (Objects.requireNonNull(t.getMessage()).contains("AUTHENTICATION_FAILURE")) {
-                                CardCommandHandler.cardInsertionActivity.runOnUiThread(() -> {
-                                    CardCommandHandler.cardInsertionActivity.setStatusText("Falsche PIN");
-                                });
-                            } else {
-                                CardCommandHandler.cardInsertionActivity.runOnUiThread(() -> {
-                                    CardCommandHandler.cardInsertionActivity.setStatusText("Verschlüsselung fehlgeschlagen");
-                                });
-                            }
-                        }
-                    });
+            cardInsertionActivity.setStatusText("Karte gefunden");
+            try {
+                MQTTClient mqttClient = MQTTClient.getInstance();
+                mqttClient.sendCardInsertedMessage(DeviceUtils.getDeviceId(cardInsertionActivity), canNumber);
+            } catch (MqttException e) {
+                log.log(Level.SEVERE, "Error communicating with the server: ", e);
+                cardInsertionActivity.setStatusText("Kann Karte nicht an Server senden");
+            }
         } catch (BasicChannelException bce) {
             Log.e(TAG, "Card can't be read", bce);
             CardCommandHandler.cardInsertionActivity.runOnUiThread(() -> {
                 CardCommandHandler.cardInsertionActivity.setStatusText("Karte nicht lesbar");
             });
         }
+    }
+
+    public static void setPaceKey(SerializablePaceKey serializablePaceKey) {
+        PaceKey paceKey = new PaceKey(serializablePaceKey.getEnc(), serializablePaceKey.getMac());
+        CardCommandHandler.cardInsertionActivity.runOnUiThread(() -> {
+            CardCommandHandler.cardInsertionActivity.setStatusText("Verschlüsselung aktiviert");
+        });
+        requestPaceKeyEvent.getResponseListener().handlePaceKey(paceKey);
     }
 
     public static IResponseApdu sendPaceKeyExchangeCommand(byte[] command) {
