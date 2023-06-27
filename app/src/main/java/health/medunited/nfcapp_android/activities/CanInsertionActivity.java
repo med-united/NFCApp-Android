@@ -185,6 +185,7 @@ public class CanInsertionActivity extends AppCompatActivity {
                 int previousDigitIndex = getPreviousDigitIndex(focusedEditText);
                 if (previousDigitIndex >= 0) {
                     EditText previousDigitEditText = getDigitEditTextByIndex(previousDigitIndex);
+                    assert previousDigitEditText != null;
                     previousDigitEditText.requestFocus();
                     previousDigitEditText.setText("");
                 }
