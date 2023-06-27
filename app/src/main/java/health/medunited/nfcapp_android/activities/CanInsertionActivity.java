@@ -6,6 +6,7 @@ import android.graphics.Color;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.view.KeyEvent;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.EditText;
@@ -174,6 +175,69 @@ public class CanInsertionActivity extends AppCompatActivity {
                 }
             }
         });
+    }
+
+    @Override
+    public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (keyCode == KeyEvent.KEYCODE_DEL) {
+            EditText focusedEditText = getFocusedEditText();
+            if (focusedEditText != null) {
+                int previousDigitIndex = getPreviousDigitIndex(focusedEditText);
+                if (previousDigitIndex >= 0) {
+                    EditText previousDigitEditText = getDigitEditTextByIndex(previousDigitIndex);
+                    previousDigitEditText.requestFocus();
+                    previousDigitEditText.setText("");
+                }
+            }
+            return true;
+        }
+        return super.onKeyDown(keyCode, event);
+    }
+
+    private EditText getFocusedEditText() {
+        EditText[] digitEditTexts = {digit1, digit2, digit3, digit4, digit5, digit6};
+
+        for (EditText editText : digitEditTexts) {
+            if (editText.hasFocus()) {
+                return editText;
+            }
+        }
+
+        return null;
+    }
+
+    private int getPreviousDigitIndex(EditText editText) {
+        if (editText == digit2) {
+            return 1;
+        } else if (editText == digit3) {
+            return 2;
+        } else if (editText == digit4) {
+            return 3;
+        } else if (editText == digit5) {
+            return 4;
+        } else if (editText == digit6) {
+            return 5;
+        }
+        return -1;
+    }
+
+    private EditText getDigitEditTextByIndex(int index) {
+        switch (index) {
+            case 1:
+                return digit1;
+            case 2:
+                return digit2;
+            case 3:
+                return digit3;
+            case 4:
+                return digit4;
+            case 5:
+                return digit5;
+            case 6:
+                return digit6;
+            default:
+                return null;
+        }
     }
 
     private void enableContinueButtonIfDigitsEntered() {
