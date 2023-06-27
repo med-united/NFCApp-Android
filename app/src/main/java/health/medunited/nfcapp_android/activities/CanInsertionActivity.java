@@ -1,10 +1,12 @@
 package health.medunited.nfcapp_android.activities;
 
+import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.EditText;
 
@@ -164,6 +166,12 @@ public class CanInsertionActivity extends AppCompatActivity {
             @Override
             public void afterTextChanged(Editable s) {
                 enableContinueButtonIfDigitsEntered();
+
+                if (s.length() == 1) {
+                    // Hide the keyboard
+                    InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+                    imm.hideSoftInputFromWindow(digit6.getWindowToken(), 0);
+                }
             }
         });
     }
