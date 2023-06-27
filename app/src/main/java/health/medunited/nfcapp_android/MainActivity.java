@@ -8,6 +8,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import health.medunited.nfcapp_android.activities.CanInsertionActivity;
 import health.medunited.nfcapp_android.artemis.MQTTClient;
+import health.medunited.nfcapp_android.exception.GlobalExceptionHandler;
 import health.medunited.nfcapp_android.util.DeviceUtils;
 
 public class MainActivity extends AppCompatActivity {
@@ -16,6 +17,9 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+
+        Thread.setDefaultUncaughtExceptionHandler(new GlobalExceptionHandler(this));
+
         setContentView(R.layout.activity_main);
 
         mqttClient = MQTTClient.getInstance();

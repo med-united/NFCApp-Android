@@ -42,6 +42,8 @@ public class MQTTClient {
     static boolean first = true;
     static int messageCount = 0;
 
+    private Context context;
+
     private MQTTClient() {
 
     }
@@ -55,6 +57,7 @@ public class MQTTClient {
 
 
     public void connect(String deviceId, Context context) {
+        this.context = context;
         try {
             mqttClient = new MqttClient(Broker.brokerUrl, deviceId, new MemoryPersistence());
             // Create MQTT connection options
@@ -116,6 +119,7 @@ public class MQTTClient {
                 // Handle connection loss and potential reconnection logic here
                 String text = "Fehler mit Serververbindung";
                 cardInsertionActivity.setStatusText(text);
+                connect(deviceId, context);
             }
 
             @Override
@@ -142,16 +146,16 @@ public class MQTTClient {
                         }
                         Message sicct = new Message(message.getPayload());
                         // last message: 6B00020EA0000000000700B08700000000
-                        if (sicct.getCLA() == 0x00 && sicct.getIns() == (byte) 0xB0 && sicct.getP1() == (byte) 0x87 && sicct.getP2() == 0x00) {
-                            if (first) {
-                                first = false;
-                            } else {
-                                cardInsertionActivity.runOnUiThread(() -> {
-                                    new FetchPrescriptions(cardInsertionActivity).execute();
-                                });
-                            }
-
-                        }
+//                        if (sicct.getCLA() == 0x00 && sicct.getIns() == (byte) 0xB0 && sicct.getP1() == (byte) 0x87 && sicct.getP2() == 0x00) {
+//                            if (first) {
+//                                first = false;
+//                            } else {
+//                                cardInsertionActivity.runOnUiThread(() -> {
+//                                    new FetchPrescriptions(cardInsertionActivity).execute();
+//                                });
+//                            }
+//
+//                        }
                     } catch (Exception e) {
                         Log.e("ACTIVEMQ", "Can't send response: " + e.getMessage());
                     }
@@ -168,7 +172,6 @@ public class MQTTClient {
 
     private void processPaceKeyCommand(MqttMessage message, CardInsertionActivity cardInsertionActivity) {
         IResponseApdu responseApdu = CardCommandHandler.sendPaceKeyExchangeCommand(message.getPayload());
-        assert responseApdu != null;
         MqttMessage mqttResponse = new MqttMessage(responseApdu.getBytes());
         try {
             mqttClient.publish(Topics.PACE_KEY_RESPONSE + DeviceUtils.getDeviceId(cardInsertionActivity), mqttResponse);

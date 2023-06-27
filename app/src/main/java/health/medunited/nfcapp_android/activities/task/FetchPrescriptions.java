@@ -110,7 +110,7 @@ public class FetchPrescriptions extends AsyncTask<Void, Void, List<Prescription>
         trustAllCerts();
         List<Prescription> loadedPrescriptions = new ArrayList<>();
         try {
-            URL url = new URL("https://192.168.178.21:8443/pharmacy/Task");
+            URL url = new URL("https://192.168.178.38:8443/pharmacy/Task");
 
             XmlPullParserFactory factory = XmlPullParserFactory.newInstance();
             factory.setNamespaceAware(false);
