@@ -12,6 +12,7 @@ import org.eclipse.paho.client.mqttv3.MqttConnectOptions;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
 import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence;
+
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
@@ -34,15 +35,12 @@ import health.medunited.nfcapp_android.egk.CardCommandHandler;
 import health.medunited.nfcapp_android.util.DeviceUtils;
 
 public class MQTTClient {
-
     private static final Logger log = Logger.getLogger(MQTTClient.class.getName());
     private static MQTTClient instance;
     private MqttClient mqttClient;
     static ObjectMapper objectMapper = new ObjectMapper();
     static boolean first = true;
     static int messageCount = 0;
-
-    private Context context;
 
     private MQTTClient() {
 
@@ -55,9 +53,7 @@ public class MQTTClient {
         return instance;
     }
 
-
     public void connect(String deviceId, Context context) {
-        this.context = context;
         try {
             mqttClient = new MqttClient(Broker.brokerUrl, deviceId, new MemoryPersistence());
             // Create MQTT connection options
@@ -119,7 +115,7 @@ public class MQTTClient {
                 // Handle connection loss and potential reconnection logic here
                 String text = "Fehler mit Serververbindung";
                 cardInsertionActivity.setStatusText(text);
-                connect(deviceId, context);
+                connect(deviceId, cardInsertionActivity);
             }
 
             @Override
@@ -146,16 +142,16 @@ public class MQTTClient {
                         }
                         Message sicct = new Message(message.getPayload());
                         // last message: 6B00020EA0000000000700B08700000000
-//                        if (sicct.getCLA() == 0x00 && sicct.getIns() == (byte) 0xB0 && sicct.getP1() == (byte) 0x87 && sicct.getP2() == 0x00) {
-//                            if (first) {
-//                                first = false;
-//                            } else {
-//                                cardInsertionActivity.runOnUiThread(() -> {
-//                                    new FetchPrescriptions(cardInsertionActivity).execute();
-//                                });
-//                            }
-//
-//                        }
+                        if (sicct.getCLA() == 0x00 && sicct.getIns() == (byte) 0xB0 && sicct.getP1() == (byte) 0x87 && sicct.getP2() == 0x00) {
+                            if (first) {
+                                first = false;
+                            } else {
+                                cardInsertionActivity.runOnUiThread(() -> {
+                                    new FetchPrescriptions(cardInsertionActivity).execute();
+                                });
+                            }
+
+                        }
                     } catch (Exception e) {
                         Log.e("ACTIVEMQ", "Can't send response: " + e.getMessage());
                     }
