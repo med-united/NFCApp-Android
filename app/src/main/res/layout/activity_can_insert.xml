@@ -130,7 +130,8 @@
             android:background="@drawable/input_rectangle"
             android:gravity="center"
             android:inputType="number"
-            android:maxLength="1" />
+            android:maxLength="1"
+            android:textColor="@android:color/black" />
 
         <Space
             android:layout_width="wrap_content"
@@ -144,7 +145,8 @@
             android:background="@drawable/input_rectangle"
             android:gravity="center"
             android:inputType="number"
-            android:maxLength="1" />
+            android:maxLength="1"
+            android:textColor="@android:color/black" />
 
         <Space
             android:layout_width="wrap_content"
@@ -158,7 +160,8 @@
             android:background="@drawable/input_rectangle"
             android:gravity="center"
             android:inputType="number"
-            android:maxLength="1" />
+            android:maxLength="1"
+            android:textColor="@android:color/black" />
 
         <Space
             android:layout_width="wrap_content"
@@ -172,7 +175,8 @@
             android:background="@drawable/input_rectangle"
             android:gravity="center"
             android:inputType="number"
-            android:maxLength="1" />
+            android:maxLength="1"
+            android:textColor="@android:color/black" />
 
         <Space
             android:layout_width="wrap_content"
@@ -186,7 +190,8 @@
             android:background="@drawable/input_rectangle"
             android:gravity="center"
             android:inputType="number"
-            android:maxLength="1" />
+            android:maxLength="1"
+            android:textColor="@android:color/black" />
 
         <Space
             android:layout_width="wrap_content"
@@ -200,7 +205,8 @@
             android:background="@drawable/input_rectangle"
             android:gravity="center"
             android:inputType="number"
-            android:maxLength="1" />
+            android:maxLength="1"
+            android:textColor="@android:color/black" />
 
         <Space
             android:layout_width="wrap_content"
