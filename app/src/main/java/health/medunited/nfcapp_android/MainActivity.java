@@ -2,11 +2,19 @@ package health.medunited.nfcapp_android;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.Window;
 import android.widget.Button;
+import android.widget.EditText;
 
+import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
+import java.util.concurrent.CompletableFuture;
+
 import health.medunited.nfcapp_android.activities.CanInsertionActivity;
+import health.medunited.nfcapp_android.artemis.Broker;
 import health.medunited.nfcapp_android.artemis.MQTTClient;
 import health.medunited.nfcapp_android.util.DeviceUtils;
 
@@ -16,21 +24,88 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        supportRequestWindowFeature(Window.FEATURE_NO_TITLE);
         setContentView(R.layout.activity_main);
 
-        mqttClient = MQTTClient.getInstance();
-        mqttClient.connect(DeviceUtils.getDeviceId(this), this);
+        CompletableFuture<String> userInputFuture = new CompletableFuture<>();
 
-        setupNextActivityButton();
+        showDialogToInsertBrokerUrl(new DialogCallback() {
+            @Override
+            public void onConfirm(String userInput) {
+                userInputFuture.complete(userInput);
+            }
 
-        setupPreviousButton();
+            @Override
+            public void onCancel() {
+                userInputFuture.completeExceptionally(new Exception("Dialog was canceled"));
+            }
+        });
+
+        userInputFuture.thenAccept(brokerUrl -> {
+            System.out.println("Broker URL: " + brokerUrl);
+            if (brokerUrl.equals("localhost")) {
+                Broker.setBrokerUrl("ssl://localhost:8883");
+            } else {
+                Broker.setBrokerUrl(brokerUrl);
+            }
+
+            mqttClient = MQTTClient.getInstance();
+            mqttClient.connect(DeviceUtils.getDeviceId(MainActivity.this), MainActivity.this);
+
+            setupNextActivityButton();
+
+            setupPreviousButton();
+        }).exceptionally(e -> {
+            // Handle exception if the dialog was canceled
+            System.out.println("Dialog canceled: " + e.getMessage());
+            finish(); // Close the app
+            return null;
+        });
+    }
+
+    private void showDialogToInsertBrokerUrl(DialogCallback callback) {
+        AlertDialog.Builder dialogBuilder = new AlertDialog.Builder(this);
+        LayoutInflater inflater = this.getLayoutInflater();
+        View dialogView = inflater.inflate(R.layout.dialog_input_broker_url, null);
+        dialogBuilder.setView(dialogView);
+
+        EditText editText = dialogView.findViewById(R.id.edit_text_input);
+        Button confirmButton = dialogView.findViewById(R.id.button_confirm);
+        Button cancelButton = dialogView.findViewById(R.id.button_cancel);
+
+        AlertDialog dialog = dialogBuilder.create();
+
+        confirmButton.setOnClickListener(v -> {
+            String userInput = editText.getText().toString();
+            callback.onConfirm(userInput);
+            dialog.dismiss();
+        });
+
+        cancelButton.setOnClickListener(v -> {
+            callback.onCancel();
+            dialog.dismiss();
+        });
+
+        dialog.show();
+    }
+
+    public interface DialogCallback {
+        void onConfirm(String userInput);
+        void onCancel();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         // Connect to MQTT broker
-        mqttClient.connect(DeviceUtils.getDeviceId(this), this);
+        mqttClient = MQTTClient.getInstance();
+
+        String brokerUrl = Broker.getBrokerUrl();
+        if (brokerUrl != null && !brokerUrl.isEmpty()) {
+            mqttClient.connect(DeviceUtils.getDeviceId(this), this);
+        } else {
+            System.out.println("Invalid broker URL");
+        }
     }
 
     @Override
