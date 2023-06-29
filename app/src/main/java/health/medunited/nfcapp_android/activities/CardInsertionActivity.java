@@ -60,13 +60,12 @@ public class CardInsertionActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        enableForegroundDispatch();
     }
 
     @Override
     protected void onPause() {
         super.onPause();
-        disableForegroundDispatch();
+        unregisterEventBus();
     }
 
     @Override
@@ -181,31 +180,8 @@ public class CardInsertionActivity extends AppCompatActivity {
         bottomSheetDialog.dismiss();
         bottomSheetDialog.setContentView(R.layout.dialog_card_reading_completed);
         bottomSheetDialog.show();
-        // Wait for 1 second and navigate to the next screen
-        handler.postDelayed(() -> {
-            Intent intent = new Intent(CardInsertionActivity.this, PrescriptionRetrieveActivity.class);
-            startActivity(intent);
-            unregisterEventBus();
-        }, 1000);
+        Intent intent = new Intent(CardInsertionActivity.this, PrescriptionRetrieveActivity.class);
+        startActivity(intent);
     }
 
-    private void enableForegroundDispatch() {
-        if (nfcAdapter != null) {
-            Intent intent = getIntent();
-            if (intent != null) {
-                onNewIntent(intent);
-            }
-            IntentFilter tagDetected = new IntentFilter(NfcAdapter.ACTION_TAG_DISCOVERED);
-            IntentFilter[] filters = new IntentFilter[]{tagDetected};
-            PendingIntent pendingIntent = PendingIntent.getActivity(
-                    this, 0, new Intent(this, getClass()).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE);
-            nfcAdapter.enableForegroundDispatch(this, pendingIntent, filters, null);
-        }
-    }
-
-    private void disableForegroundDispatch() {
-        if (nfcAdapter != null) {
-            nfcAdapter.disableForegroundDispatch(this);
-        }
-    }
 }

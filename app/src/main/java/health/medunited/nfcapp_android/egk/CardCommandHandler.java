@@ -134,11 +134,7 @@ public class CardCommandHandler {
 
             CommandApdu command = unwrapCommandApdu(sicctWithApduMessage);
 
-            IResponseApdu response = channel.transmit(command);
-
-            Log.d(TAG, "Command response: " + response.getSW1() + " " + response.getSW2());
-
-            return response;
+            return channel.transmit(command);
 
         } catch (Exception e) {
             // Handle card connection or APDU transmission errors

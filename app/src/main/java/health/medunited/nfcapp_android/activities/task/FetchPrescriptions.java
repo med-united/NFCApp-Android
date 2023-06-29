@@ -2,7 +2,6 @@ package health.medunited.nfcapp_android.activities.task;
 
 import android.annotation.SuppressLint;
 import android.app.ProgressDialog;
-import android.content.Context;
 import android.os.AsyncTask;
 import android.util.Log;
 
@@ -14,6 +13,7 @@ import org.xmlpull.v1.XmlPullParserFactory;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.ref.WeakReference;
 import java.net.URL;
 import java.net.URLConnection;
 import java.security.SecureRandom;
@@ -36,12 +36,11 @@ import health.medunited.nfcapp_android.prescription.Prescription;
 public class FetchPrescriptions extends AsyncTask<Void, Void, List<Prescription>> {
 
     ProgressDialog pdLoading;
-
-    CardInsertionActivity context;
+    private final WeakReference<CardInsertionActivity> contextRef;
 
     public FetchPrescriptions(CardInsertionActivity context) {
         this.pdLoading = new ProgressDialog(context);
-        this.context = context;
+        this.contextRef = new WeakReference<>(context);
     }
 
     @Override
@@ -65,7 +64,7 @@ public class FetchPrescriptions extends AsyncTask<Void, Void, List<Prescription>
         //this method will be running on UI thread
         PrescriptionRedeemActivity.prescriptions.addAll(result);
         pdLoading.dismiss();
-        context.runOnUiThread(context::showScanningCompletedDialog);
+        contextRef.get().runOnUiThread(contextRef.get()::showScanningCompletedDialog);
     }
 
     @SuppressLint("TrulyRandom")
