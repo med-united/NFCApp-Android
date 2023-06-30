@@ -56,7 +56,7 @@ public class MQTTClient {
     public void connect(String deviceId, Context context) {
         try {
             mqttClient = new MqttClient(Broker.getBrokerUrl(), deviceId, new MemoryPersistence());
-            System.out.println("Broker URL used: " + Broker.getBrokerUrl());
+
             // Create MQTT connection options
             MqttConnectOptions options = new MqttConnectOptions();
 
@@ -112,11 +112,14 @@ public class MQTTClient {
         mqttClient.setCallback(new MqttCallback() {
             @Override
             public void connectionLost(Throwable cause) {
-                Log.e("ACTIVEMQ", "Connection lost: " + cause.getMessage(), cause);
-                // Handle connection loss and potential reconnection logic here
+                Log.e("ACTIVEMQ", "Connection with the broker lost. It will try to reconnect...");
                 String text = "Fehler mit Serververbindung";
                 cardInsertionActivity.setStatusText(text);
-                connect(deviceId, cardInsertionActivity);
+                try {
+                    mqttClient.reconnect();
+                } catch (MqttException e) {
+                    Log.e("ACTIVEMQ", "Error while reconnecting " + e.getMessage());
+                }
             }
 
             @Override
