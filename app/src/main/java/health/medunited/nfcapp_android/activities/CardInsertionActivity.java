@@ -184,7 +184,6 @@ public class CardInsertionActivity extends AppCompatActivity {
         handler.postDelayed(() -> {
             Intent intent = new Intent(CardInsertionActivity.this, PrescriptionRetrieveActivity.class);
             startActivity(intent);
-            unregisterEventBus();
         }, 1000);
     }
 
