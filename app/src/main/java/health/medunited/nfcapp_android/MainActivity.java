@@ -42,7 +42,6 @@ public class MainActivity extends AppCompatActivity {
         });
 
         userInputFuture.thenAccept(brokerUrl -> {
-            System.out.println("Broker URL: " + brokerUrl);
             if (brokerUrl.equals("localhost")) {
                 Broker.setBrokerUrl("ssl://localhost:8883");
             } else {
@@ -57,7 +56,6 @@ public class MainActivity extends AppCompatActivity {
             setupPreviousButton();
         }).exceptionally(e -> {
             // Handle exception if the dialog was canceled
-            System.out.println("Dialog canceled: " + e.getMessage());
             finish(); // Close the app
             return null;
         });
@@ -87,11 +85,6 @@ public class MainActivity extends AppCompatActivity {
         });
 
         dialog.show();
-    }
-
-    public interface DialogCallback {
-        void onConfirm(String userInput);
-        void onCancel();
     }
 
     @Override
@@ -129,6 +122,11 @@ public class MainActivity extends AppCompatActivity {
             Intent intent = new Intent(MainActivity.this, CanInsertionActivity.class);
             startActivity(intent);
         });
+    }
+
+    public interface DialogCallback {
+        void onConfirm(String userInput);
+        void onCancel();
     }
 }
 
