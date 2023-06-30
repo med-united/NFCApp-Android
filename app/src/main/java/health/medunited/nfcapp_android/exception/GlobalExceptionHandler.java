@@ -11,7 +11,7 @@ public class GlobalExceptionHandler implements Thread.UncaughtExceptionHandler {
 
     @Override
     public void uncaughtException(@NonNull Thread thread, Throwable throwable) {
-        log.log(Level.WARNING, throwable.getMessage());
+        log.log(Level.WARNING, "Uncaught exception: ", throwable.getMessage());
     }
 }
 
