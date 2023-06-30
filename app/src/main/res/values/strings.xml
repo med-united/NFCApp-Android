@@ -27,4 +27,8 @@
     <string name="zum_warenkorb_hinzuf_gen">Zum Warenkorb hinzufügen</string>
     <string name="rezepte_einl_sen">Rezepte einlösen</string>
     <string name="w_hlen_sie_die_rezepte_die_sie_einl_sen_m_chten">Wählen Sie die Rezepte die Sie einlösen möchten</string>
+    <string name="enter_broker_url">Geben Sie die Broker-URL ein</string>
+    <string name="cancel">Abbrechen</string>
+    <string name="ok">OK</string>
+    <string name="info_type_broker_url">Wenn Sie einfach \"localhost\" eingeben, wird die URL \"ssl://localhost:8883\" verwendet.</string>
 </resources>
