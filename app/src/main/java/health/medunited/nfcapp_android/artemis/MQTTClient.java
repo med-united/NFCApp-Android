@@ -55,7 +55,8 @@ public class MQTTClient {
 
     public void connect(String deviceId, Context context) {
         try {
-            mqttClient = new MqttClient(Broker.brokerUrl, deviceId, new MemoryPersistence());
+            mqttClient = new MqttClient(Broker.getBrokerUrl(), deviceId, new MemoryPersistence());
+            System.out.println("Broker URL used: " + Broker.getBrokerUrl());
             // Create MQTT connection options
             MqttConnectOptions options = new MqttConnectOptions();
 

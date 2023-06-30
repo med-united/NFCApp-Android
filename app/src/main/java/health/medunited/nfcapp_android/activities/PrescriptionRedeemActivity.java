@@ -3,6 +3,7 @@ package health.medunited.nfcapp_android.activities;
 import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.Window;
 import android.widget.Button;
 
 import androidx.annotation.NonNull;
@@ -28,6 +29,7 @@ public class PrescriptionRedeemActivity extends AppCompatActivity implements Pre
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        supportRequestWindowFeature(Window.FEATURE_NO_TITLE);
         setContentView(R.layout.activity_prescription_redeem);
         selectedPrescriptions = new ArrayList<>();
 
