@@ -1,6 +1,7 @@
 package health.medunited.nfcapp_android.activities;
 
 import android.content.Intent;
+import android.nfc.NfcAdapter;
 import android.os.Bundle;
 import android.view.Window;
 import android.widget.Button;
@@ -28,6 +29,13 @@ public class PrescriptionRetrieveActivity extends AppCompatActivity {
             Intent intent = new Intent(PrescriptionRetrieveActivity.this, PrescriptionRedeemActivity.class);
             startActivity(intent);
         });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        NfcAdapter nfcAdapter = NfcAdapter.getDefaultAdapter(this);
+        nfcAdapter.disableReaderMode(this);
     }
 
     private void setupPreviousButton() {
