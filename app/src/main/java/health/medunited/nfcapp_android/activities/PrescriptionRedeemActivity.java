@@ -1,12 +1,11 @@
 package health.medunited.nfcapp_android.activities;
 
 import android.app.AlertDialog;
-import android.content.Intent;
+import android.nfc.NfcAdapter;
 import android.os.Bundle;
 import android.view.Window;
 import android.widget.Button;
 
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -38,6 +37,13 @@ public class PrescriptionRedeemActivity extends AppCompatActivity implements Pre
 
         showPrescriptions();
 
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        NfcAdapter nfcAdapter = NfcAdapter.getDefaultAdapter(this);
+        nfcAdapter.disableReaderMode(this);
     }
 
     @Override
