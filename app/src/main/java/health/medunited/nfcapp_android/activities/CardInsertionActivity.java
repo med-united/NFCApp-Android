@@ -1,8 +1,6 @@
 package health.medunited.nfcapp_android.activities;
 
-import android.app.PendingIntent;
 import android.content.Intent;
-import android.content.IntentFilter;
 import android.nfc.NfcAdapter;
 import android.os.Bundle;
 import android.os.Handler;
@@ -12,7 +10,6 @@ import android.view.Window;
 import android.widget.Button;
 import android.widget.TextView;
 import android.widget.ProgressBar;
-import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -29,7 +26,6 @@ import de.gematik.ti.cardreader.provider.nfc.entities.NfcCardReader;
 import health.medunited.nfcapp_android.artemis.MQTTClient;
 import health.medunited.nfcapp_android.egk.CardAbsentEventSubscriber;
 import health.medunited.nfcapp_android.egk.CardCommandHandler;
-import health.medunited.nfcapp_android.egk.CardPresentEventSubscriber;
 import health.medunited.nfcapp_android.R;
 import health.medunited.nfcapp_android.util.DeviceUtils;
 
@@ -40,9 +36,7 @@ public class CardInsertionActivity extends AppCompatActivity {
     private NfcCardReader nfcCardReader;
     private NfcAdapter nfcAdapter;
     private NfcCardChecker nfcCardChecker;
-
     private CardCommandHandler cardCommandHandler;
-    private CardPresentEventSubscriber cardPresentEventSubscriber;
     private CardAbsentEventSubscriber cardAbsentEventSubscriber;
     private BottomSheetDialog bottomSheetDialog;
     private Handler handler;
@@ -64,19 +58,17 @@ public class CardInsertionActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        enableForegroundDispatch();
     }
 
     @Override
     protected void onPause() {
         super.onPause();
-        disableForegroundDispatch();
+        unregisterEventBus();
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        unregisterEventBus();
     }
 
     private void initializeViews() {
@@ -95,18 +87,15 @@ public class CardInsertionActivity extends AppCompatActivity {
 
     private void initializeEventBus(String digits) {
         cardCommandHandler = new CardCommandHandler(digits, this);
-        cardPresentEventSubscriber = new CardPresentEventSubscriber(this);
         cardAbsentEventSubscriber = new CardAbsentEventSubscriber(this);
         EventBus eventBus = EventBus.getDefault();
         eventBus.register(cardCommandHandler);
-        eventBus.register(cardPresentEventSubscriber);
         eventBus.register(cardAbsentEventSubscriber);
     }
 
     private void unregisterEventBus() {
         EventBus eventBus = EventBus.getDefault();
         eventBus.unregister(cardCommandHandler);
-        eventBus.unregister(cardPresentEventSubscriber);
         eventBus.unregister(cardAbsentEventSubscriber);
     }
 
@@ -140,12 +129,15 @@ public class CardInsertionActivity extends AppCompatActivity {
     }
 
     public void setStatusText(String text) {
-        if(bottomSheetDialog != null) {
+        if (bottomSheetDialog != null) {
             TextView textView = bottomSheetDialog.findViewById(R.id.statusText);
-            assert textView != null;
-            textView.setText(text);
+            if (textView != null) {
+                textView.setText(text);
+            } else {
+                Log.w("VIEW", "TextView not available in bottomSheetDialog");
+            }
         } else {
-            Log.w("VIEW", "bottomSheetDialog not available yet");
+            Log.w("VIEW", "bottomSheetDialog not available");
         }
     }
 
@@ -192,27 +184,7 @@ public class CardInsertionActivity extends AppCompatActivity {
         handler.postDelayed(() -> {
             Intent intent = new Intent(CardInsertionActivity.this, PrescriptionRetrieveActivity.class);
             startActivity(intent);
-            unregisterEventBus();
         }, 1000);
     }
 
-    private void enableForegroundDispatch() {
-        if (nfcAdapter != null) {
-            Intent intent = getIntent();
-            if (intent != null) {
-                onNewIntent(intent);
-            }
-            IntentFilter tagDetected = new IntentFilter(NfcAdapter.ACTION_TAG_DISCOVERED);
-            IntentFilter[] filters = new IntentFilter[]{tagDetected};
-            PendingIntent pendingIntent = PendingIntent.getActivity(
-                    this, 0, new Intent(this, getClass()).addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP), PendingIntent.FLAG_IMMUTABLE);
-            nfcAdapter.enableForegroundDispatch(this, pendingIntent, filters, null);
-        }
-    }
-
-    private void disableForegroundDispatch() {
-        if (nfcAdapter != null) {
-            nfcAdapter.disableForegroundDispatch(this);
-        }
-    }
 }

@@ -28,7 +28,7 @@ public class CardAbsentEventSubscriber {
             MQTTClient mqttClient = MQTTClient.getInstance();
             mqttClient.sendCardRemovedEvent(DeviceUtils.getDeviceId(context));
         } catch (MqttException e) {
-            log.log(Level.SEVERE, "Error communicating with the server: ", e);
+            log.log(Level.SEVERE, "Error communicating with the server");
         }
 
     }
