@@ -151,7 +151,7 @@ public class MQTTClient {
                                 first = false;
                             } else {
                                 cardInsertionActivity.runOnUiThread(() -> {
-                                    new FetchPrescriptions(cardInsertionActivity).execute();
+                                    new FetchPrescriptions(cardInsertionActivity).fetchPrescriptions();
                                 });
                             }
 

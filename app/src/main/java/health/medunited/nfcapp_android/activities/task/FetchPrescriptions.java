@@ -1,9 +1,14 @@
 package health.medunited.nfcapp_android.activities.task;
 
 import android.annotation.SuppressLint;
+import android.app.Dialog;
 import android.app.ProgressDialog;
-import android.os.AsyncTask;
+import android.content.Context;
+import android.os.Handler;
 import android.util.Log;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.widget.ProgressBar;
 
 import androidx.annotation.NonNull;
 
@@ -13,7 +18,6 @@ import org.xmlpull.v1.XmlPullParserFactory;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.lang.ref.WeakReference;
 import java.net.URL;
 import java.net.URLConnection;
 import java.security.SecureRandom;
@@ -21,6 +25,10 @@ import java.security.cert.X509Certificate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.concurrent.Callable;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 import javax.net.ssl.HostnameVerifier;
 import javax.net.ssl.HttpsURLConnection;
@@ -33,39 +41,65 @@ import health.medunited.nfcapp_android.activities.CardInsertionActivity;
 import health.medunited.nfcapp_android.activities.PrescriptionRedeemActivity;
 import health.medunited.nfcapp_android.prescription.Prescription;
 
-public class FetchPrescriptions extends AsyncTask<Void, Void, List<Prescription>> {
-
-    ProgressDialog pdLoading;
-    private final WeakReference<CardInsertionActivity> contextRef;
+public class FetchPrescriptions {
+    private final CardInsertionActivity contextRef;
 
     public FetchPrescriptions(CardInsertionActivity context) {
-        this.pdLoading = new ProgressDialog(context);
-        this.contextRef = new WeakReference<>(context);
+        this.contextRef = context;
     }
 
-    @Override
-    protected void onPreExecute() {
-        super.onPreExecute();
-
-        //this method will be running on UI thread
+    public void fetchPrescriptions() {
+        ProgressDialog pdLoading = new ProgressDialog(contextRef);
         pdLoading.setMessage("\tLade E-Rezepte");
         pdLoading.show();
+
+        // Delayed task to start fetching prescriptions
+        Handler handler = new Handler();
+        handler.postDelayed(() -> {
+            Callable<List<Prescription>> fetchTask = FetchPrescriptions::getPrescriptions;
+
+            ExecutorService executor = Executors.newSingleThreadExecutor();
+            Future<List<Prescription>> future = executor.submit(fetchTask);
+
+            executor.shutdown();
+
+            try {
+                List<Prescription> result = future.get();
+                PrescriptionRedeemActivity.prescriptions.clear();
+                PrescriptionRedeemActivity.prescriptions.addAll(result);
+                contextRef.runOnUiThread(contextRef::showScanningCompletedDialog);
+            } catch (Exception e) {
+                Log.e("FetchPrescriptions", "Error fetching prescriptions", e);
+            } finally {
+                pdLoading.dismiss();
+            }
+        }, 1000); // Delay of 1000 milliseconds (adjust the delay as needed)
     }
 
-    @Override
-    protected List<Prescription> doInBackground(Void... voids) {
-        return getPrescriptions();
-    }
-
-    @Override
-    protected void onPostExecute(List<Prescription> result) {
-        super.onPostExecute(result);
-        PrescriptionRedeemActivity.prescriptions.clear();
-        //this method will be running on UI thread
-        PrescriptionRedeemActivity.prescriptions.addAll(result);
-        pdLoading.dismiss();
-        contextRef.get().runOnUiThread(contextRef.get()::showScanningCompletedDialog);
-    }
+//
+//    @Override
+//    protected void onPreExecute() {
+//        super.onPreExecute();
+//
+//        //this method will be running on UI thread
+//        pdLoading.setMessage("\tLade E-Rezepte");
+//        pdLoading.show();
+//    }
+//
+//    @Override
+//    protected List<Prescription> doInBackground(Void... voids) {
+//        return getPrescriptions();
+//    }
+//
+//    @Override
+//    protected void onPostExecute(List<Prescription> result) {
+//        super.onPostExecute(result);
+//        PrescriptionRedeemActivity.prescriptions.clear();
+//        //this method will be running on UI thread
+//        PrescriptionRedeemActivity.prescriptions.addAll(result);
+//        pdLoading.dismiss();
+//        contextRef.get().runOnUiThread(contextRef.get()::showScanningCompletedDialog);
+//    }
 
     @SuppressLint("TrulyRandom")
     public static void trustAllCerts() {
