@@ -182,7 +182,19 @@ public class MQTTClient {
 
     public void sendFUMessage(String deviceId) throws MqttException {
         // Create a CardTerminalMessage instance with the deviceId
-        DeviceMessage deviceMessage = new DeviceMessage(deviceId, constructFUSICCTMessage());
+        DeviceMessage deviceMessage = new DeviceMessage(deviceId, constructFUMessage());
+        try {
+            byte[] payload = serializeObject(deviceMessage);
+            MqttMessage message = new MqttMessage(payload);
+            mqttClient.publish(Topics.CARD_TERMINAL, message);
+        } catch (IOException e) {
+            log.log(Level.SEVERE, "Could not serialize the payload", e);
+        }
+    }
+
+    public void sendFURemovedMessage(String deviceId) throws MqttException {
+        // Create a CardTerminalMessage instance with the deviceId
+        DeviceMessage deviceMessage = new DeviceMessage(deviceId, constructFURemovedMessage());
         try {
             byte[] payload = serializeObject(deviceMessage);
             MqttMessage message = new MqttMessage(payload);
@@ -247,12 +259,17 @@ public class MQTTClient {
         }
     }
 
-    private byte[] constructFUSICCTMessage() {
+    private byte[] constructFUMessage() {
         // 50 indicates an event in SICCT
         // 82 at the 11th position indicates FU hinzugekommen (inserted)
         return DatatypeConverter.parseHexBinary("500000000E000000000482020000");
     }
 
+    private byte[] constructFURemovedMessage() {
+        // 50 indicates an event in SICCT
+        // 83 at the 11th position indicates FU entfernt (removed)
+        return DatatypeConverter.parseHexBinary("500000000E000000000483020000");
+    }
     private byte[] constructCardInsertedMessage() {
         // 50 indicates an event in SICCT
         // 84 at the 11th position indicates Karte eingesteckt
