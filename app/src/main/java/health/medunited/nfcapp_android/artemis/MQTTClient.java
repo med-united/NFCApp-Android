@@ -3,6 +3,7 @@ package health.medunited.nfcapp_android.artemis;
 import android.content.Context;
 import android.util.Log;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
@@ -62,6 +63,16 @@ public class MQTTClient {
 
             // Configure SSL/TLS options
             options.setSocketFactory(createSSLSocketFactory(context));
+
+            DeviceMessage lwtMessage = new DeviceMessage(deviceId, constructFURemovedMessage());
+            byte[] lwtPayload = null;
+            try {
+                lwtPayload = objectMapper.writeValueAsBytes(lwtMessage);
+            } catch (JsonProcessingException e) {
+                log.log(Level.SEVERE, "Error serializing LWT message: ", e);
+            }
+
+            options.setWill(Topics.CARD_TERMINAL, lwtPayload, 2, false);
 
             mqttClient.connect(options);
 
@@ -153,6 +164,7 @@ public class MQTTClient {
                                 cardInsertionActivity.runOnUiThread(() -> {
                                     new FetchPrescriptions(cardInsertionActivity).execute();
                                 });
+                                sendCardRemovedEvent(deviceId);
                             }
 
                         }
@@ -182,7 +194,19 @@ public class MQTTClient {
 
     public void sendFUMessage(String deviceId) throws MqttException {
         // Create a CardTerminalMessage instance with the deviceId
-        DeviceMessage deviceMessage = new DeviceMessage(deviceId, constructFUSICCTMessage());
+        DeviceMessage deviceMessage = new DeviceMessage(deviceId, constructFUMessage());
+        try {
+            byte[] payload = serializeObject(deviceMessage);
+            MqttMessage message = new MqttMessage(payload);
+            mqttClient.publish(Topics.CARD_TERMINAL, message);
+        } catch (IOException e) {
+            log.log(Level.SEVERE, "Could not serialize the payload", e);
+        }
+    }
+
+    public void sendFURemovedMessage(String deviceId) throws MqttException {
+        // Create a CardTerminalMessage instance with the deviceId
+        DeviceMessage deviceMessage = new DeviceMessage(deviceId, constructFURemovedMessage());
         try {
             byte[] payload = serializeObject(deviceMessage);
             MqttMessage message = new MqttMessage(payload);
@@ -247,12 +271,17 @@ public class MQTTClient {
         }
     }
 
-    private byte[] constructFUSICCTMessage() {
+    private byte[] constructFUMessage() {
         // 50 indicates an event in SICCT
         // 82 at the 11th position indicates FU hinzugekommen (inserted)
         return DatatypeConverter.parseHexBinary("500000000E000000000482020000");
     }
 
+    private byte[] constructFURemovedMessage() {
+        // 50 indicates an event in SICCT
+        // 83 at the 11th position indicates FU entfernt (removed)
+        return DatatypeConverter.parseHexBinary("500000000E000000000483020000");
+    }
     private byte[] constructCardInsertedMessage() {
         // 50 indicates an event in SICCT
         // 84 at the 11th position indicates Karte eingesteckt
