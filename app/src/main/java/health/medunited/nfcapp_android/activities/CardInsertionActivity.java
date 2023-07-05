@@ -182,6 +182,7 @@ public class CardInsertionActivity extends AppCompatActivity {
         bottomSheetDialog.show();
         // Wait for 1 second and navigate to the next screen
         handler.postDelayed(() -> {
+            bottomSheetDialog.dismiss();
             Intent intent = new Intent(CardInsertionActivity.this, PrescriptionRetrieveActivity.class);
             startActivity(intent);
         }, 1000);
