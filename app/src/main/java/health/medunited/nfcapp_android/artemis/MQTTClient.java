@@ -54,6 +54,34 @@ public class MQTTClient {
         return instance;
     }
 
+    private SSLSocketFactory createSSLSocketFactory(Context context) {
+        try {
+
+            // Load the keystore
+            KeyStore ks = KeyStore.getInstance(KeyStore.getDefaultType());
+            InputStream ksFile = context.getResources().openRawResource(R.raw.client);
+            ks.load(ksFile, "123456".toCharArray());
+
+            // Create KeyManagerFactory and initialize it with the keystore
+            KeyManagerFactory kmf = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
+            kmf.init(ks, "123456".toCharArray());
+
+            // Create SSL context and configure it with the truststore
+            SSLContext sslContext = SSLContext.getInstance("SSL");
+            sslContext.init(kmf.getKeyManagers(), null, null);
+
+            // Return the SSLSocketFactory from the SSL context
+            return sslContext.getSocketFactory();
+        } catch (Exception e) {
+            log.log(Level.SEVERE, "Error creating SSL Socket Factory: ", e);
+        }
+        return null;
+    }
+
+    private byte[] serializeObject(Object object) throws IOException {
+        return objectMapper.writeValueAsBytes(object);
+    }
+
     public void connect(String deviceId, Context context) {
         try {
             mqttClient = new MqttClient(Broker.getBrokerUrl(), deviceId, new MemoryPersistence());
@@ -83,30 +111,7 @@ public class MQTTClient {
         }
     }
 
-    private SSLSocketFactory createSSLSocketFactory(Context context) {
-        try {
-
-            // Load the keystore
-            KeyStore ks = KeyStore.getInstance(KeyStore.getDefaultType());
-            InputStream ksFile = context.getResources().openRawResource(R.raw.client);
-            ks.load(ksFile, "123456".toCharArray());
-
-            // Create KeyManagerFactory and initialize it with the keystore
-            KeyManagerFactory kmf = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
-            kmf.init(ks, "123456".toCharArray());
-
-            // Create SSL context and configure it with the truststore
-            SSLContext sslContext = SSLContext.getInstance("SSL");
-            sslContext.init(kmf.getKeyManagers(), null, null);
-
-            // Return the SSLSocketFactory from the SSL context
-            return sslContext.getSocketFactory();
-        } catch (Exception e) {
-            log.log(Level.SEVERE, "Error creating SSL Socket Factory: ", e);
-        }
-        return null;
-    }
-
+    //TODO: check if this is needed and where
     public void disconnect() {
         try {
             if (mqttClient != null && mqttClient.isConnected()) {
@@ -192,21 +197,38 @@ public class MQTTClient {
         }
     }
 
-    public void sendFUMessage(String deviceId) throws MqttException {
-        // Create a CardTerminalMessage instance with the deviceId
-        DeviceMessage deviceMessage = new DeviceMessage(deviceId, constructFUMessage());
+    private void sendCardResponseEvent(String deviceId, byte[] commandBytes, IResponseApdu response) {
         try {
+
+            byte[] sicctEnvelope = Arrays.copyOfRange(commandBytes, 0, 10);
+            // set this as response message
+            sicctEnvelope[0] = (byte) 0x83;
+            byte[] responseBytes = response.getBytes();
+            byte[] adpuLength = ByteBuffer.allocate(4).putInt(responseBytes.length).array();
+            // set the size of the adpu
+            sicctEnvelope[6] = adpuLength[0];
+            sicctEnvelope[7] = adpuLength[1];
+            sicctEnvelope[8] = adpuLength[2];
+            sicctEnvelope[9] = adpuLength[3];
+
+            // create message by first setting the sicctEnvelope and than setting the response bytes
+            byte[] sicctMessage = new byte[sicctEnvelope.length + responseBytes.length];
+            System.arraycopy(sicctEnvelope, 0, sicctMessage, 0, sicctEnvelope.length);
+            System.arraycopy(responseBytes, 0, sicctMessage, sicctEnvelope.length, responseBytes.length);
+
+            // Create a CardTerminalMessage instance with the deviceId
+            DeviceMessage deviceMessage = new DeviceMessage(deviceId, sicctMessage);
             byte[] payload = serializeObject(deviceMessage);
             MqttMessage message = new MqttMessage(payload);
             mqttClient.publish(Topics.CARD_TERMINAL, message);
-        } catch (IOException e) {
-            log.log(Level.SEVERE, "Could not serialize the payload", e);
+        } catch (MqttException | IOException e) {
+            log.log(Level.SEVERE, "Could not send message with payload", e);
         }
     }
 
-    public void sendFURemovedMessage(String deviceId) throws MqttException {
+    public void sendFUMessage(String deviceId) throws MqttException {
         // Create a CardTerminalMessage instance with the deviceId
-        DeviceMessage deviceMessage = new DeviceMessage(deviceId, constructFURemovedMessage());
+        DeviceMessage deviceMessage = new DeviceMessage(deviceId, constructFUMessage());
         try {
             byte[] payload = serializeObject(deviceMessage);
             MqttMessage message = new MqttMessage(payload);
@@ -242,35 +264,6 @@ public class MQTTClient {
         }
     }
 
-    private void sendCardResponseEvent(String deviceId, byte[] commandBytes, IResponseApdu response) {
-        try {
-
-            byte[] sicctEnvelope = Arrays.copyOfRange(commandBytes, 0, 10);
-            // set this as response message
-            sicctEnvelope[0] = (byte) 0x83;
-            byte[] responseBytes = response.getBytes();
-            byte[] adpuLength = ByteBuffer.allocate(4).putInt(responseBytes.length).array();
-            // set the size of the adpu
-            sicctEnvelope[6] = adpuLength[0];
-            sicctEnvelope[7] = adpuLength[1];
-            sicctEnvelope[8] = adpuLength[2];
-            sicctEnvelope[9] = adpuLength[3];
-
-            // create message by first setting the sicctEnvelope and than setting the response bytes
-            byte[] sicctMessage = new byte[sicctEnvelope.length + responseBytes.length];
-            System.arraycopy(sicctEnvelope, 0, sicctMessage, 0, sicctEnvelope.length);
-            System.arraycopy(responseBytes, 0, sicctMessage, sicctEnvelope.length, responseBytes.length);
-
-            // Create a CardTerminalMessage instance with the deviceId
-            DeviceMessage deviceMessage = new DeviceMessage(deviceId, sicctMessage);
-            byte[] payload = serializeObject(deviceMessage);
-            MqttMessage message = new MqttMessage(payload);
-            mqttClient.publish(Topics.CARD_TERMINAL, message);
-        } catch (MqttException | IOException e) {
-            log.log(Level.SEVERE, "Could not send message with payload", e);
-        }
-    }
-
     private byte[] constructFUMessage() {
         // 50 indicates an event in SICCT
         // 82 at the 11th position indicates FU hinzugekommen (inserted)
@@ -282,6 +275,7 @@ public class MQTTClient {
         // 83 at the 11th position indicates FU entfernt (removed)
         return DatatypeConverter.parseHexBinary("500000000E000000000483020000");
     }
+
     private byte[] constructCardInsertedMessage() {
         // 50 indicates an event in SICCT
         // 84 at the 11th position indicates Karte eingesteckt
@@ -292,10 +286,6 @@ public class MQTTClient {
         // 50 indicates an event in SICCT
         // 85 at the 11th position indicates Karte entfernt
         return DatatypeConverter.parseHexBinary("500000000E000000000485020000");
-    }
-
-    private byte[] serializeObject(Object object) throws IOException {
-        return objectMapper.writeValueAsBytes(object);
     }
 }
 
