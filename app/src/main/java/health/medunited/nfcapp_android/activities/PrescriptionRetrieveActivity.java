@@ -41,7 +41,10 @@ public class PrescriptionRetrieveActivity extends AppCompatActivity {
     private void setupPreviousButton() {
         Button previousButton = findViewById(R.id.previous_button);
         previousButton.setOnClickListener(v -> {
-            finishAndRemoveTask();
+            Intent intent = new Intent(this, CanInsertionActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(intent);
+            finish();
         });
     }
 
