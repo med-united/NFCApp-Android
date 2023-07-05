@@ -153,6 +153,7 @@ public class MQTTClient {
                                 cardInsertionActivity.runOnUiThread(() -> {
                                     new FetchPrescriptions(cardInsertionActivity).execute();
                                 });
+                                sendCardRemovedEvent(deviceId);
                             }
 
                         }
