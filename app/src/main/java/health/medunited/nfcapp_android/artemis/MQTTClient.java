@@ -124,8 +124,11 @@ public class MQTTClient {
     }
 
     public void subscribe(String deviceId, CardInsertionActivity cardInsertionActivity) {
+        mqttClient.setCallback(createMqttCallback(deviceId, cardInsertionActivity));
+    }
 
-        mqttClient.setCallback(new MqttCallback() {
+    private MqttCallback createMqttCallback(String deviceId, CardInsertionActivity cardInsertionActivity) {
+        return new MqttCallback() {
             @Override
             public void connectionLost(Throwable cause) {
                 Log.e("ACTIVEMQ", "Connection with the broker lost. It will try to reconnect...");
@@ -140,51 +143,62 @@ public class MQTTClient {
 
             @Override
             public void messageArrived(String topic, MqttMessage message) {
-                // Handle messages received from the PaceKey queue
-                if (topic.equals("PaceKey/" + deviceId)) {
-                    try {
-                        SerializablePaceKey paceKey = objectMapper.readValue(message.getPayload(), SerializablePaceKey.class);
-                        CardCommandHandler.setPaceKey(paceKey);
-                    } catch (IOException e) {
-                        processPaceKeyCommand(message, cardInsertionActivity);
-                    }
+                if (topic.equals(getPaceKeyTopic(deviceId))) {
+                    handlePaceKeyCommand(message, cardInsertionActivity);
                 } else {
-                    messageCount++;
-                    cardInsertionActivity.runOnUiThread(() -> {
-                        cardInsertionActivity.setMessageCount(messageCount);
-                    });
-                    IResponseApdu iResponseApdu = CardCommandHandler.sendCommand(message.getPayload());
-                    try {
-                        if (iResponseApdu != null) {
-                            sendCardResponseEvent(deviceId, message.getPayload(), iResponseApdu);
-                        } else {
-                            Log.w("APDU", "No response given");
-                        }
-                        Message sicct = new Message(message.getPayload());
-                        // last message: 6B00020EA0000000000700B08700000000
-                        if (sicct.getCLA() == 0x00 && sicct.getIns() == (byte) 0xB0 && sicct.getP1() == (byte) 0x87 && sicct.getP2() == 0x00) {
-                            if (first) {
-                                first = false;
-                            } else {
-                                cardInsertionActivity.runOnUiThread(() -> {
-                                    new FetchPrescriptions(cardInsertionActivity).execute();
-                                });
-                                sendCardRemovedEvent(deviceId);
-                            }
-
-                        }
-                    } catch (Exception e) {
-                        Log.e("ACTIVEMQ", "Can't send response: " + e.getMessage());
-                    }
+                    handleCardResponseMessage(deviceId, message, cardInsertionActivity);
                 }
-
             }
 
             @Override
             public void deliveryComplete(IMqttDeliveryToken token) {
                 // Handle delivery complete if needed
             }
+        };
+    }
+
+    private void handlePaceKeyCommand(MqttMessage message, CardInsertionActivity cardInsertionActivity) {
+        try {
+            SerializablePaceKey paceKey = objectMapper.readValue(message.getPayload(), SerializablePaceKey.class);
+            CardCommandHandler.setPaceKey(paceKey);
+        } catch (IOException e) {
+            processPaceKeyCommand(message, cardInsertionActivity);
+        }
+    }
+
+    private void handleCardResponseMessage(String deviceId, MqttMessage message, CardInsertionActivity cardInsertionActivity) {
+        messageCount++;
+        cardInsertionActivity.runOnUiThread(() -> {
+            cardInsertionActivity.setMessageCount(messageCount);
         });
+
+        IResponseApdu iResponseApdu = CardCommandHandler.sendCommand(message.getPayload());
+        try {
+            if (iResponseApdu != null) {
+                sendCardResponseEvent(deviceId, message.getPayload(), iResponseApdu);
+            } else {
+                Log.w("APDU", "No response given");
+            }
+            Message sicct = new Message(message.getPayload());
+
+            if (isLastMessage(sicct)) {
+                if (first) {
+                    first = false;
+                } else {
+                    cardInsertionActivity.runOnUiThread(() -> {
+                        new FetchPrescriptions(cardInsertionActivity).execute();
+                    });
+                    messageCount = 0;
+                    sendCardRemovedEvent(deviceId);
+                }
+            }
+        } catch (Exception e) {
+            Log.e("ACTIVEMQ", "Can't send response: " + e.getMessage());
+        }
+    }
+
+    private boolean isLastMessage(Message sicct) {
+        return sicct.getCLA() == 0x00 && sicct.getIns() == (byte) 0xB0 && sicct.getP1() == (byte) 0x87 && sicct.getP2() == 0x00;
     }
 
     private void processPaceKeyCommand(MqttMessage message, CardInsertionActivity cardInsertionActivity) {
@@ -195,6 +209,10 @@ public class MQTTClient {
         } catch (MqttException e) {
             log.log(Level.SEVERE, e.getMessage());
         }
+    }
+
+    private String getPaceKeyTopic(String deviceId) {
+        return "PaceKey/" + deviceId;
     }
 
     private void sendCardResponseEvent(String deviceId, byte[] commandBytes, IResponseApdu response) {
