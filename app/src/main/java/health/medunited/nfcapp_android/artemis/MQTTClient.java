@@ -218,21 +218,7 @@ public class MQTTClient {
     private void sendCardResponseEvent(String deviceId, byte[] commandBytes, IResponseApdu response) {
         try {
 
-            byte[] sicctEnvelope = Arrays.copyOfRange(commandBytes, 0, 10);
-            // set this as response message
-            sicctEnvelope[0] = (byte) 0x83;
-            byte[] responseBytes = response.getBytes();
-            byte[] adpuLength = ByteBuffer.allocate(4).putInt(responseBytes.length).array();
-            // set the size of the adpu
-            sicctEnvelope[6] = adpuLength[0];
-            sicctEnvelope[7] = adpuLength[1];
-            sicctEnvelope[8] = adpuLength[2];
-            sicctEnvelope[9] = adpuLength[3];
-
-            // create message by first setting the sicctEnvelope and than setting the response bytes
-            byte[] sicctMessage = new byte[sicctEnvelope.length + responseBytes.length];
-            System.arraycopy(sicctEnvelope, 0, sicctMessage, 0, sicctEnvelope.length);
-            System.arraycopy(responseBytes, 0, sicctMessage, sicctEnvelope.length, responseBytes.length);
+            byte[] sicctMessage = constructSicctMessage(commandBytes, response);
 
             // Create a CardTerminalMessage instance with the deviceId
             DeviceMessage deviceMessage = new DeviceMessage(deviceId, sicctMessage);
@@ -242,6 +228,24 @@ public class MQTTClient {
         } catch (MqttException | IOException e) {
             log.log(Level.SEVERE, "Could not send message with payload", e);
         }
+    }
+
+    private byte[] constructSicctMessage(byte[] commandBytes, IResponseApdu response) {
+        byte[] sicctEnvelope = Arrays.copyOfRange(commandBytes, 0, 10);
+        sicctEnvelope[0] = (byte) 0x83;
+
+        byte[] responseBytes = response.getBytes();
+        byte[] adpuLength = ByteBuffer.allocate(4).putInt(responseBytes.length).array();
+        sicctEnvelope[6] = adpuLength[0];
+        sicctEnvelope[7] = adpuLength[1];
+        sicctEnvelope[8] = adpuLength[2];
+        sicctEnvelope[9] = adpuLength[3];
+
+        byte[] sicctMessage = new byte[sicctEnvelope.length + responseBytes.length];
+        System.arraycopy(sicctEnvelope, 0, sicctMessage, 0, sicctEnvelope.length);
+        System.arraycopy(responseBytes, 0, sicctMessage, sicctEnvelope.length, responseBytes.length);
+
+        return sicctMessage;
     }
 
     public void sendFUMessage(String deviceId) throws MqttException {
