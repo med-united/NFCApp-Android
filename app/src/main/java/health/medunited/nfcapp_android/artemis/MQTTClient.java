@@ -3,6 +3,7 @@ package health.medunited.nfcapp_android.artemis;
 import android.content.Context;
 import android.util.Log;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
 import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
@@ -62,6 +63,16 @@ public class MQTTClient {
 
             // Configure SSL/TLS options
             options.setSocketFactory(createSSLSocketFactory(context));
+
+            DeviceMessage lwtMessage = new DeviceMessage(deviceId, constructFURemovedMessage());
+            byte[] lwtPayload = null;
+            try {
+                lwtPayload = objectMapper.writeValueAsBytes(lwtMessage);
+            } catch (JsonProcessingException e) {
+                log.log(Level.SEVERE, "Error serializing LWT message: ", e);
+            }
+
+            options.setWill(Topics.CARD_TERMINAL, lwtPayload, 2, false);
 
             mqttClient.connect(options);
 
