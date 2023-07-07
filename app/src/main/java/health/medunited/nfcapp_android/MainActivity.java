@@ -12,14 +12,11 @@ import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
 import java.util.concurrent.CompletableFuture;
-import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import health.medunited.nfcapp_android.activities.CanInsertionActivity;
 import health.medunited.nfcapp_android.artemis.Broker;
-import health.medunited.nfcapp_android.artemis.MQTTClient;
 import health.medunited.nfcapp_android.exception.GlobalExceptionHandler;
-import health.medunited.nfcapp_android.util.DeviceUtils;
 
 public class MainActivity extends AppCompatActivity {
 
