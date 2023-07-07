@@ -56,9 +56,6 @@ public class MainActivity extends AppCompatActivity {
                 Broker.setBrokerUrl(brokerUrl);
             }
 
-            mqttClient = MQTTClient.getInstance();
-            mqttClient.connect(DeviceUtils.getDeviceId(MainActivity.this), MainActivity.this);
-
             setupNextActivityButton();
 
             setupPreviousButton();

@@ -48,6 +48,7 @@ public class CardInsertionActivity extends AppCompatActivity {
         supportRequestWindowFeature(Window.FEATURE_NO_TITLE);
         setContentView(R.layout.activity_card_insert);
         mqttClient = MQTTClient.getInstance();
+        mqttClient.connect(DeviceUtils.getDeviceId(this), this);
         handler = new Handler(Looper.getMainLooper());
         initializeViews();
         initializeNfcAdapter();
@@ -58,6 +59,7 @@ public class CardInsertionActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
+        mqttClient.connect(DeviceUtils.getDeviceId(this), this);
     }
 
     @Override
@@ -166,14 +168,22 @@ public class CardInsertionActivity extends AppCompatActivity {
         bottomSheetDialog.show();
         buttonCancel.setOnClickListener(v -> {
             bottomSheetDialog.dismiss();
+            try {
+                MQTTClient.getInstance().sendCardRemovedEvent(DeviceUtils.getDeviceId(this));
+            } catch (MqttException e) {
+                throw new RuntimeException(e);
+            }
             finishAndRemoveTask();
         });
     }
 
     public void setMessageCount(int progress) {
         ProgressBar progressBar = bottomSheetDialog.findViewById(R.id.progressBar);
-        assert progressBar != null;
-        progressBar.setProgress(progress, true);
+        if (progressBar != null) {
+            progressBar.setProgress(progress, true);
+        } else {
+            Log.w("VIEW", "ProgressBar not available in bottomSheetDialog");
+        }
     }
 
     public void showScanningCompletedDialog() {
