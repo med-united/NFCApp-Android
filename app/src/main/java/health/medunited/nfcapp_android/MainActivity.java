@@ -90,22 +90,11 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        // Connect to MQTT broker
-        mqttClient = MQTTClient.getInstance();
-
-        String brokerUrl = Broker.getBrokerUrl();
-        if (brokerUrl != null && !brokerUrl.isEmpty()) {
-            mqttClient.connect(DeviceUtils.getDeviceId(this), this);
-        } else {
-            log.log(Level.SEVERE, "Invalid broker URL");
-        }
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        // Disconnect from MQTT broker
-        mqttClient.disconnect();
     }
 
     private void setupPreviousButton() {
