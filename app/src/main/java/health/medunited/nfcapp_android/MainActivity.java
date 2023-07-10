@@ -1,6 +1,7 @@
 package health.medunited.nfcapp_android;
 
 import android.content.Intent;
+import android.nfc.NfcAdapter;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
