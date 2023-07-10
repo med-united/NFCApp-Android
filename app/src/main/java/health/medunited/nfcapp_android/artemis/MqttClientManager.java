@@ -14,11 +14,8 @@ import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
 import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence;
 
-import java.io.IOException;
 import java.io.InputStream;
-import java.nio.ByteBuffer;
 import java.security.KeyStore;
-import java.util.Arrays;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -27,29 +24,22 @@ import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLSocketFactory;
 import javax.xml.bind.DatatypeConverter;
 
-import de.gematik.ti.cardreader.provider.api.command.IResponseApdu;
 import health.medunited.nfcapp_android.R;
-import health.medunited.nfcapp_android.activities.CardInsertionActivity;
-import health.medunited.nfcapp_android.activities.task.FetchPrescriptions;
-import health.medunited.nfcapp_android.codec.Message;
-import health.medunited.nfcapp_android.egk.CardCommandHandler;
-import health.medunited.nfcapp_android.util.DeviceUtils;
 
-public class MQTTClient {
-    private static final Logger log = Logger.getLogger(MQTTClient.class.getName());
-    private static MQTTClient instance;
+public class MqttClientManager {
+    private static final Logger log = Logger.getLogger(MqttClientManager.class.getName());
+    private static MqttClientManager instance;
     private MqttClient mqttClient;
+    private MqttCallbackHandler callbackHandler;
     static ObjectMapper objectMapper = new ObjectMapper();
-    static boolean first = true;
-    static int messageCount = 0;
 
-    private MQTTClient() {
+    private MqttClientManager() {
 
     }
 
-    public static MQTTClient getInstance() {
+    public static MqttClientManager getInstance() {
         if (instance == null) {
-            instance = new MQTTClient();
+            instance = new MqttClientManager();
         }
         return instance;
     }
@@ -138,129 +128,44 @@ public class MQTTClient {
         }
     }
 
-    public void subscribe(String deviceId, CardInsertionActivity cardInsertionActivity) {
-        mqttClient.setCallback(createMqttCallback(deviceId, cardInsertionActivity));
+    public void subscribe(MqttCallbackHandler callbackHandler) {
+        this.callbackHandler = callbackHandler;
+        mqttClient.setCallback(createMqttCallback());
     }
 
-    private MqttCallback createMqttCallback(String deviceId, CardInsertionActivity cardInsertionActivity) {
+    private MqttCallback createMqttCallback() {
         return new MqttCallback() {
             @Override
             public void connectionLost(Throwable cause) {
                 Log.e("ACTIVEMQ", "Connection with the broker lost. It will try to reconnect...");
-                String text = "Fehler mit Serververbindung";
-                cardInsertionActivity.setStatusText(text);
                 try {
                     mqttClient.reconnect();
                 } catch (MqttException e) {
                     Log.e("ACTIVEMQ", "Error while reconnecting " + e.getMessage());
                 }
+                if (callbackHandler != null) {
+                    callbackHandler.onConnectionLost();
+                }
             }
 
             @Override
             public void messageArrived(String topic, MqttMessage message) {
-                if (topic.equals(getPaceKeyTopic(deviceId))) {
-                    handlePaceKeyCommand(message, cardInsertionActivity);
-                } else {
-                    handleCardResponseMessage(deviceId, message, cardInsertionActivity);
+                if (callbackHandler != null) {
+                    callbackHandler.onMessageArrived(topic, message);
                 }
             }
 
             @Override
             public void deliveryComplete(IMqttDeliveryToken token) {
-                // Handle delivery complete if needed
+                if (callbackHandler != null) {
+                    callbackHandler.onDeliveryComplete(token);
+                }
             }
         };
     }
 
-    private void handlePaceKeyCommand(MqttMessage message, CardInsertionActivity cardInsertionActivity) {
-        try {
-            SerializablePaceKey paceKey = objectMapper.readValue(message.getPayload(), SerializablePaceKey.class);
-            CardCommandHandler.setPaceKey(paceKey);
-        } catch (IOException e) {
-            processPaceKeyCommand(message, cardInsertionActivity);
-        }
-    }
-
-    private void handleCardResponseMessage(String deviceId, MqttMessage message, CardInsertionActivity cardInsertionActivity) {
-        messageCount++;
-        cardInsertionActivity.runOnUiThread(() -> {
-            cardInsertionActivity.setMessageCount(messageCount);
-        });
-
-        IResponseApdu iResponseApdu = CardCommandHandler.sendCommand(message.getPayload());
-        try {
-            if (iResponseApdu != null) {
-                sendCardResponseEvent(deviceId, message.getPayload(), iResponseApdu);
-            } else {
-                Log.w("APDU", "No response given");
-            }
-            Message sicct = new Message(message.getPayload());
-
-            if (isLastMessage(sicct)) {
-                if (first) {
-                    first = false;
-                } else {
-                    cardInsertionActivity.runOnUiThread(() -> {
-                        new FetchPrescriptions(cardInsertionActivity).execute();
-                    });
-                    messageCount = 0;
-                    sendCardRemovedEvent(deviceId);
-                }
-            }
-        } catch (Exception e) {
-            Log.e("ACTIVEMQ", "Can't send response: " + e.getMessage());
-        }
-    }
-
-    private boolean isLastMessage(Message sicct) {
-        return sicct.getCLA() == 0x00 && sicct.getIns() == (byte) 0xB0 && sicct.getP1() == (byte) 0x87 && sicct.getP2() == 0x00;
-    }
-
-    private void processPaceKeyCommand(MqttMessage message, CardInsertionActivity cardInsertionActivity) {
-        IResponseApdu responseApdu = CardCommandHandler.sendPaceKeyExchangeCommand(message.getPayload());
-        MqttMessage mqttResponse = new MqttMessage(responseApdu.getBytes());
-        try {
-            mqttClient.publish(Topics.PACE_KEY_RESPONSE + DeviceUtils.getDeviceId(cardInsertionActivity), mqttResponse);
-        } catch (MqttException e) {
-            log.log(Level.SEVERE, e.getMessage());
-        }
-    }
-
-    private String getPaceKeyTopic(String deviceId) {
-        return "PaceKey/" + deviceId;
-    }
-
-    private void sendCardResponseEvent(String deviceId, byte[] commandBytes, IResponseApdu response) {
-        try {
-
-            byte[] sicctMessage = constructSicctMessage(commandBytes, response);
-
-            // Create a CardTerminalMessage instance with the deviceId
-            DeviceMessage deviceMessage = new DeviceMessage(deviceId, sicctMessage);
-            byte[] payload = serializeDeviceMessage(deviceMessage);
-            MqttMessage message = new MqttMessage(payload);
-            mqttClient.publish(Topics.CARD_TERMINAL, message);
-        } catch (MqttException e) {
-            log.log(Level.SEVERE, "Could not send message with payload", e);
-        }
-    }
-
-    private byte[] constructSicctMessage(byte[] commandBytes, IResponseApdu response) {
-        byte[] sicctEnvelope = Arrays.copyOfRange(commandBytes, 0, 10);
-        sicctEnvelope[0] = (byte) 0x83;
-
-        byte[] responseBytes = response.getBytes();
-        byte[] adpuLength = ByteBuffer.allocate(4).putInt(responseBytes.length).array();
-        sicctEnvelope[6] = adpuLength[0];
-        sicctEnvelope[7] = adpuLength[1];
-        sicctEnvelope[8] = adpuLength[2];
-        sicctEnvelope[9] = adpuLength[3];
-
-        byte[] sicctMessage = new byte[sicctEnvelope.length + responseBytes.length];
-        System.arraycopy(sicctEnvelope, 0, sicctMessage, 0, sicctEnvelope.length);
-        System.arraycopy(responseBytes, 0, sicctMessage, sicctEnvelope.length, responseBytes.length);
-
-        return sicctMessage;
+    public void publish(String topic, MqttMessage message) throws MqttException {
+        mqttClient.publish(topic, message);
     }
 
     public void sendFUMessage(String deviceId) throws MqttException {
@@ -313,4 +218,3 @@ public class MQTTClient {
         return DatatypeConverter.parseHexBinary("500000000E000000000485020000");
     }
 }
-
