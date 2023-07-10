@@ -48,7 +48,6 @@ public class CardInsertionActivity extends AppCompatActivity {
         supportRequestWindowFeature(Window.FEATURE_NO_TITLE);
         setContentView(R.layout.activity_card_insert);
         mqttClient = MQTTClient.getInstance();
-        mqttClient.connect(DeviceUtils.getDeviceId(this), this);
         handler = new Handler(Looper.getMainLooper());
         initializeViews();
         initializeNfcAdapter();
@@ -66,11 +65,6 @@ public class CardInsertionActivity extends AppCompatActivity {
     protected void onPause() {
         super.onPause();
         unregisterEventBus();
-    }
-
-    @Override
-    protected void onDestroy() {
-        super.onDestroy();
     }
 
     private void initializeViews() {
@@ -103,6 +97,9 @@ public class CardInsertionActivity extends AppCompatActivity {
 
     private String getCombinedDigits() {
         Bundle enteredDigits = getIntent().getExtras();
+        if (enteredDigits == null) {
+            return null;
+        }
         String digit1 = enteredDigits.getString("digit1");
         String digit2 = enteredDigits.getString("digit2");
         String digit3 = enteredDigits.getString("digit3");
@@ -190,12 +187,13 @@ public class CardInsertionActivity extends AppCompatActivity {
         bottomSheetDialog.dismiss();
         bottomSheetDialog.setContentView(R.layout.dialog_card_reading_completed);
         bottomSheetDialog.show();
-        // Wait for 1 second and navigate to the next screen
-        handler.postDelayed(() -> {
-            bottomSheetDialog.dismiss();
-            Intent intent = new Intent(CardInsertionActivity.this, PrescriptionRetrieveActivity.class);
-            startActivity(intent);
-        }, 1000);
+        handler.postDelayed(this::navigateToNextActivity, 1000);
+    }
+
+    private void navigateToNextActivity() {
+        bottomSheetDialog.dismiss();
+        Intent intent = new Intent(CardInsertionActivity.this, PrescriptionRetrieveActivity.class);
+        startActivity(intent);
     }
 
 }

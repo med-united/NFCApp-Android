@@ -78,11 +78,12 @@ public class MQTTClient {
         return null;
     }
 
-    private byte[] serializeObject(Object object) throws IOException {
-        return objectMapper.writeValueAsBytes(object);
-    }
-
     public void connect(String deviceId, Context context) {
+        // Early return if client is already connected
+        if (mqttClient != null && mqttClient.isConnected()) {
+            return;
+        }
+
         try {
             mqttClient = new MqttClient(Broker.getBrokerUrl(), deviceId, new MemoryPersistence());
 
@@ -93,21 +94,35 @@ public class MQTTClient {
             options.setSocketFactory(createSSLSocketFactory(context));
 
             DeviceMessage lwtMessage = new DeviceMessage(deviceId, constructFURemovedMessage());
-            byte[] lwtPayload = null;
-            try {
-                lwtPayload = objectMapper.writeValueAsBytes(lwtMessage);
-            } catch (JsonProcessingException e) {
-                log.log(Level.SEVERE, "Error serializing LWT message: ", e);
+            byte[] lwtPayload = serializeDeviceMessage(lwtMessage);
+
+            if (lwtPayload == null) {
+                log.log(Level.SEVERE, "Error serializing LWT message");
+                return;  // If we can't serialize the message, there's no point in going further
             }
 
             options.setWill(Topics.CARD_TERMINAL, lwtPayload, 2, false);
 
             mqttClient.connect(options);
 
-            mqttClient.subscribe(Topics.DEVICE + deviceId);
-            mqttClient.subscribe(Topics.PACE_KEY + deviceId);
+            // Better practice to separate try-catch blocks for different operations
+            try {
+                mqttClient.subscribe(Topics.DEVICE + deviceId);
+                mqttClient.subscribe(Topics.PACE_KEY + deviceId);
+            } catch (MqttException e) {
+                log.log(Level.SEVERE, "Error subscribing to the topics: ", e);
+            }
         } catch (MqttException e) {
             log.log(Level.SEVERE, "Error communicating with the server: ", e);
+        }
+    }
+
+    private byte[] serializeDeviceMessage(DeviceMessage deviceMessage) {
+        try {
+            return objectMapper.writeValueAsBytes(deviceMessage);
+        } catch (JsonProcessingException e) {
+            log.log(Level.SEVERE, "Error serializing LWT message: ", e);
+            return null;
         }
     }
 
@@ -222,10 +237,10 @@ public class MQTTClient {
 
             // Create a CardTerminalMessage instance with the deviceId
             DeviceMessage deviceMessage = new DeviceMessage(deviceId, sicctMessage);
-            byte[] payload = serializeObject(deviceMessage);
+            byte[] payload = serializeDeviceMessage(deviceMessage);
             MqttMessage message = new MqttMessage(payload);
             mqttClient.publish(Topics.CARD_TERMINAL, message);
-        } catch (MqttException | IOException e) {
+        } catch (MqttException e) {
             log.log(Level.SEVERE, "Could not send message with payload", e);
         }
     }
@@ -251,39 +266,27 @@ public class MQTTClient {
     public void sendFUMessage(String deviceId) throws MqttException {
         // Create a CardTerminalMessage instance with the deviceId
         DeviceMessage deviceMessage = new DeviceMessage(deviceId, constructFUMessage());
-        try {
-            byte[] payload = serializeObject(deviceMessage);
-            MqttMessage message = new MqttMessage(payload);
-            mqttClient.publish(Topics.CARD_TERMINAL, message);
-        } catch (IOException e) {
-            log.log(Level.SEVERE, "Could not serialize the payload", e);
-        }
+        byte[] payload = serializeDeviceMessage(deviceMessage);
+        MqttMessage message = new MqttMessage(payload);
+        mqttClient.publish(Topics.CARD_TERMINAL, message);
     }
 
     public void sendCardInsertedMessage(String deviceId, String canNumber) throws MqttException {
 
         // Create a CardTerminalMessage instance with the deviceId
         DeviceMessage deviceMessage = new DeviceMessage(deviceId, constructCardInsertedMessage(), canNumber);
-        try {
-            byte[] payload = serializeObject(deviceMessage);
-            MqttMessage message = new MqttMessage(payload);
-            mqttClient.publish(Topics.CARD_TERMINAL, message);
-        } catch (IOException e) {
-            log.log(Level.SEVERE, "Could not serialize the payload", e);
-        }
+        byte[] payload = serializeDeviceMessage(deviceMessage);
+        MqttMessage message = new MqttMessage(payload);
+        mqttClient.publish(Topics.CARD_TERMINAL, message);
     }
 
     public void sendCardRemovedEvent(String deviceId) throws MqttException {
 
         // Create a CardTerminalMessage instance with the deviceId
         DeviceMessage deviceMessage = new DeviceMessage(deviceId, constructCardRemovedMessage());
-        try {
-            byte[] payload = serializeObject(deviceMessage);
-            MqttMessage message = new MqttMessage(payload);
-            mqttClient.publish(Topics.CARD_TERMINAL, message);
-        } catch (IOException e) {
-            log.log(Level.SEVERE, "Could not serialize the payload", e);
-        }
+        byte[] payload = serializeDeviceMessage(deviceMessage);
+        MqttMessage message = new MqttMessage(payload);
+        mqttClient.publish(Topics.CARD_TERMINAL, message);
     }
 
     private byte[] constructFUMessage() {
