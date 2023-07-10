@@ -21,7 +21,7 @@ import de.gematik.ti.healthcardaccess.exceptions.runtime.BasicChannelException;
 import de.gematik.ti.openhealthcard.events.request.RequestPaceKeyEvent;
 import de.gematik.ti.openhealthcard.events.response.entities.PaceKey;
 import health.medunited.nfcapp_android.activities.CardInsertionActivity;
-import health.medunited.nfcapp_android.artemis.MQTTClient;
+import health.medunited.nfcapp_android.artemis.MqttClientManager;
 import health.medunited.nfcapp_android.artemis.SerializablePaceKey;
 import health.medunited.nfcapp_android.codec.Message;
 import health.medunited.nfcapp_android.util.DeviceUtils;
@@ -55,8 +55,8 @@ public class CardCommandHandler {
 
             cardInsertionActivity.setStatusText("Karte gefunden");
             try {
-                MQTTClient mqttClient = MQTTClient.getInstance();
-                mqttClient.sendCardInsertedMessage(DeviceUtils.getDeviceId(cardInsertionActivity), canNumber);
+                MqttClientManager mqttClientManager = MqttClientManager.getInstance();
+                mqttClientManager.sendCardInsertedMessage(DeviceUtils.getDeviceId(cardInsertionActivity), canNumber);
             } catch (MqttException e) {
                 log.log(Level.SEVERE, "Error communicating with the server: ", e);
                 cardInsertionActivity.setStatusText("Kann Karte nicht an Server senden");

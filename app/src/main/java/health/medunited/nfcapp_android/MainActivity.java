@@ -17,6 +17,7 @@ import java.util.logging.Logger;
 import health.medunited.nfcapp_android.activities.CanInsertionActivity;
 import health.medunited.nfcapp_android.artemis.Broker;
 import health.medunited.nfcapp_android.exception.GlobalExceptionHandler;
+import health.medunited.nfcapp_android.service.MQTTService;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -50,6 +51,9 @@ public class MainActivity extends AppCompatActivity {
             } else {
                 Broker.setBrokerUrl(brokerUrl);
             }
+
+            Intent intent = new Intent(this, MQTTService.class);
+            this.startService(intent);
 
             setupNextActivityButton();
 
