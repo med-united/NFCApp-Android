@@ -3,6 +3,7 @@ package health.medunited.nfcapp_android.activities;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
+import android.nfc.NfcAdapter;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -14,12 +15,12 @@ import android.widget.EditText;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import health.medunited.nfcapp_android.MainActivity;
 import health.medunited.nfcapp_android.R;
 
 public class CanInsertionActivity extends AppCompatActivity {
     private EditText digit1, digit2, digit3, digit4, digit5, digit6;
     private Button continueButton;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -63,6 +64,13 @@ public class CanInsertionActivity extends AppCompatActivity {
         previousButton.setOnClickListener(v -> {
             finishAndRemoveTask();
         });
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        NfcAdapter nfcAdapter = NfcAdapter.getDefaultAdapter(this);
+        nfcAdapter.disableReaderMode(this);
     }
 
     private void setupTextWatchers() {
