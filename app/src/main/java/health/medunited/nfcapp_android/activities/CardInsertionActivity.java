@@ -57,7 +57,6 @@ public class CardInsertionActivity extends AppCompatActivity implements MqttCall
     private BottomSheetDialog bottomSheetDialog;
     private Handler handler;
     private MqttClientManager mqttClientManager;
-
     static ObjectMapper objectMapper = new ObjectMapper();
     static boolean first = true;
     static int messageCount = 0;
@@ -73,12 +72,12 @@ public class CardInsertionActivity extends AppCompatActivity implements MqttCall
         initializeViews();
         initializeNfcAdapter();
         initializeCardReader();
-        initializeEventBus(getCombinedDigits());
     }
 
     @Override
     protected void onResume() {
         super.onResume();
+        initializeEventBus(getCombinedDigits());
     }
 
     @Override
@@ -90,6 +89,11 @@ public class CardInsertionActivity extends AppCompatActivity implements MqttCall
     @Override
     public void onConnectionLost() {
         setStatusText("Fehler mit Serververbindung");
+        try {
+            sendCardRemovedEvent(DeviceUtils.getDeviceId(this));
+        } catch (MqttException e) {
+            e.printStackTrace();
+        }
     }
 
     @Override
@@ -150,8 +154,6 @@ public class CardInsertionActivity extends AppCompatActivity implements MqttCall
     }
 
     public void sendCardRemovedEvent(String deviceId) throws MqttException {
-
-        // Create a CardTerminalMessage instance with the deviceId
         DeviceMessage deviceMessage = new DeviceMessage(deviceId, constructCardRemovedMessage());
         byte[] payload = serializeDeviceMessage(deviceMessage);
         MqttMessage message = new MqttMessage(payload);
@@ -170,6 +172,10 @@ public class CardInsertionActivity extends AppCompatActivity implements MqttCall
 
     private void processPaceKeyCommand(MqttMessage message) {
         IResponseApdu responseApdu = CardCommandHandler.sendPaceKeyExchangeCommand(message.getPayload());
+        if(responseApdu == null) {
+            Log.w("PACE", "No response given");
+            return;
+        }
         MqttMessage mqttResponse = new MqttMessage(responseApdu.getBytes());
         try {
             mqttClientManager.publish(Topics.PACE_KEY_RESPONSE + DeviceUtils.getDeviceId(this), mqttResponse);
