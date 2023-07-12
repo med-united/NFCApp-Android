@@ -72,12 +72,14 @@ public class CardInsertionActivity extends AppCompatActivity implements MqttCall
         initializeViews();
         initializeNfcAdapter();
         initializeCardReader();
+        cardCommandHandler = new CardCommandHandler(getCombinedDigits(), this);
+        cardAbsentEventSubscriber = new CardAbsentEventSubscriber(this);
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        initializeEventBus(getCombinedDigits());
+        initializeEventBus();
     }
 
     @Override
@@ -240,9 +242,7 @@ public class CardInsertionActivity extends AppCompatActivity implements MqttCall
         nfcCardChecker = new NfcCardChecker(nfcCardReader);
     }
 
-    private void initializeEventBus(String digits) {
-        cardCommandHandler = new CardCommandHandler(digits, this);
-        cardAbsentEventSubscriber = new CardAbsentEventSubscriber(this);
+    private void initializeEventBus() {
         EventBus eventBus = EventBus.getDefault();
         eventBus.register(cardCommandHandler);
         eventBus.register(cardAbsentEventSubscriber);
