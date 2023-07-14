@@ -2,9 +2,11 @@ package health.medunited.nfcapp_android.activities;
 
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.nfc.NfcAdapter;
 import android.os.Bundle;
+import android.provider.MediaStore;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.view.KeyEvent;
@@ -13,13 +15,23 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.EditText;
 
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+
+import com.google.android.gms.tasks.OnCompleteListener;
+import com.google.android.gms.tasks.Task;
+import com.google.mlkit.vision.common.InputImage;
+import com.google.mlkit.vision.text.Text;
+import com.google.mlkit.vision.text.TextRecognition;
+import com.google.mlkit.vision.text.TextRecognizer;
 
 import health.medunited.nfcapp_android.R;
 
 public class CanInsertionActivity extends AppCompatActivity {
     private EditText digit1, digit2, digit3, digit4, digit5, digit6;
     private Button continueButton;
+
+    private EditText digitField;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -63,6 +75,12 @@ public class CanInsertionActivity extends AppCompatActivity {
         Button previousButton = findViewById(R.id.previous_button);
         previousButton.setOnClickListener(v -> {
             finishAndRemoveTask();
+        });
+
+        // Launch barcode scanner on button click
+        Button scanButton = findViewById(R.id.button6);
+        scanButton.setOnClickListener(v -> {
+            captureImageFromCamera();
         });
     }
 
@@ -269,5 +287,63 @@ public class CanInsertionActivity extends AppCompatActivity {
     private boolean isDigitEntered(EditText editText) {
         String digit = editText.getText().toString().trim();
         return !digit.isEmpty();
+    }
+
+    private void startTextRecognition(Bitmap image) {
+        // Create an InputImage object from the camera frame or image
+        // Replace the `image` variable with your camera frame or image
+        InputImage inputImage = InputImage.fromBitmap(image, 0);
+
+        // Create a TextRecognizer
+        TextRecognizer recognizer = TextRecognition.getClient();
+
+        // Process the image for text recognition
+        recognizer.process(inputImage)
+                .addOnCompleteListener(new OnCompleteListener<Text>() {
+                    @Override
+                    public void onComplete(@NonNull Task<Text> task) {
+                        if (task.isSuccessful() && task.getResult() != null) {
+                            // Extract the recognized text
+                            String recognizedText = task.getResult().getText();
+                            if (!recognizedText.isEmpty()) {
+                                digitField.setText(recognizedText);
+                                enableContinueButtonIfDigitEntered();
+                            }
+                        } else {
+                            // Text recognition failed
+                            // Handle the error or display a message to the user
+                        }
+                    }
+                });
+    }
+
+    private void enableContinueButtonIfDigitEntered() {
+        boolean digitEntered = !digitField.getText().toString().trim().isEmpty();
+
+        continueButton.setEnabled(digitEntered);
+
+        if (digitEntered) {
+            continueButton.setBackgroundColor(Color.parseColor("#00463D"));
+        }
+    }
+
+    private static final int REQUEST_IMAGE_CAPTURE = 1;
+    private void captureImageFromCamera() {
+        Intent takePictureIntent = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+        if (takePictureIntent.resolveActivity(getPackageManager()) != null) {
+            startActivityForResult(takePictureIntent, REQUEST_IMAGE_CAPTURE);
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQUEST_IMAGE_CAPTURE && resultCode == RESULT_OK) {
+            Bundle extras = data.getExtras();
+            Bitmap imageBitmap = (Bitmap) extras.get("data");
+            if (imageBitmap != null) {
+                startTextRecognition(imageBitmap);
+            }
+        }
     }
 }
