@@ -83,7 +83,7 @@ public class MqttClientManager {
             // Configure SSL/TLS options
             options.setSocketFactory(createSSLSocketFactory(context));
 
-            health.medunited.nfcapp_android.devicemessagemodule.DeviceMessage lwtMessage = new health.medunited.nfcapp_android.devicemessagemodule.DeviceMessage();
+            CardTerminalMessage lwtMessage = new CardTerminalMessage();
             lwtMessage.setDeviceId(deviceId);
             lwtMessage.setMessage(constructFURemovedMessage());
             byte[] lwtPayload = serializeDeviceMessage(lwtMessage);
@@ -109,7 +109,7 @@ public class MqttClientManager {
         }
     }
 
-    private byte[] serializeDeviceMessage(health.medunited.nfcapp_android.devicemessagemodule.DeviceMessage deviceMessage) {
+    private byte[] serializeDeviceMessage(CardTerminalMessage deviceMessage) {
         try {
             return objectMapper.writeValueAsBytes(deviceMessage);
         } catch (JsonProcessingException e) {
@@ -171,8 +171,7 @@ public class MqttClientManager {
     }
 
     public void sendFUMessage(String deviceId) throws MqttException {
-        // Create a CardTerminalMessage instance with the deviceId
-        health.medunited.nfcapp_android.devicemessagemodule.DeviceMessage deviceMessage = new health.medunited.nfcapp_android.devicemessagemodule.DeviceMessage();
+        CardTerminalMessage deviceMessage = new CardTerminalMessage();
         deviceMessage.setDeviceId(deviceId);
         deviceMessage.setMessage(constructFUMessage());
         byte[] payload = serializeDeviceMessage(deviceMessage);
@@ -181,9 +180,7 @@ public class MqttClientManager {
     }
 
     public void sendCardInsertedMessage(String deviceId, String canNumber) throws MqttException {
-
-        // Create a CardTerminalMessage instance with the deviceId
-        health.medunited.nfcapp_android.devicemessagemodule.DeviceMessage deviceMessage = new health.medunited.nfcapp_android.devicemessagemodule.DeviceMessage();
+        CardTerminalMessage deviceMessage = new CardTerminalMessage();
         deviceMessage.setDeviceId(deviceId);
         deviceMessage.setMessage(constructCardInsertedMessage());
         deviceMessage.setCanNumber(canNumber);
@@ -193,9 +190,7 @@ public class MqttClientManager {
     }
 
     public void sendCardRemovedEvent(String deviceId) throws MqttException {
-
-        // Create a CardTerminalMessage instance with the deviceId
-        health.medunited.nfcapp_android.devicemessagemodule.DeviceMessage deviceMessage = new health.medunited.nfcapp_android.devicemessagemodule.DeviceMessage();
+        CardTerminalMessage deviceMessage = new CardTerminalMessage();
         deviceMessage.setDeviceId(deviceId);
         deviceMessage.setMessage(constructCardRemovedMessage());
         byte[] payload = serializeDeviceMessage(deviceMessage);

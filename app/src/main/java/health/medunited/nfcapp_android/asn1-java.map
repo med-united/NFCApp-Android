@@ -1,3 +1,3 @@
 [
-{ "asn1": "DeviceMessage", "java": "devicemessagemodule.DeviceMessage" }
+{ "asn1": "CardTerminalMessage", "java": "devicemessagemodule.CardTerminalMessage" }
 ]
