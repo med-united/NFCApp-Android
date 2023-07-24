@@ -2,6 +2,7 @@ package health.medunited.nfcapp_android.activities.task;
 
 import android.annotation.SuppressLint;
 import android.app.ProgressDialog;
+import android.content.res.Resources;
 import android.os.AsyncTask;
 import android.util.Log;
 
@@ -29,6 +30,7 @@ import javax.net.ssl.SSLSession;
 import javax.net.ssl.TrustManager;
 import javax.net.ssl.X509TrustManager;
 
+import health.medunited.nfcapp_android.BuildConfig;
 import health.medunited.nfcapp_android.activities.CardInsertionActivity;
 import health.medunited.nfcapp_android.activities.PrescriptionRedeemActivity;
 import health.medunited.nfcapp_android.prescription.Prescription;
@@ -54,7 +56,11 @@ public class FetchPrescriptions extends AsyncTask<Void, Void, List<Prescription>
 
     @Override
     protected List<Prescription> doInBackground(Void... voids) {
-        return getPrescriptions();
+        if (BuildConfig.mockPrescriptions) {
+            return getPrescriptions(true);
+        } else {
+            return getPrescriptions(false);
+        }
     }
 
     @Override
@@ -103,56 +109,68 @@ public class FetchPrescriptions extends AsyncTask<Void, Void, List<Prescription>
         }
     }
 
-
     @NonNull
-    public static List<Prescription> getPrescriptions() {
-        trustAllCerts();
+    public List<Prescription> getPrescriptions(boolean useMockData) {
         List<Prescription> loadedPrescriptions = new ArrayList<>();
-        try {
-            URL url = new URL("https://192.168.178.38:8443/pharmacy/Task");
 
+        try {
             XmlPullParserFactory factory = XmlPullParserFactory.newInstance();
             factory.setNamespaceAware(false);
-            XmlPullParser xpp = factory.newPullParser();
+            XmlPullParser xpp;
 
-            URLConnection connection = url.openConnection();
-            connection.setRequestProperty("Accept", "application/xml");
-            InputStream is = connection.getInputStream();
-            // We will get the XML from an input stream
-            xpp.setInput(is, "UTF_8");
-            xpp.next();
-            int eventType = xpp.getEventType();
-            String prescriptionId = "";
-            String accessCode = "";
-            while (eventType != XmlPullParser.END_DOCUMENT) {
-                if (eventType == XmlPullParser.START_TAG && Objects.equals(xpp.getName(), "identifier")) {
-                    String systemValue = "";
-                    String value = "";
-                    while (!(eventType == XmlPullParser.END_TAG && Objects.equals(xpp.getName(), "identifier"))) {
-                        if (eventType == XmlPullParser.START_TAG && Objects.equals(xpp.getName(), "system")) {
-                            systemValue = xpp.getAttributeValue(null, "value");
-                        } else if (eventType == XmlPullParser.START_TAG && Objects.equals(xpp.getName(), "value")) {
-                            value = xpp.getAttributeValue(null, "value");
-                        }
-                        eventType = xpp.next();
-                    }
-                    if (Objects.equals(systemValue, "https://gematik.de/fhir/erp/NamingSystem/GEM_ERP_NS_PrescriptionId")) {
-                        prescriptionId = value;
-                    } else if (Objects.equals(systemValue, "https://gematik.de/fhir/erp/NamingSystem/GEM_ERP_NS_AccessCode")) {
-                        accessCode = value;
-                    }
-
-                } else if (eventType == XmlPullParser.END_TAG && Objects.equals(xpp.getName(), "entry")) {
-                    // Create a new Prescription object with the extracted data
-                    Prescription prescription = new Prescription(prescriptionId, accessCode);
-                    loadedPrescriptions.add(prescription);
-                }
-                eventType = xpp.next();
+            if (useMockData) {
+                Resources res = contextRef.get().getResources();
+                xpp = res.getXml(health.medunited.nfcapp_android.R.xml.task_with_pnw);
+            } else {
+                URL url = new URL("https://192.168.178.38:8443/pharmacy/Task");
+                URLConnection connection = url.openConnection();
+                connection.setRequestProperty("Accept", "application/xml");
+                InputStream is = connection.getInputStream();
+                xpp = factory.newPullParser();
+                xpp.setInput(is, "UTF_8");
+                is.close();
             }
-            is.close();
+
+            loadedPrescriptions = parseXmlPrescriptions(xpp);
         } catch (XmlPullParserException | IOException e) {
             Log.e("PRESCRIPTION", "Could not load prescriptions", e);
         }
+        return loadedPrescriptions;
+    }
+
+    private List<Prescription> parseXmlPrescriptions(XmlPullParser xpp) throws XmlPullParserException, IOException {
+        List<Prescription> loadedPrescriptions = new ArrayList<>();
+        String prescriptionId = "";
+        String accessCode = "";
+        int eventType = xpp.getEventType();
+
+        while (eventType != XmlPullParser.END_DOCUMENT) {
+            if (eventType == XmlPullParser.START_TAG && Objects.equals(xpp.getName(), "identifier")) {
+                String systemValue = "";
+                String value = "";
+
+                while (!(eventType == XmlPullParser.END_TAG && Objects.equals(xpp.getName(), "identifier"))) {
+                    if (eventType == XmlPullParser.START_TAG && Objects.equals(xpp.getName(), "system")) {
+                        systemValue = xpp.getAttributeValue(null, "value");
+                    } else if (eventType == XmlPullParser.START_TAG && Objects.equals(xpp.getName(), "value")) {
+                        value = xpp.getAttributeValue(null, "value");
+                    }
+                    eventType = xpp.next();
+                }
+
+                if (Objects.equals(systemValue, "https://gematik.de/fhir/erp/NamingSystem/GEM_ERP_NS_PrescriptionId")) {
+                    prescriptionId = value;
+                } else if (Objects.equals(systemValue, "https://gematik.de/fhir/erp/NamingSystem/GEM_ERP_NS_AccessCode")) {
+                    accessCode = value;
+                }
+            } else if (eventType == XmlPullParser.END_TAG && Objects.equals(xpp.getName(), "entry")) {
+                Prescription prescription = new Prescription(prescriptionId, accessCode);
+                loadedPrescriptions.add(prescription);
+            }
+
+            eventType = xpp.next();
+        }
+
         return loadedPrescriptions;
     }
 }
