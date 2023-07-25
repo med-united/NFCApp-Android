@@ -34,12 +34,12 @@ import de.gematik.ti.cardreader.provider.api.command.IResponseApdu;
 import de.gematik.ti.cardreader.provider.nfc.control.NfcCardChecker;
 import de.gematik.ti.cardreader.provider.nfc.entities.NfcCardReader;
 import health.medunited.nfcapp_android.activities.task.FetchPrescriptions;
+import health.medunited.nfcapp_android.artemis.CardTerminalMessage;
 import health.medunited.nfcapp_android.artemis.MqttClientManager;
 import health.medunited.nfcapp_android.artemis.MqttCallbackHandler;
 import health.medunited.nfcapp_android.artemis.SerializablePaceKey;
 import health.medunited.nfcapp_android.artemis.Topics;
 import health.medunited.nfcapp_android.codec.Message;
-import health.medunited.nfcapp_android.devicemessagemodule.DeviceMessage;
 import health.medunited.nfcapp_android.egk.CardAbsentEventSubscriber;
 import health.medunited.nfcapp_android.egk.CardCommandHandler;
 import health.medunited.nfcapp_android.R;
@@ -156,7 +156,7 @@ public class CardInsertionActivity extends AppCompatActivity implements MqttCall
     }
 
     public void sendCardRemovedEvent(String deviceId) throws MqttException {
-        health.medunited.nfcapp_android.devicemessagemodule.DeviceMessage deviceMessage = new health.medunited.nfcapp_android.devicemessagemodule.DeviceMessage();
+        CardTerminalMessage deviceMessage = new CardTerminalMessage();
         deviceMessage.setDeviceId(deviceId);
         deviceMessage.setMessage(constructCardRemovedMessage());
         byte[] payload = serializeDeviceMessage(deviceMessage);
@@ -210,9 +210,7 @@ public class CardInsertionActivity extends AppCompatActivity implements MqttCall
         try {
 
             byte[] sicctMessage = constructSicctMessage(commandBytes, response);
-
-            // Create a CardTerminalMessage instance with the deviceId
-            health.medunited.nfcapp_android.devicemessagemodule.DeviceMessage deviceMessage = new DeviceMessage();
+            CardTerminalMessage deviceMessage = new CardTerminalMessage();
             deviceMessage.setDeviceId(deviceId);
             deviceMessage.setMessage(sicctMessage);
             byte[] payload = serializeDeviceMessage(deviceMessage);
@@ -223,7 +221,7 @@ public class CardInsertionActivity extends AppCompatActivity implements MqttCall
         }
     }
 
-    private byte[] serializeDeviceMessage(health.medunited.nfcapp_android.devicemessagemodule.DeviceMessage deviceMessage) {
+    private byte[] serializeDeviceMessage(CardTerminalMessage deviceMessage) {
         try {
             return objectMapper.writeValueAsBytes(deviceMessage);
         } catch (JsonProcessingException e) {

@@ -1,13 +1,13 @@
 /*
 Generated using https://github.com/yafred/asn1-tool v0.0.32
-DeviceMessage ::= SEQUENCE {
+CardTerminalMessage ::= SEQUENCE {
    deviceId UTF8String,
    message OCTET STRING,
    canNumber UTF8String OPTIONAL
 }
 */
-package health.medunited.nfcapp_android.devicemessagemodule;
-public class DeviceMessage
+package health.medunited.nfcapp_android.artemis;
+public class CardTerminalMessage
 {
 private String _deviceId;
 public String getDeviceId() { return _deviceId; }
@@ -18,21 +18,21 @@ public void setMessage(byte[] _message) { this._message = _message; }
 private String _canNumber;
 public String getCanNumber() { return _canNumber; }
 public void setCanNumber(String _canNumber) { this._canNumber = _canNumber; }
-public static DeviceMessage readPdu(com.yafred.asn1.runtime.BERReader reader) throws Exception {
+public static CardTerminalMessage readPdu(com.yafred.asn1.runtime.BERReader reader) throws Exception {
 reader.readTag();
 reader.mustMatchTag(new byte[] {48 /*0x30*/}); /* CONSTRUCTED_UNIVERSAL_16 */
 reader.readLength();
-DeviceMessage ret = new DeviceMessage();
+CardTerminalMessage ret = new CardTerminalMessage();
 read(ret, reader, reader.getLengthValue());
 return ret;
 }
-public static void writePdu(DeviceMessage pdu, com.yafred.asn1.runtime.BERWriter writer) throws Exception {
+public static void writePdu(CardTerminalMessage pdu, com.yafred.asn1.runtime.BERWriter writer) throws Exception {
 int componentLength = write(pdu, writer);
 componentLength += writer.writeLength(componentLength);
 componentLength += writer.writeOctetString(new byte[] {48 /*0x30*/}); /* CONSTRUCTED_UNIVERSAL_16 */
 writer.flush();
 }
-public static int write(DeviceMessage instance,com.yafred.asn1.runtime.BERWriter writer) throws Exception {
+public static int write(CardTerminalMessage instance,com.yafred.asn1.runtime.BERWriter writer) throws Exception {
 int length=0;
 if(instance.getCanNumber()!=null){
 int componentLength=0;
@@ -57,7 +57,7 @@ length+=componentLength;
 }
 return length;
 }
-public static void read(DeviceMessage instance,com.yafred.asn1.runtime.BERReader reader, int length) throws Exception {
+public static void read(CardTerminalMessage instance,com.yafred.asn1.runtime.BERReader reader, int length) throws Exception {
 int componentLength=0;
 if(length==0) return;
 reader.readTag();
@@ -106,15 +106,15 @@ reader.mustReadZeroLength();
 else if(length!=0) throw new Exception("length should be 0, not " + length);
 return;
 }
-public static DeviceMessage readPdu(com.yafred.asn1.runtime.ASNValueReader reader) throws Exception {
-DeviceMessage ret = new DeviceMessage();
+public static CardTerminalMessage readPdu(com.yafred.asn1.runtime.ASNValueReader reader) throws Exception {
+CardTerminalMessage ret = new CardTerminalMessage();
 read(ret, reader);
 return ret;
 }
-public static void writePdu(DeviceMessage pdu, com.yafred.asn1.runtime.ASNValueWriter writer) throws Exception {
+public static void writePdu(CardTerminalMessage pdu, com.yafred.asn1.runtime.ASNValueWriter writer) throws Exception {
 write(pdu, writer);
 }
-public static void write(DeviceMessage instance,com.yafred.asn1.runtime.ASNValueWriter writer) throws Exception {
+public static void write(CardTerminalMessage instance,com.yafred.asn1.runtime.ASNValueWriter writer) throws Exception {
 writer.beginSequence();
 if(instance.getDeviceId()!=null){
 writer.writeComponent("deviceId");
@@ -130,7 +130,7 @@ writer.writeRestrictedCharacterString(instance.getCanNumber());
 }
 writer.endSequence();
 }
-public static void read(DeviceMessage instance,com.yafred.asn1.runtime.ASNValueReader reader) throws Exception {
+public static void read(CardTerminalMessage instance,com.yafred.asn1.runtime.ASNValueReader reader) throws Exception {
 String componentName = null;
 reader.readToken(); // read '{'
 if("}".equals(reader.lookAheadToken())) { // empty sequence
@@ -163,6 +163,6 @@ componentName = null;
 }
 if(componentName != null) throw  new Exception("Unexpected component " + componentName);
 }
-public static void validate(DeviceMessage instance) throws Exception {
+public static void validate(CardTerminalMessage instance) throws Exception {
 }
 }
