@@ -122,6 +122,7 @@ public class FetchPrescriptions extends AsyncTask<Void, Void, List<Prescription>
                 Resources res = contextRef.get().getResources();
                 xpp = res.getXml(health.medunited.nfcapp_android.R.xml.task_with_pnw);
             } else {
+                trustAllCerts();
                 URL url = new URL("https://192.168.178.38:8443/pharmacy/Task");
                 URLConnection connection = url.openConnection();
                 connection.setRequestProperty("Accept", "application/xml");
