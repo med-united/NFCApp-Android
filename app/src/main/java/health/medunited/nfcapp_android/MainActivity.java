@@ -77,6 +77,7 @@ public class MainActivity extends AppCompatActivity {
         Button cancelButton = dialogView.findViewById(R.id.button_cancel);
 
         AlertDialog dialog = dialogBuilder.create();
+        dialog.setCancelable(false);
 
         confirmButton.setOnClickListener(v -> {
             String userInput = editText.getText().toString();

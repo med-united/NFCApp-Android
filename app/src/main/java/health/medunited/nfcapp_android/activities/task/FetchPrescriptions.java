@@ -56,7 +56,7 @@ public class FetchPrescriptions extends AsyncTask<Void, Void, List<Prescription>
 
     @Override
     protected List<Prescription> doInBackground(Void... voids) {
-        if (BuildConfig.mockPrescriptions) {
+        if (BuildConfig.MOCK_PRESCRIPTIONS) {
             return getPrescriptions(true);
         } else {
             return getPrescriptions(false);
@@ -123,7 +123,7 @@ public class FetchPrescriptions extends AsyncTask<Void, Void, List<Prescription>
                 xpp = res.getXml(health.medunited.nfcapp_android.R.xml.task_with_pnw);
             } else {
                 trustAllCerts();
-                URL url = new URL("https://192.168.178.38:8443/pharmacy/Task");
+                URL url = new URL(BuildConfig.PRESCRIPTION_FETCH_URL);
                 URLConnection connection = url.openConnection();
                 connection.setRequestProperty("Accept", "application/xml");
                 InputStream is = connection.getInputStream();
