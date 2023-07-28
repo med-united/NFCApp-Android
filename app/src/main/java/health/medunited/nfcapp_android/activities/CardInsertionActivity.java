@@ -147,7 +147,6 @@ public class CardInsertionActivity extends AppCompatActivity implements MqttCall
                         new FetchPrescriptions(this).execute();
                     });
                     messageCount = 0;
-                    sendCardRemovedEvent(deviceId);
                 }
             }
         } catch (Exception e) {
