@@ -8,6 +8,7 @@ import android.util.Log;
 
 import androidx.annotation.NonNull;
 
+import org.eclipse.paho.client.mqttv3.MqttException;
 import org.xmlpull.v1.XmlPullParser;
 import org.xmlpull.v1.XmlPullParserException;
 import org.xmlpull.v1.XmlPullParserFactory;
@@ -33,7 +34,9 @@ import javax.net.ssl.X509TrustManager;
 import health.medunited.nfcapp_android.BuildConfig;
 import health.medunited.nfcapp_android.activities.CardInsertionActivity;
 import health.medunited.nfcapp_android.activities.PrescriptionRedeemActivity;
+import health.medunited.nfcapp_android.artemis.MqttClientManager;
 import health.medunited.nfcapp_android.prescription.Prescription;
+import health.medunited.nfcapp_android.util.DeviceUtils;
 
 public class FetchPrescriptions extends AsyncTask<Void, Void, List<Prescription>> {
 
@@ -71,6 +74,11 @@ public class FetchPrescriptions extends AsyncTask<Void, Void, List<Prescription>
         PrescriptionRedeemActivity.prescriptions.addAll(result);
         pdLoading.dismiss();
         contextRef.get().runOnUiThread(contextRef.get()::showScanningCompletedDialog);
+        try {
+            MqttClientManager.getInstance().sendCardRemovedEvent(DeviceUtils.getDeviceId(contextRef.get()));
+        } catch (MqttException e) {
+            throw new RuntimeException(e);
+        }
     }
 
     @SuppressLint("TrulyRandom")
