@@ -10,7 +10,6 @@ import health.medunited.nfcapp_android.util.DeviceUtils;
 
 public class MQTTService extends Service implements ConnectionListener {
     private MqttClientManager mqttClientManager;
-
     public static final String MQTT_CONNECTION_STATUS_ACTION = "health.medunited.nfcapp_android.MQTT_CONNECTION_STATUS";
     public static final String MQTT_CONNECTION_STATUS_EXTRA = "connection_status";
     public MQTTService() {

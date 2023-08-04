@@ -21,7 +21,6 @@ import java.util.logging.Logger;
 
 import health.medunited.nfcapp_android.activities.CanInsertionActivity;
 import health.medunited.nfcapp_android.artemis.Broker;
-import health.medunited.nfcapp_android.artemis.ConnectionListener;
 import health.medunited.nfcapp_android.exception.GlobalExceptionHandler;
 import health.medunited.nfcapp_android.service.MQTTService;
 
@@ -35,13 +34,8 @@ public class MainActivity extends AppCompatActivity {
             if (MQTTService.MQTT_CONNECTION_STATUS_ACTION.equals(intent.getAction())) {
                 boolean isConnected = intent.getBooleanExtra(MQTTService.MQTT_CONNECTION_STATUS_EXTRA, false);
                 if (isConnected) {
-                    // Connection success, do something in the activity
-                    // For example, show a toast or perform other actions.
                     Toast.makeText(MainActivity.this, "Connection successful", Toast.LENGTH_SHORT).show();
                 } else {
-                    // Connection failure, show a dialog or take appropriate action in the activity
-                    // For example, show an error dialog to the user.
-                    //showConnectionErrorDialog();
                     Toast.makeText(MainActivity.this, "Connection failed", Toast.LENGTH_SHORT).show();
 
                 }
@@ -59,17 +53,7 @@ public class MainActivity extends AppCompatActivity {
 
         CompletableFuture<String> userInputFuture = new CompletableFuture<>();
 
-        showDialogToInsertBrokerUrl(new DialogCallback() {
-            @Override
-            public void onConfirm(String userInput) {
-                userInputFuture.complete(userInput);
-            }
-
-            @Override
-            public void onCancel() {
-                userInputFuture.completeExceptionally(new Exception("Dialog was canceled"));
-            }
-        });
+        showDialogToInsertBrokerUrl(userInputFuture::complete);
 
         userInputFuture.thenAccept(brokerUrl -> {
             if (brokerUrl.equals("")) {
@@ -99,7 +83,6 @@ public class MainActivity extends AppCompatActivity {
 
         EditText editText = dialogView.findViewById(R.id.edit_text_input);
         Button confirmButton = dialogView.findViewById(R.id.button_confirm);
-        Button cancelButton = dialogView.findViewById(R.id.button_cancel);
 
         AlertDialog dialog = dialogBuilder.create();
         dialog.setCancelable(false);
@@ -110,12 +93,18 @@ public class MainActivity extends AppCompatActivity {
             dialog.dismiss();
         });
 
-        cancelButton.setOnClickListener(v -> {
-            callback.onCancel();
-            dialog.dismiss();
-        });
-
         dialog.show();
+    }
+
+    private AlertDialog showProgressDialog() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("Connecting")
+                .setMessage("Please wait while connecting to the MQTT server...")
+                .setCancelable(false);
+
+        AlertDialog progressDialog = builder.create();
+        progressDialog.show();
+        return progressDialog;
     }
 
     @Override
@@ -151,7 +140,6 @@ public class MainActivity extends AppCompatActivity {
 
     public interface DialogCallback {
         void onConfirm(String userInput);
-        void onCancel();
     }
 }
 
