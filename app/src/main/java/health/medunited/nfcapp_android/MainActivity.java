@@ -28,6 +28,8 @@ public class MainActivity extends AppCompatActivity {
 
     private static final Logger log = Logger.getLogger(MainActivity.class.getName());
 
+    private AlertDialog progressDialog;
+
     private final BroadcastReceiver connectionStatusReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
@@ -35,9 +37,16 @@ public class MainActivity extends AppCompatActivity {
                 boolean isConnected = intent.getBooleanExtra(MQTTService.MQTT_CONNECTION_STATUS_EXTRA, false);
                 if (isConnected) {
                     Toast.makeText(MainActivity.this, "Connection successful", Toast.LENGTH_SHORT).show();
+                    // Connection success, dismiss the progress dialog
+                    if (progressDialog != null && progressDialog.isShowing()) {
+                        progressDialog.dismiss();
+                    }
                 } else {
                     Toast.makeText(MainActivity.this, "Connection failed", Toast.LENGTH_SHORT).show();
-
+                    if (progressDialog != null && progressDialog.isShowing()) {
+                        progressDialog.dismiss();
+                        extracted();
+                    }
                 }
             }
         }
@@ -51,8 +60,12 @@ public class MainActivity extends AppCompatActivity {
 
         setContentView(R.layout.activity_main);
 
-        CompletableFuture<String> userInputFuture = new CompletableFuture<>();
 
+        extracted();
+    }
+
+    private void extracted() {
+        CompletableFuture<String> userInputFuture = new CompletableFuture<>();
         showDialogToInsertBrokerUrl(userInputFuture::complete);
 
         userInputFuture.thenAccept(brokerUrl -> {
@@ -61,6 +74,8 @@ public class MainActivity extends AppCompatActivity {
             } else {
                 Broker.setBrokerUrl(brokerUrl);
             }
+
+            progressDialog = showProgressDialog();
 
             Intent intent = new Intent(this, MQTTService.class);
             this.startService(intent);
