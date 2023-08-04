@@ -36,13 +36,13 @@ public class MainActivity extends AppCompatActivity {
             if (MQTTService.MQTT_CONNECTION_STATUS_ACTION.equals(intent.getAction())) {
                 boolean isConnected = intent.getBooleanExtra(MQTTService.MQTT_CONNECTION_STATUS_EXTRA, false);
                 if (isConnected) {
-                    Toast.makeText(MainActivity.this, "Connection successful", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(MainActivity.this, "Verbindung erfolgreich", Toast.LENGTH_SHORT).show();
                     // Connection success, dismiss the progress dialog
                     if (progressDialog != null && progressDialog.isShowing()) {
                         progressDialog.dismiss();
                     }
                 } else {
-                    Toast.makeText(MainActivity.this, "Connection failed", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(MainActivity.this, "Verbindung fehlgeschlagen", Toast.LENGTH_SHORT).show();
                     if (progressDialog != null && progressDialog.isShowing()) {
                         progressDialog.dismiss();
                         extracted();
@@ -113,8 +113,8 @@ public class MainActivity extends AppCompatActivity {
 
     private AlertDialog showProgressDialog() {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
-        builder.setTitle("Connecting")
-                .setMessage("Please wait while connecting to the MQTT server...")
+        builder.setTitle("Verbinden")
+                .setMessage("Bitte warten Sie, während eine Verbindung zum MQTT-Server hergestellt wird...")
                 .setCancelable(false);
 
         AlertDialog progressDialog = builder.create();
