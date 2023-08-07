@@ -4,7 +4,6 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.nfc.NfcAdapter;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -45,7 +44,7 @@ public class MainActivity extends AppCompatActivity {
                     Toast.makeText(MainActivity.this, "Verbindung fehlgeschlagen", Toast.LENGTH_SHORT).show();
                     if (progressDialog != null && progressDialog.isShowing()) {
                         progressDialog.dismiss();
-                        extracted();
+                        initializeAndStartMQTTService();
                     }
                 }
             }
@@ -61,10 +60,10 @@ public class MainActivity extends AppCompatActivity {
         setContentView(R.layout.activity_main);
 
 
-        extracted();
+        initializeAndStartMQTTService();
     }
 
-    private void extracted() {
+    private void initializeAndStartMQTTService() {
         CompletableFuture<String> userInputFuture = new CompletableFuture<>();
         showDialogToInsertBrokerUrl(userInputFuture::complete);
 
