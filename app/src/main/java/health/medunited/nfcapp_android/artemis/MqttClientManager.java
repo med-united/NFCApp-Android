@@ -31,6 +31,8 @@ public class MqttClientManager {
     private static MqttClientManager instance;
     private MqttClient mqttClient;
     private MqttCallbackHandler callbackHandler;
+
+    private ConnectionListener connectionListener;
     static ObjectMapper objectMapper = new ObjectMapper();
 
     private MqttClientManager() {
@@ -42,6 +44,10 @@ public class MqttClientManager {
             instance = new MqttClientManager();
         }
         return instance;
+    }
+
+    public void setConnectionListener(ConnectionListener listener) {
+        this.connectionListener = listener;
     }
 
     private SSLSocketFactory createSSLSocketFactory(Context context) {
@@ -96,6 +102,10 @@ public class MqttClientManager {
             options.setWill(Topics.CARD_TERMINAL, lwtPayload, 2, false);
 
             mqttClient.connect(options);
+            // Connection success
+            if (connectionListener != null) {
+                connectionListener.onConnectionSuccess();
+            }
 
             // Better practice to separate try-catch blocks for different operations
             try {
@@ -106,6 +116,10 @@ public class MqttClientManager {
             }
         } catch (MqttException e) {
             log.log(Level.SEVERE, "Error communicating with the server: ", e);
+            // Connection failure
+            if (connectionListener != null) {
+                connectionListener.onConnectionFailure();
+            }
         }
     }
 

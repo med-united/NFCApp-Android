@@ -1,13 +1,16 @@
 package health.medunited.nfcapp_android;
 
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.Intent;
-import android.nfc.NfcAdapter;
+import android.content.IntentFilter;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.Window;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
@@ -24,6 +27,30 @@ public class MainActivity extends AppCompatActivity {
 
     private static final Logger log = Logger.getLogger(MainActivity.class.getName());
 
+    private AlertDialog progressDialog;
+
+    private final BroadcastReceiver connectionStatusReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (MQTTService.MQTT_CONNECTION_STATUS_ACTION.equals(intent.getAction())) {
+                boolean isConnected = intent.getBooleanExtra(MQTTService.MQTT_CONNECTION_STATUS_EXTRA, false);
+                if (isConnected) {
+                    Toast.makeText(MainActivity.this, "Verbindung erfolgreich", Toast.LENGTH_SHORT).show();
+                    // Connection success, dismiss the progress dialog
+                    if (progressDialog != null && progressDialog.isShowing()) {
+                        progressDialog.dismiss();
+                    }
+                } else {
+                    Toast.makeText(MainActivity.this, "Verbindung fehlgeschlagen", Toast.LENGTH_SHORT).show();
+                    if (progressDialog != null && progressDialog.isShowing()) {
+                        progressDialog.dismiss();
+                        initializeAndStartMQTTService();
+                    }
+                }
+            }
+        }
+    };
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -32,26 +59,22 @@ public class MainActivity extends AppCompatActivity {
 
         setContentView(R.layout.activity_main);
 
+
+        initializeAndStartMQTTService();
+    }
+
+    private void initializeAndStartMQTTService() {
         CompletableFuture<String> userInputFuture = new CompletableFuture<>();
-
-        showDialogToInsertBrokerUrl(new DialogCallback() {
-            @Override
-            public void onConfirm(String userInput) {
-                userInputFuture.complete(userInput);
-            }
-
-            @Override
-            public void onCancel() {
-                userInputFuture.completeExceptionally(new Exception("Dialog was canceled"));
-            }
-        });
+        showDialogToInsertBrokerUrl(userInputFuture::complete);
 
         userInputFuture.thenAccept(brokerUrl -> {
-            if (brokerUrl.equals("localhost")) {
+            if (brokerUrl.equals("")) {
                 Broker.setBrokerUrl("ssl://localhost:8883");
             } else {
                 Broker.setBrokerUrl(brokerUrl);
             }
+
+            progressDialog = showProgressDialog();
 
             Intent intent = new Intent(this, MQTTService.class);
             this.startService(intent);
@@ -74,7 +97,6 @@ public class MainActivity extends AppCompatActivity {
 
         EditText editText = dialogView.findViewById(R.id.edit_text_input);
         Button confirmButton = dialogView.findViewById(R.id.button_confirm);
-        Button cancelButton = dialogView.findViewById(R.id.button_cancel);
 
         AlertDialog dialog = dialogBuilder.create();
         dialog.setCancelable(false);
@@ -85,12 +107,18 @@ public class MainActivity extends AppCompatActivity {
             dialog.dismiss();
         });
 
-        cancelButton.setOnClickListener(v -> {
-            callback.onCancel();
-            dialog.dismiss();
-        });
-
         dialog.show();
+    }
+
+    private AlertDialog showProgressDialog() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setTitle("Verbinden")
+                .setMessage("Bitte warten Sie, während eine Verbindung zum MQTT-Server hergestellt wird...")
+                .setCancelable(false);
+
+        AlertDialog progressDialog = builder.create();
+        progressDialog.show();
+        return progressDialog;
     }
 
     @Override
@@ -98,6 +126,9 @@ public class MainActivity extends AppCompatActivity {
         super.onResume();
         NfcAdapter nfcAdapter = NfcAdapter.getDefaultAdapter(this);
         nfcAdapter.disableReaderMode(this);
+
+        IntentFilter filter = new IntentFilter(MQTTService.MQTT_CONNECTION_STATUS_ACTION);
+        registerReceiver(connectionStatusReceiver, filter);
     }
 
     @Override
@@ -123,7 +154,6 @@ public class MainActivity extends AppCompatActivity {
 
     public interface DialogCallback {
         void onConfirm(String userInput);
-        void onCancel();
     }
 }
 
