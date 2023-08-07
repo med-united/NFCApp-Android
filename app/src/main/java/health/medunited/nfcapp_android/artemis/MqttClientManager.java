@@ -1,9 +1,6 @@
 package health.medunited.nfcapp_android.artemis;
 
-import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.Context;
-import android.content.DialogInterface;
 import android.util.Log;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
