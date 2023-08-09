@@ -68,7 +68,7 @@ public class MainActivity extends AppCompatActivity {
         showDialogToInsertBrokerUrl(userInputFuture::complete);
 
         userInputFuture.thenAccept(brokerUrl -> {
-            if (brokerUrl.equals("")) {
+            if (brokerUrl.equals("localhost")) {
                 Broker.setBrokerUrl("ssl://localhost:8883");
             } else {
                 Broker.setBrokerUrl(brokerUrl);
@@ -124,8 +124,8 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onResume() {
         super.onResume();
-        NfcAdapter nfcAdapter = NfcAdapter.getDefaultAdapter(this);
-        nfcAdapter.disableReaderMode(this);
+/*        NfcAdapter nfcAdapter = NfcAdapter.getDefaultAdapter(this);
+        nfcAdapter.disableReaderMode(this);*/
 
         IntentFilter filter = new IntentFilter(MQTTService.MQTT_CONNECTION_STATUS_ACTION);
         registerReceiver(connectionStatusReceiver, filter);
