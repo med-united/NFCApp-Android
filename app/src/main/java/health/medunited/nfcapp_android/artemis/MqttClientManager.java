@@ -114,7 +114,7 @@ public class MqttClientManager {
             } catch (MqttException e) {
                 log.log(Level.SEVERE, "Error subscribing to the topics: ", e);
             }
-        } catch (MqttException e) {
+        } catch (Exception e) {
             log.log(Level.SEVERE, "Error communicating with the server: ", e);
             // Connection failure
             if (connectionListener != null) {
