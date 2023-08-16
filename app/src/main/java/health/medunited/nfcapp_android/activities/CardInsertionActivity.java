@@ -131,26 +131,20 @@ public class CardInsertionActivity extends AppCompatActivity implements MqttCall
         setMessageCount(messageCount);
 
         IResponseApdu iResponseApdu = CardCommandHandler.sendCommand(message.getPayload());
-        try {
-            if (iResponseApdu != null) {
-                sendCardResponseEvent(deviceId, message.getPayload(), iResponseApdu);
-            } else {
-                Log.w("APDU", "No response given");
-            }
-            Message sicct = new Message(message.getPayload());
 
-            if (isLastMessage(sicct)) {
-                if (first) {
-                    first = false;
-                } else {
-                    this.runOnUiThread(() -> {
-                        new FetchPrescriptions(this).execute();
-                    });
-                    messageCount = 0;
-                }
+        if (iResponseApdu != null) {
+            sendCardResponseEvent(deviceId, message.getPayload(), iResponseApdu);
+        } else {
+            Log.w("APDU", "No response given");
+        }
+        Message sicct = new Message(message.getPayload());
+
+        if (isLastMessage(sicct)) {
+            if (!first) {
+                runOnUiThread(() -> new FetchPrescriptions(this).execute());
+                messageCount = 0;
             }
-        } catch (Exception e) {
-            Log.e("ACTIVEMQ", "Can't send response: " + e.getMessage());
+            first = false;
         }
     }
 
@@ -175,7 +169,7 @@ public class CardInsertionActivity extends AppCompatActivity implements MqttCall
 
     private void processPaceKeyCommand(MqttMessage message) {
         IResponseApdu responseApdu = CardCommandHandler.sendPaceKeyExchangeCommand(message.getPayload());
-        if(responseApdu == null) {
+        if (responseApdu == null) {
             Log.w("PACE", "No response given");
             return;
         }
