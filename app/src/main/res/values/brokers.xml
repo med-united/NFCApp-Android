@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="brokers">
+        <item>ssl://localhost:8883</item>
+        <item>ssl://192.168.178.84:8883</item>
+        <item>ssl://192.168.178.21:8883</item>
+        <item>ssl://172.16.92.10:8883</item>
+        <item>use-custom-url</item>
+    </string-array>
+
+</resources>

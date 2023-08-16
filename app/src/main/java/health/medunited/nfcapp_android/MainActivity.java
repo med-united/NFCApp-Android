@@ -9,8 +9,10 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.Window;
+import android.widget.AdapterView;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.Spinner;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
@@ -96,15 +98,35 @@ public class MainActivity extends AppCompatActivity {
         View dialogView = inflater.inflate(R.layout.dialog_input_broker_url, null);
         dialogBuilder.setView(dialogView);
 
-        EditText editText = dialogView.findViewById(R.id.edit_text_input);
+        Spinner edit_text_input = dialogView.findViewById(R.id.edit_text_input);
+        EditText custom_broker_url = dialogView.findViewById(R.id.custom_broker_url);
+
+        edit_text_input.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
+                String selectedUrl = parent.getItemAtPosition(position).toString();
+                if (selectedUrl.equals("use-custom-url")) {
+                    custom_broker_url.setVisibility(View.VISIBLE);
+                } else {
+                    custom_broker_url.setVisibility(View.GONE);
+                }
+            }
+            @Override
+            public void onNothingSelected(AdapterView<?> parent) {
+                // Handle case where nothing is selected (if needed)
+            }
+        });
         Button confirmButton = dialogView.findViewById(R.id.button_confirm);
 
         AlertDialog dialog = dialogBuilder.create();
         dialog.setCancelable(false);
 
         confirmButton.setOnClickListener(v -> {
-            String userInput = editText.getText().toString();
-            callback.onConfirm(userInput);
+            String brokerComboSelect = edit_text_input.getSelectedItem().toString();
+            if(brokerComboSelect.equals("use-text-input")) {
+                brokerComboSelect = custom_broker_url.getText().toString();
+            }
+            callback.onConfirm(brokerComboSelect);
             dialog.dismiss();
         });
 
