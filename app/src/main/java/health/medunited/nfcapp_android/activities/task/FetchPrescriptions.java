@@ -121,6 +121,7 @@ public class FetchPrescriptions extends AsyncTask<Void, Void, List<Prescription>
     public List<Prescription> getPrescriptions(boolean useMockData) {
         List<Prescription> loadedPrescriptions = new ArrayList<>();
 
+        InputStream is = null;
         try {
             XmlPullParserFactory factory = XmlPullParserFactory.newInstance();
             factory.setNamespaceAware(false);
@@ -134,15 +135,22 @@ public class FetchPrescriptions extends AsyncTask<Void, Void, List<Prescription>
                 URL url = new URL(BuildConfig.PRESCRIPTION_FETCH_URL);
                 URLConnection connection = url.openConnection();
                 connection.setRequestProperty("Accept", "application/xml");
-                InputStream is = connection.getInputStream();
+                is = connection.getInputStream();
                 xpp = factory.newPullParser();
                 xpp.setInput(is, "UTF_8");
-                is.close();
             }
 
             loadedPrescriptions = parseXmlPrescriptions(xpp);
         } catch (XmlPullParserException | IOException e) {
             Log.e("PRESCRIPTION", "Could not load prescriptions", e);
+        } finally {
+            if (is != null) {
+                try {
+                    is.close();
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+            }
         }
         return loadedPrescriptions;
     }
