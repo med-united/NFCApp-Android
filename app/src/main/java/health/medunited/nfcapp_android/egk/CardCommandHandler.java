@@ -134,7 +134,18 @@ public class CardCommandHandler {
 
             CommandApdu command = unwrapCommandApdu(sicctWithApduMessage);
 
-            return channel.transmit(command);
+            long initialTime = System.currentTimeMillis();
+
+            // Transmit the command and receive the response
+            IResponseApdu response = channel.transmit(command);
+
+            long endTime = System.currentTimeMillis();
+
+            long runtimeMeasured = endTime - initialTime;
+
+            Log.d("sendCommand", "The runtime measured is: " + String.valueOf(runtimeMeasured));
+
+            return response;
 
         } catch (Exception e) {
             // Handle card connection or APDU transmission errors
