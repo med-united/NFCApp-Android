@@ -8,7 +8,6 @@ import android.util.Log;
 
 import androidx.annotation.NonNull;
 
-import org.eclipse.paho.client.mqttv3.MqttException;
 import org.xmlpull.v1.XmlPullParser;
 import org.xmlpull.v1.XmlPullParserException;
 import org.xmlpull.v1.XmlPullParserFactory;
@@ -114,8 +113,8 @@ public class FetchPrescriptions extends AsyncTask<Void, Void, List<Prescription>
     @NonNull
     public List<Prescription> getPrescriptions(boolean useMockData) {
         List<Prescription> loadedPrescriptions = new ArrayList<>();
-
         InputStream is = null;
+
         try {
             XmlPullParserFactory factory = XmlPullParserFactory.newInstance();
             factory.setNamespaceAware(false);
@@ -129,10 +128,8 @@ public class FetchPrescriptions extends AsyncTask<Void, Void, List<Prescription>
                 URL url = new URL(BuildConfig.PRESCRIPTION_FETCH_URL);
                 URLConnection connection = url.openConnection();
                 connection.setRequestProperty("Accept", "application/xml");
-                //It will mean that the Primary System is not reachable
-                connection.setConnectTimeout(5000);
-                //It will mean that the Primary System is reachable but the response is not coming
-                connection.setReadTimeout(20000);
+                connection.setConnectTimeout(5000); //It will mean that the Primary System is not reachable
+                connection.setReadTimeout(20000); //It will mean that the Primary System is reachable but the response is not coming
                 is = connection.getInputStream();
                 xpp = factory.newPullParser();
                 xpp.setInput(is, "UTF_8");
@@ -140,19 +137,27 @@ public class FetchPrescriptions extends AsyncTask<Void, Void, List<Prescription>
 
             loadedPrescriptions = parseXmlPrescriptions(xpp);
         } catch (XmlPullParserException | IOException e) {
-            Log.e("PRESCRIPTION", "Could not load prescriptions", e);
-            contextRef.get().setStatusText("Es ist ein Fehler beim Abrufen der Rezepte aufgetreten.");
-            pdLoading.dismiss();
+            handlePrescriptionLoadingError(e);
         } finally {
-            if (is != null) {
-                try {
-                    is.close();
-                } catch (IOException e) {
-                    throw new RuntimeException(e);
-                }
-            }
+            closeInputStreamQuietly(is);
         }
         return loadedPrescriptions;
+    }
+
+    private void handlePrescriptionLoadingError(Exception e) {
+        Log.e("PRESCRIPTION", "Could not load prescriptions", e);
+        contextRef.get().setStatusText("Es ist ein Fehler beim Abrufen der Rezepte aufgetreten.");
+        pdLoading.dismiss();
+    }
+
+    private void closeInputStreamQuietly(InputStream is) {
+        if (is != null) {
+            try {
+                is.close();
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
+        }
     }
 
     private List<Prescription> parseXmlPrescriptions(XmlPullParser xpp) throws XmlPullParserException, IOException {
