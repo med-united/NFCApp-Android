@@ -34,9 +34,7 @@ import javax.net.ssl.X509TrustManager;
 import health.medunited.nfcapp_android.BuildConfig;
 import health.medunited.nfcapp_android.activities.CardInsertionActivity;
 import health.medunited.nfcapp_android.activities.PrescriptionRedeemActivity;
-import health.medunited.nfcapp_android.artemis.MqttClientManager;
 import health.medunited.nfcapp_android.prescription.Prescription;
-import health.medunited.nfcapp_android.util.DeviceUtils;
 
 public class FetchPrescriptions extends AsyncTask<Void, Void, List<Prescription>> {
 
@@ -51,7 +49,6 @@ public class FetchPrescriptions extends AsyncTask<Void, Void, List<Prescription>
     @Override
     protected void onPreExecute() {
         super.onPreExecute();
-
         //this method will be running on UI thread
         pdLoading.setMessage("\tLade E-Rezepte");
         pdLoading.show();
@@ -69,16 +66,13 @@ public class FetchPrescriptions extends AsyncTask<Void, Void, List<Prescription>
     @Override
     protected void onPostExecute(List<Prescription> result) {
         super.onPostExecute(result);
+        if (result.isEmpty()) {
+            return;
+        }
         PrescriptionRedeemActivity.prescriptions.clear();
-        //this method will be running on UI thread
         PrescriptionRedeemActivity.prescriptions.addAll(result);
         pdLoading.dismiss();
         contextRef.get().runOnUiThread(contextRef.get()::showScanningCompletedDialog);
-        try {
-            MqttClientManager.getInstance().sendCardRemovedEvent(DeviceUtils.getDeviceId(contextRef.get()));
-        } catch (MqttException e) {
-            throw new RuntimeException(e);
-        }
     }
 
     @SuppressLint("TrulyRandom")
@@ -135,6 +129,10 @@ public class FetchPrescriptions extends AsyncTask<Void, Void, List<Prescription>
                 URL url = new URL(BuildConfig.PRESCRIPTION_FETCH_URL);
                 URLConnection connection = url.openConnection();
                 connection.setRequestProperty("Accept", "application/xml");
+                //It will mean that the Primary System is not reachable
+                connection.setConnectTimeout(5000);
+                //It will mean that the Primary System is reachable but the response is not coming
+                connection.setReadTimeout(20000);
                 is = connection.getInputStream();
                 xpp = factory.newPullParser();
                 xpp.setInput(is, "UTF_8");
@@ -143,6 +141,8 @@ public class FetchPrescriptions extends AsyncTask<Void, Void, List<Prescription>
             loadedPrescriptions = parseXmlPrescriptions(xpp);
         } catch (XmlPullParserException | IOException e) {
             Log.e("PRESCRIPTION", "Could not load prescriptions", e);
+            contextRef.get().setStatusText("Es ist ein Fehler beim Abrufen der Rezepte aufgetreten.");
+            pdLoading.dismiss();
         } finally {
             if (is != null) {
                 try {
