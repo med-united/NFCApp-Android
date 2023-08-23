@@ -143,8 +143,10 @@ public class CardInsertionActivity extends AppCompatActivity implements MqttCall
             if (!first) {
                 runOnUiThread(() -> new FetchPrescriptions(this).execute());
                 messageCount = 0;
+                first = true; // Reset first to true after executing
+            } else {
+                first = false; // Set first to false for subsequent iterations
             }
-            first = false;
         }
     }
 
