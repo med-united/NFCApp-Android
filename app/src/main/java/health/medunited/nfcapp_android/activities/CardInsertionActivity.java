@@ -321,12 +321,12 @@ public class CardInsertionActivity extends AppCompatActivity implements MqttCall
         bottomSheetDialog.show();
         buttonCancel.setOnClickListener(v -> {
             bottomSheetDialog.dismiss();
+            finishAndRemoveTask();
             try {
                 MqttClientManager.getInstance().sendCardRemovedEvent(DeviceUtils.getDeviceId(this));
             } catch (MqttException e) {
                 throw new RuntimeException(e);
             }
-            finishAndRemoveTask();
         });
     }
 
