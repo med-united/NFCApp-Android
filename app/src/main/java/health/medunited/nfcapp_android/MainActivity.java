@@ -111,6 +111,7 @@ public class MainActivity extends AppCompatActivity {
                     custom_broker_url.setVisibility(View.GONE);
                 }
             }
+
             @Override
             public void onNothingSelected(AdapterView<?> parent) {
                 // Handle case where nothing is selected (if needed)
@@ -123,7 +124,7 @@ public class MainActivity extends AppCompatActivity {
 
         confirmButton.setOnClickListener(v -> {
             String brokerComboSelect = edit_text_input.getSelectedItem().toString();
-            if(brokerComboSelect.equals("use-text-input")) {
+            if (brokerComboSelect.equals("use-text-input")) {
                 brokerComboSelect = custom_broker_url.getText().toString();
             }
             callback.onConfirm(brokerComboSelect);
@@ -148,11 +149,17 @@ public class MainActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         NfcAdapter nfcAdapter = NfcAdapter.getDefaultAdapter(this);
+
+        if (!nfcAdapter.isEnabled()) {
+            showNfcNotEnabledDialog();
+        }
+
         nfcAdapter.disableReaderMode(this);
 
         IntentFilter filter = new IntentFilter(MQTTService.MQTT_CONNECTION_STATUS_ACTION);
         registerReceiver(connectionStatusReceiver, filter);
     }
+
 
     @Override
     protected void onDestroy() {
@@ -173,6 +180,17 @@ public class MainActivity extends AppCompatActivity {
             Intent intent = new Intent(MainActivity.this, CanInsertionActivity.class);
             startActivity(intent);
         });
+    }
+
+    private void showNfcNotEnabledDialog() {
+        AlertDialog.Builder builder = new AlertDialog.Builder(this);
+        builder.setMessage("NFC ist auf diesem Gerät nicht aktiviert. Möchten Sie es aktivieren, um die App verwenden zu können?")
+                .setPositiveButton("Ja", (dialog, which) -> startActivity(new Intent(android.provider.Settings.ACTION_NFC_SETTINGS)))
+                .setNegativeButton("Nein", (dialog, which) -> {
+                    finish(); // Close the application
+                })
+                .setCancelable(false)
+                .show();
     }
 
     public interface DialogCallback {
