@@ -5,9 +5,16 @@ import android.util.Log;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import org.greenrobot.eventbus.Subscribe;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.stream.Collectors;
+
+import javax.xml.bind.DatatypeConverter;
 
 import de.gematik.ti.cardreader.provider.api.card.CardException;
 import de.gematik.ti.cardreader.provider.api.card.ICard;
@@ -39,6 +46,8 @@ public class CardCommandHandler {
     private static RequestPaceKeyEvent requestPaceKeyEvent;
 
     private static CardInsertionActivity cardInsertionActivity;
+
+    static Map<String, List<APDUTiming>> apduTimings = new HashMap<>();
 
     public CardCommandHandler(String canNumber, CardInsertionActivity cardInsertionActivity) {
         this.canNumber = canNumber;
@@ -134,16 +143,26 @@ public class CardCommandHandler {
 
             CommandApdu command = unwrapCommandApdu(sicctWithApduMessage);
 
+            byte CLA = (byte)command.getCla();
+            byte INS = (byte)command.getIns();
+            byte P1 = (byte)command.getP1();
+            byte P2 = (byte)command.getP2();
+
+            String apduPrefix = DatatypeConverter.printHexBinary(new byte[] {
+                    CLA, INS, P1,P2
+            });
+            APDUTiming apduTiming = new APDUTiming(apduPrefix);
+
+            if(!apduTimings.containsKey(apduPrefix)){
+                apduTimings.put(apduPrefix, new ArrayList<>());
+            }
+            apduTimings.get(apduPrefix).add(apduTiming);
+
             long initialTime = System.currentTimeMillis();
 
             // Transmit the command and receive the response
             IResponseApdu response = channel.transmit(command);
-
-            long endTime = System.currentTimeMillis();
-
-            long runtimeMeasured = endTime - initialTime;
-
-            Log.d("sendCommand", "The runtime measured is: " + String.valueOf(runtimeMeasured));
+            apduTiming.stop();
 
             return response;
 
@@ -156,6 +175,13 @@ public class CardCommandHandler {
             return new ResponseApdu(new byte[]{0x62, 0x00});
         }
     }
+
+    public static String outputTimings() {
+        return apduTimings.entrySet().stream()
+                .flatMap(e -> e.getValue().stream())
+                .map(timing -> timing.toString()).collect(Collectors.joining("\n"));
+    }
+
 
     private static CommandApdu unwrapCommandApdu(byte[] sicctWithApduMessage) {
         Message message = new Message(sicctWithApduMessage);

@@ -130,6 +130,12 @@
         app:iconPadding="-100dp"
         app:iconSize="25dp" />
 
+    <Button
+        android:id="@+id/outputRuntime"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Output Runtime" />
+
 </LinearLayout>
 
 
