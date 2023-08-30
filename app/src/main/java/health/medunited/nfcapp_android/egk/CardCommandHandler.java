@@ -158,8 +158,6 @@ public class CardCommandHandler {
             }
             apduTimings.get(apduPrefix).add(apduTiming);
 
-            long initialTime = System.currentTimeMillis();
-
             // Transmit the command and receive the response
             IResponseApdu response = channel.transmit(command);
             apduTiming.stop();
