@@ -143,20 +143,17 @@ public class CardCommandHandler {
 
             CommandApdu command = unwrapCommandApdu(sicctWithApduMessage);
 
-            byte CLA = (byte)command.getCla();
-            byte INS = (byte)command.getIns();
-            byte P1 = (byte)command.getP1();
-            byte P2 = (byte)command.getP2();
+            byte CLA = (byte) command.getCla();
+            byte INS = (byte) command.getIns();
+            byte P1 = (byte) command.getP1();
+            byte P2 = (byte) command.getP2();
 
-            String apduPrefix = DatatypeConverter.printHexBinary(new byte[] {
-                    CLA, INS, P1,P2
+            String apduPrefix = DatatypeConverter.printHexBinary(new byte[]{
+                    CLA, INS, P1, P2
             });
             APDUTiming apduTiming = new APDUTiming(apduPrefix);
 
-            if(!apduTimings.containsKey(apduPrefix)){
-                apduTimings.put(apduPrefix, new ArrayList<>());
-            }
-            apduTimings.get(apduPrefix).add(apduTiming);
+            apduTimings.computeIfAbsent(apduPrefix, key -> new ArrayList<>()).add(apduTiming);
 
             // Transmit the command and receive the response
             IResponseApdu response = channel.transmit(command);
