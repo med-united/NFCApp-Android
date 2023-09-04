@@ -107,10 +107,8 @@ public class MqttClientManager {
                 connectionListener.onConnectionSuccess();
             }
 
-            // Better practice to separate try-catch blocks for different operations
             try {
                 mqttClient.subscribe(Topics.DEVICE + deviceId);
-                mqttClient.subscribe(Topics.PACE_KEY + deviceId);
             } catch (MqttException e) {
                 log.log(Level.SEVERE, "Error subscribing to the topics: ", e);
             }
