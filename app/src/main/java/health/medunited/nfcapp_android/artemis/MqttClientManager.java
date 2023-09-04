@@ -191,11 +191,10 @@ public class MqttClientManager {
         mqttClient.publish(Topics.CARD_TERMINAL, message);
     }
 
-    public void sendCardInsertedMessage(String deviceId, String canNumber) throws MqttException {
+    public void sendCardInsertedMessage(String deviceId) throws MqttException {
         CardTerminalMessage deviceMessage = new CardTerminalMessage();
         deviceMessage.setDeviceId(deviceId);
         deviceMessage.setMessage(constructCardInsertedMessage());
-        deviceMessage.setCanNumber(canNumber);
         byte[] payload = serializeDeviceMessage(deviceMessage);
         MqttMessage message = new MqttMessage(payload);
         mqttClient.publish(Topics.CARD_TERMINAL, message);
