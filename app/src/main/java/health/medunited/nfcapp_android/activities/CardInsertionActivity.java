@@ -22,7 +22,6 @@ import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
 import org.greenrobot.eventbus.EventBus;
 
-import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.util.Arrays;
 import java.util.logging.Level;
@@ -37,7 +36,6 @@ import health.medunited.nfcapp_android.activities.task.FetchPrescriptions;
 import health.medunited.nfcapp_android.artemis.CardTerminalMessage;
 import health.medunited.nfcapp_android.artemis.MqttClientManager;
 import health.medunited.nfcapp_android.artemis.MqttCallbackHandler;
-import health.medunited.nfcapp_android.artemis.SerializablePaceKey;
 import health.medunited.nfcapp_android.artemis.Topics;
 import health.medunited.nfcapp_android.codec.Message;
 import health.medunited.nfcapp_android.egk.CardAbsentEventSubscriber;
@@ -100,30 +98,12 @@ public class CardInsertionActivity extends AppCompatActivity implements MqttCall
 
     @Override
     public void onMessageArrived(String topic, MqttMessage message) {
-        // Handle message arrived
-        if (topic.equals(getPaceKeyTopic(DeviceUtils.getDeviceId(this)))) {
-            handlePaceKeyCommand(message);
-        } else {
-            handleCardResponseMessage(DeviceUtils.getDeviceId(this), message);
-        }
+        handleCardResponseMessage(DeviceUtils.getDeviceId(this), message);
     }
 
     @Override
     public void onDeliveryComplete(IMqttDeliveryToken token) {
         // Handle delivery complete
-    }
-
-    private String getPaceKeyTopic(String deviceId) {
-        return "PaceKey/" + deviceId;
-    }
-
-    private void handlePaceKeyCommand(MqttMessage message) {
-        try {
-            SerializablePaceKey paceKey = objectMapper.readValue(message.getPayload(), SerializablePaceKey.class);
-            CardCommandHandler.setPaceKey(paceKey);
-        } catch (IOException e) {
-            processPaceKeyCommand(message);
-        }
     }
 
     private void handleCardResponseMessage(String deviceId, MqttMessage message) {
@@ -167,20 +147,6 @@ public class CardInsertionActivity extends AppCompatActivity implements MqttCall
 
     private boolean isLastMessage(Message sicct) {
         return sicct.getCLA() == 0x00 && sicct.getIns() == (byte) 0xB0 && sicct.getP1() == (byte) 0x87 && sicct.getP2() == 0x00;
-    }
-
-    private void processPaceKeyCommand(MqttMessage message) {
-        IResponseApdu responseApdu = CardCommandHandler.sendPaceKeyExchangeCommand(message.getPayload());
-        if (responseApdu == null) {
-            Log.w("PACE", "No response given");
-            return;
-        }
-        MqttMessage mqttResponse = new MqttMessage(responseApdu.getBytes());
-        try {
-            mqttClientManager.publish(Topics.PACE_KEY_RESPONSE + DeviceUtils.getDeviceId(this), mqttResponse);
-        } catch (MqttException e) {
-            log.log(Level.SEVERE, e.getMessage());
-        }
     }
 
     private byte[] constructSicctMessage(byte[] commandBytes, IResponseApdu response) {
