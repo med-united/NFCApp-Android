@@ -134,7 +134,7 @@ public class CardInsertionActivity extends AppCompatActivity implements MqttCall
     }
 
     public void sendCardRemovedEvent(String deviceId) throws MqttException {
-        Map<String, String> commandResponse = Collections.singletonMap("null", "500000000E000000000485020000");
+        Map<String, String> commandResponse = Collections.singletonMap("NO-COMMAND", "500000000E000000000485020000");
         MessageEnvelope messageEnvelope = new MessageEnvelope(deviceId, commandResponse);
         try {
             String jsonPayload = objectMapper.writeValueAsString(messageEnvelope);

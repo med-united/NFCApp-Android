@@ -90,7 +90,7 @@ public class MqttClientManager {
             // Configure SSL/TLS options
             options.setSocketFactory(createSSLSocketFactory(context));
 
-            Map<String, String> commandResponse = Collections.singletonMap("null", "500000000E000000000483020000");
+            Map<String, String> commandResponse = Collections.singletonMap("NO-COMMAND", "500000000E000000000483020000");
 
             MessageEnvelope messageEnvelope = new MessageEnvelope(deviceId, commandResponse);
             String jsonPayload = objectMapper.writeValueAsString(messageEnvelope);
@@ -170,7 +170,7 @@ public class MqttClientManager {
     }
 
     public void sendFUMessage(String deviceId) throws MqttException {
-        Map<String, String> commandResponse = Collections.singletonMap("null", "500000000E000000000482020000");
+        Map<String, String> commandResponse = Collections.singletonMap("NO-COMMAND", "500000000E000000000482020000");
         MessageEnvelope messageEnvelope = new MessageEnvelope(deviceId, commandResponse);
         try {
             String jsonPayload = objectMapper.writeValueAsString(messageEnvelope);
@@ -182,7 +182,7 @@ public class MqttClientManager {
     }
 
     public void sendCardInsertedMessage(String deviceId) throws MqttException {
-        Map<String, String> commandResponse = Collections.singletonMap("null", "500000000E000000000484020000");
+        Map<String, String> commandResponse = Collections.singletonMap("NO-COMMAND", "500000000E000000000484020000");
         MessageEnvelope messageEnvelope = new MessageEnvelope(deviceId, commandResponse);
         try {
             String jsonPayload = objectMapper.writeValueAsString(messageEnvelope);
@@ -194,7 +194,7 @@ public class MqttClientManager {
     }
 
     public void sendCardRemovedEvent(String deviceId) throws MqttException {
-        Map<String, String> commandResponse = Collections.singletonMap("null", "500000000E000000000485020000");
+        Map<String, String> commandResponse = Collections.singletonMap("NO-COMMAND", "500000000E000000000485020000");
         MessageEnvelope messageEnvelope = new MessageEnvelope(deviceId, commandResponse);
         try {
             String jsonPayload = objectMapper.writeValueAsString(messageEnvelope);
