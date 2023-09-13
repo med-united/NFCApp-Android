@@ -31,7 +31,6 @@ import de.gematik.ti.healthcardaccess.operation.Subscriber;
 import de.gematik.ti.openhealthcard.events.request.RequestPaceKeyEvent;
 import de.gematik.ti.openhealthcard.events.response.entities.PaceKey;
 import health.medunited.nfcapp_android.activities.CardInsertionActivity;
-import health.medunited.nfcapp_android.artemis.MessageEnvelope;
 import health.medunited.nfcapp_android.artemis.MqttClientManager;
 import health.medunited.nfcapp_android.codec.Message;
 import health.medunited.nfcapp_android.util.DeviceUtils;

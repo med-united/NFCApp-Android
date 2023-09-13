@@ -24,6 +24,7 @@ import org.greenrobot.eventbus.EventBus;
 
 import java.nio.ByteBuffer;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.logging.Level;
@@ -133,9 +134,8 @@ public class CardInsertionActivity extends AppCompatActivity implements MqttCall
     }
 
     public void sendCardRemovedEvent(String deviceId) throws MqttException {
-        Map<String, String> map = new HashMap<>();
-        map.put("null", "500000000E000000000485020000");
-        MessageEnvelope messageEnvelope = new MessageEnvelope(deviceId, map);
+        Map<String, String> commandResponse = Collections.singletonMap("null", "500000000E000000000485020000");
+        MessageEnvelope messageEnvelope = new MessageEnvelope(deviceId, commandResponse);
         try {
             String jsonPayload = objectMapper.writeValueAsString(messageEnvelope);
             MqttMessage message = new MqttMessage(jsonPayload.getBytes());
@@ -176,9 +176,8 @@ public class CardInsertionActivity extends AppCompatActivity implements MqttCall
     private void sendCardResponseEvent(String deviceId, byte[] commandBytes, IResponseApdu response) {
         try {
             byte[] sicctMessage = constructSicctMessage(commandBytes, response);
-            Map<String, String> map = new HashMap<>();
-            map.put(DatatypeConverter.printHexBinary(commandBytes), DatatypeConverter.printHexBinary(sicctMessage));
-            MessageEnvelope messageEnvelope = new MessageEnvelope(deviceId, map);
+            Map<String, String> commandResponse = Collections.singletonMap(DatatypeConverter.printHexBinary(commandBytes), DatatypeConverter.printHexBinary(sicctMessage));
+            MessageEnvelope messageEnvelope = new MessageEnvelope(deviceId, commandResponse);
             String jsonPayload = objectMapper.writeValueAsString(messageEnvelope);
             MqttMessage message = new MqttMessage(jsonPayload.getBytes());
             mqttClientManager.publish(Topics.CARD_TERMINAL, message);
