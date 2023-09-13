@@ -5,7 +5,9 @@ import android.util.Log;
 import org.eclipse.paho.client.mqttv3.MqttException;
 import org.greenrobot.eventbus.Subscribe;
 
+import java.nio.ByteBuffer;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -161,6 +163,24 @@ public class CardCommandHandler {
             commandApdu = new CommandApdu(apduMessage[0] & 0xFF, apduMessage[1] & 0xFF, apduMessage[2] & 0xFF, apduMessage[3] & 0xFF, apduMessage.length == 5 ? message.getExpectedLength() : AbstractApdu.EXPECTED_LENGTH_WILDCARD_EXTENDED);
         }
         return commandApdu;
+    }
+
+    public static byte[] constructSicctMessage(byte[] commandBytes, IResponseApdu response) {
+        byte[] sicctEnvelope = Arrays.copyOfRange(commandBytes, 0, 10);
+        sicctEnvelope[0] = (byte) 0x83;
+
+        byte[] responseBytes = response.getBytes();
+        byte[] adpuLength = ByteBuffer.allocate(4).putInt(responseBytes.length).array();
+        sicctEnvelope[6] = adpuLength[0];
+        sicctEnvelope[7] = adpuLength[1];
+        sicctEnvelope[8] = adpuLength[2];
+        sicctEnvelope[9] = adpuLength[3];
+
+        byte[] sicctMessage = new byte[sicctEnvelope.length + responseBytes.length];
+        System.arraycopy(sicctEnvelope, 0, sicctMessage, 0, sicctEnvelope.length);
+        System.arraycopy(responseBytes, 0, sicctMessage, sicctEnvelope.length, responseBytes.length);
+
+        return sicctMessage;
     }
 }
 
