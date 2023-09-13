@@ -165,7 +165,7 @@ public class CardCommandHandler {
         return commandApdu;
     }
 
-    private static byte[] constructSicctMessage(byte[] commandBytes, IResponseApdu response) {
+    public static byte[] constructSicctMessage(byte[] commandBytes, IResponseApdu response) {
         byte[] sicctEnvelope = Arrays.copyOfRange(commandBytes, 0, 10);
         sicctEnvelope[0] = (byte) 0x83;
 
