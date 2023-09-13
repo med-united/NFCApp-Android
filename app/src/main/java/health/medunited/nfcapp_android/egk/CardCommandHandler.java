@@ -80,14 +80,6 @@ public class CardCommandHandler {
                                 log.log(Level.SEVERE, "Error communicating with the server: ", e);
                                 cardInsertionActivity.setStatusText("Kann Karte nicht an Server senden");
                             }
-                            MessageEnvelope messageEnvelope = new MessageEnvelope();
-                            List<String> commands = messageEnvelope.getAllCommands();
-                            for (String command : commands) {
-                                IResponseApdu response = CardCommandHandler.sendCommand(DatatypeConverter.parseHexBinary(command));
-                                byte[] sicctResponse = constructSicctMessage(DatatypeConverter.parseHexBinary(command), response);
-                                messageEnvelope.setResponseForCommand(command, DatatypeConverter.printHexBinary(sicctResponse));
-                            }
-                            messageEnvelope.printCommandResponseMap();
                         }
 
                         @Override

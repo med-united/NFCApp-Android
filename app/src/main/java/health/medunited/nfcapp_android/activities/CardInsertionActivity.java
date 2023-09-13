@@ -24,6 +24,8 @@ import org.greenrobot.eventbus.EventBus;
 
 import java.nio.ByteBuffer;
 import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -33,7 +35,7 @@ import de.gematik.ti.cardreader.provider.api.command.IResponseApdu;
 import de.gematik.ti.cardreader.provider.nfc.control.NfcCardChecker;
 import de.gematik.ti.cardreader.provider.nfc.entities.NfcCardReader;
 import health.medunited.nfcapp_android.activities.task.FetchPrescriptions;
-import health.medunited.nfcapp_android.artemis.CardTerminalMessage;
+import health.medunited.nfcapp_android.artemis.MessageEnvelope;
 import health.medunited.nfcapp_android.artemis.MqttClientManager;
 import health.medunited.nfcapp_android.artemis.MqttCallbackHandler;
 import health.medunited.nfcapp_android.artemis.Topics;
@@ -131,12 +133,16 @@ public class CardInsertionActivity extends AppCompatActivity implements MqttCall
     }
 
     public void sendCardRemovedEvent(String deviceId) throws MqttException {
-        CardTerminalMessage deviceMessage = new CardTerminalMessage();
-        deviceMessage.setDeviceId(deviceId);
-        deviceMessage.setMessage(constructCardRemovedMessage());
-        byte[] payload = serializeDeviceMessage(deviceMessage);
-        MqttMessage message = new MqttMessage(payload);
-        mqttClientManager.publish(Topics.CARD_TERMINAL, message);
+        Map<String, String> map = new HashMap<>();
+        map.put("null", "500000000E000000000485020000");
+        MessageEnvelope messageEnvelope = new MessageEnvelope(deviceId, map);
+        try {
+            String jsonPayload = objectMapper.writeValueAsString(messageEnvelope);
+            MqttMessage message = new MqttMessage(jsonPayload.getBytes());
+            mqttClientManager.publish(Topics.CARD_TERMINAL, message);
+        } catch (JsonProcessingException e) {
+            log.log(Level.SEVERE, "Error while serializing message", e);
+        }
     }
 
     private byte[] constructCardRemovedMessage() {
@@ -169,25 +175,17 @@ public class CardInsertionActivity extends AppCompatActivity implements MqttCall
 
     private void sendCardResponseEvent(String deviceId, byte[] commandBytes, IResponseApdu response) {
         try {
-
             byte[] sicctMessage = constructSicctMessage(commandBytes, response);
-            CardTerminalMessage deviceMessage = new CardTerminalMessage();
-            deviceMessage.setDeviceId(deviceId);
-            deviceMessage.setMessage(sicctMessage);
-            byte[] payload = serializeDeviceMessage(deviceMessage);
-            MqttMessage message = new MqttMessage(payload);
+            Map<String, String> map = new HashMap<>();
+            map.put(DatatypeConverter.printHexBinary(commandBytes), DatatypeConverter.printHexBinary(sicctMessage));
+            MessageEnvelope messageEnvelope = new MessageEnvelope(deviceId, map);
+            String jsonPayload = objectMapper.writeValueAsString(messageEnvelope);
+            MqttMessage message = new MqttMessage(jsonPayload.getBytes());
             mqttClientManager.publish(Topics.CARD_TERMINAL, message);
         } catch (MqttException e) {
             log.log(Level.SEVERE, "Could not send message with payload", e);
-        }
-    }
-
-    private byte[] serializeDeviceMessage(CardTerminalMessage deviceMessage) {
-        try {
-            return objectMapper.writeValueAsBytes(deviceMessage);
         } catch (JsonProcessingException e) {
-            log.log(Level.SEVERE, "Error serializing LWT message: ", e);
-            return null;
+            throw new RuntimeException(e);
         }
     }
 

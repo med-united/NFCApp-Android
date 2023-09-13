@@ -16,13 +16,14 @@ import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence;
 
 import java.io.InputStream;
 import java.security.KeyStore;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import javax.net.ssl.KeyManagerFactory;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLSocketFactory;
-import javax.xml.bind.DatatypeConverter;
 
 import health.medunited.nfcapp_android.R;
 
@@ -89,17 +90,12 @@ public class MqttClientManager {
             // Configure SSL/TLS options
             options.setSocketFactory(createSSLSocketFactory(context));
 
-            CardTerminalMessage lwtMessage = new CardTerminalMessage();
-            lwtMessage.setDeviceId(deviceId);
-            lwtMessage.setMessage(constructFURemovedMessage());
-            byte[] lwtPayload = serializeDeviceMessage(lwtMessage);
+            Map<String, String> map = new HashMap<>();
+            map.put("null", "500000000E000000000483020000");
+            MessageEnvelope messageEnvelope = new MessageEnvelope(deviceId, map);
+            String jsonPayload = objectMapper.writeValueAsString(messageEnvelope);
 
-            if (lwtPayload == null) {
-                log.log(Level.SEVERE, "Error serializing LWT message");
-                return;  // If we can't serialize the message, there's no point in going further
-            }
-
-            options.setWill(Topics.CARD_TERMINAL, lwtPayload, 2, false);
+            options.setWill(Topics.CARD_TERMINAL, jsonPayload.getBytes(), 2, false);
 
             mqttClient.connect(options);
             // Connection success
@@ -118,15 +114,6 @@ public class MqttClientManager {
             if (connectionListener != null) {
                 connectionListener.onConnectionFailure();
             }
-        }
-    }
-
-    private byte[] serializeDeviceMessage(CardTerminalMessage deviceMessage) {
-        try {
-            return objectMapper.writeValueAsBytes(deviceMessage);
-        } catch (JsonProcessingException e) {
-            log.log(Level.SEVERE, "Error serializing LWT message: ", e);
-            return null;
         }
     }
 
@@ -183,53 +170,41 @@ public class MqttClientManager {
     }
 
     public void sendFUMessage(String deviceId) throws MqttException {
-        CardTerminalMessage deviceMessage = new CardTerminalMessage();
-        deviceMessage.setDeviceId(deviceId);
-        deviceMessage.setMessage(constructFUMessage());
-        byte[] payload = serializeDeviceMessage(deviceMessage);
-        MqttMessage message = new MqttMessage(payload);
-        mqttClient.publish(Topics.CARD_TERMINAL, message);
+        Map<String, String> map = new HashMap<>();
+        map.put("null", "500000000E000000000482020000");
+        MessageEnvelope messageEnvelope = new MessageEnvelope(deviceId, map);
+        try {
+            String jsonPayload = objectMapper.writeValueAsString(messageEnvelope);
+            MqttMessage message = new MqttMessage(jsonPayload.getBytes());
+            mqttClient.publish(Topics.CARD_TERMINAL, message);
+        } catch (JsonProcessingException e) {
+            log.log(Level.SEVERE, "Error serializing LWT message: ", e);
+        }
     }
 
     public void sendCardInsertedMessage(String deviceId) throws MqttException {
-        CardTerminalMessage deviceMessage = new CardTerminalMessage();
-        deviceMessage.setDeviceId(deviceId);
-        deviceMessage.setMessage(constructCardInsertedMessage());
-        byte[] payload = serializeDeviceMessage(deviceMessage);
-        MqttMessage message = new MqttMessage(payload);
-        mqttClient.publish(Topics.CARD_TERMINAL, message);
+        Map<String, String> map = new HashMap<>();
+        map.put("null", "500000000E000000000484020000");
+        MessageEnvelope messageEnvelope = new MessageEnvelope(deviceId, map);
+        try {
+            String jsonPayload = objectMapper.writeValueAsString(messageEnvelope);
+            MqttMessage message = new MqttMessage(jsonPayload.getBytes());
+            mqttClient.publish(Topics.CARD_TERMINAL, message);
+        } catch (JsonProcessingException e) {
+            log.log(Level.SEVERE, "Error serializing LWT message: ", e);
+        }
     }
 
     public void sendCardRemovedEvent(String deviceId) throws MqttException {
-        CardTerminalMessage deviceMessage = new CardTerminalMessage();
-        deviceMessage.setDeviceId(deviceId);
-        deviceMessage.setMessage(constructCardRemovedMessage());
-        byte[] payload = serializeDeviceMessage(deviceMessage);
-        MqttMessage message = new MqttMessage(payload);
-        mqttClient.publish(Topics.CARD_TERMINAL, message);
-    }
-
-    private byte[] constructFUMessage() {
-        // 50 indicates an event in SICCT
-        // 82 at the 11th position indicates FU hinzugekommen (inserted)
-        return DatatypeConverter.parseHexBinary("500000000E000000000482020000");
-    }
-
-    private byte[] constructFURemovedMessage() {
-        // 50 indicates an event in SICCT
-        // 83 at the 11th position indicates FU entfernt (removed)
-        return DatatypeConverter.parseHexBinary("500000000E000000000483020000");
-    }
-
-    private byte[] constructCardInsertedMessage() {
-        // 50 indicates an event in SICCT
-        // 84 at the 11th position indicates Karte eingesteckt
-        return DatatypeConverter.parseHexBinary("500000000E000000000484020000");
-    }
-
-    private byte[] constructCardRemovedMessage() {
-        // 50 indicates an event in SICCT
-        // 85 at the 11th position indicates Karte entfernt
-        return DatatypeConverter.parseHexBinary("500000000E000000000485020000");
+        Map<String, String> map = new HashMap<>();
+        map.put("null", "500000000E000000000485020000");
+        MessageEnvelope messageEnvelope = new MessageEnvelope(deviceId, map);
+        try {
+            String jsonPayload = objectMapper.writeValueAsString(messageEnvelope);
+            MqttMessage message = new MqttMessage(jsonPayload.getBytes());
+            mqttClient.publish(Topics.CARD_TERMINAL, message);
+        } catch (JsonProcessingException e) {
+            log.log(Level.SEVERE, "Error serializing LWT message: ", e);
+        }
     }
 }

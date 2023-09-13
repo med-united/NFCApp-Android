@@ -1,39 +1,26 @@
 package health.medunited.nfcapp_android.artemis;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 
 public class MessageEnvelope {
-    private final Map<String, String> commandResponseMap = new HashMap<>();
+    private String deviceId;
+    private Map<String, String> messages;
 
     public MessageEnvelope() {
-        initializeCommandResponseMap();
+
     }
 
-    private void initializeCommandResponseMap() {
-        for (CommandMapping command : CommandMapping.values()) {
-            commandResponseMap.put(command.getHexValue(), null);
-        }
+    public MessageEnvelope(String deviceId, Map<String, String> messages) {
+        this.deviceId = deviceId;
+        this.messages = messages;
     }
 
-    public void setResponseForCommand(String command, String response) {
-        commandResponseMap.put(command, response);
+    public String getDeviceId() {
+        return deviceId;
     }
 
-    public String getResponseForCommand(String command) {
-        return commandResponseMap.get(command);
-    }
-
-    public void printCommandResponseMap() {
-        commandResponseMap.forEach((command, response) -> {
-            System.out.println("Command: " + command + ", Response: " + response);
-        });
-    }
-
-    public List<String> getAllCommands() {
-        return new ArrayList<>(commandResponseMap.keySet());
+    public Map<String, String> getMessages() {
+        return messages;
     }
 
     public enum CommandMapping {
