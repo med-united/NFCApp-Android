@@ -1,10 +1,20 @@
 package health.medunited.nfcapp_android.util;
 
-import android.content.Context;
-import android.provider.Settings;
+import java.util.UUID;
 
 public class DeviceUtils {
-    public static String getDeviceId(Context context) {
-        return Settings.Secure.getString(context.getContentResolver(), Settings.Secure.ANDROID_ID);
+    private static String transactionId = resetTransactionId();
+
+    public static String getTransactionId(Context context) {
+        return DeviceUtils.transactionId;
+    }
+
+    public static void setTransactionId(Context context, String newTransactionId) {
+        DeviceUtils.transactionId = newTransactionId;
+    }
+
+    public static String resetTransactionId(Context context) {
+        setTransactionId(UUID.randomUUID().toString());
+        return getTransactionId();
     }
 }

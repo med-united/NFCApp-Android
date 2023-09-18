@@ -74,7 +74,7 @@ public class CardCommandHandler {
                                     .handlePaceKey(paceKey);
                             try {
                                 MqttClientManager mqttClientManager = MqttClientManager.getInstance();
-                                mqttClientManager.sendCardInsertedMessage(DeviceUtils.getDeviceId(cardInsertionActivity));
+                                mqttClientManager.sendCardInsertedMessage(DeviceUtils.getTransactionId(cardInsertionActivity));
                             } catch (MqttException e) {
                                 log.log(Level.SEVERE, "Error communicating with the server: ", e);
                                 cardInsertionActivity.setStatusText("Kann Karte nicht an Server senden");

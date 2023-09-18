@@ -25,11 +25,11 @@ public class MQTTService extends Service implements ConnectionListener {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
 
-        String deviceId = DeviceUtils.getDeviceId(this);
-        if (deviceId != null) {
-            mqttClientManager.connect(deviceId, this);
+        String transactionId = DeviceUtils.getTransactionId(this);
+        if (transactionId != null) {
+            mqttClientManager.connect(transactionId, this);
         } else {
-            Log.e("MQTTService", "DeviceId is not provided!");
+            Log.e("MQTTService", "TransactionId is not provided!");
         }
 
         // Service will not be recreated if it gets terminated

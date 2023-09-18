@@ -90,7 +90,7 @@ public class CardInsertionActivity extends AppCompatActivity implements MqttCall
     public void onConnectionLost() {
         setStatusText("Fehler mit Serververbindung");
         try {
-            sendCardRemovedEvent(DeviceUtils.getDeviceId(this));
+            sendCardRemovedEvent(DeviceUtils.getTransactionId(this));
         } catch (MqttException e) {
             e.printStackTrace();
         }
@@ -98,7 +98,7 @@ public class CardInsertionActivity extends AppCompatActivity implements MqttCall
 
     @Override
     public void onMessageArrived(String topic, MqttMessage message) {
-        handleCardResponseMessage(DeviceUtils.getDeviceId(this), message);
+        handleCardResponseMessage(DeviceUtils.getTransactionId(this), message);
     }
 
     @Override
@@ -106,14 +106,14 @@ public class CardInsertionActivity extends AppCompatActivity implements MqttCall
         // Handle delivery complete
     }
 
-    private void handleCardResponseMessage(String deviceId, MqttMessage message) {
+    private void handleCardResponseMessage(String transactionId, MqttMessage message) {
         messageCount++;
         setMessageCount(messageCount);
 
         IResponseApdu iResponseApdu = CardCommandHandler.sendCommand(message.getPayload());
 
         if (iResponseApdu != null) {
-            sendCardResponseEvent(deviceId, message.getPayload(), iResponseApdu);
+            sendCardResponseEvent(transactionId, message.getPayload(), iResponseApdu);
         } else {
             Log.w("APDU", "No response given");
         }
@@ -130,9 +130,9 @@ public class CardInsertionActivity extends AppCompatActivity implements MqttCall
         }
     }
 
-    public void sendCardRemovedEvent(String deviceId) throws MqttException {
+    public void sendCardRemovedEvent(String transactionId) throws MqttException {
         Map<String, String> commandResponse = Collections.singletonMap("NO-COMMAND", "500000000E000000000485020000");
-        MessageEnvelope messageEnvelope = new MessageEnvelope(deviceId, commandResponse);
+        MessageEnvelope messageEnvelope = new MessageEnvelope(transactionId, commandResponse);
         try {
             String jsonPayload = objectMapper.writeValueAsString(messageEnvelope);
             MqttMessage message = new MqttMessage(jsonPayload.getBytes());
@@ -146,11 +146,11 @@ public class CardInsertionActivity extends AppCompatActivity implements MqttCall
         return sicct.getCLA() == 0x00 && sicct.getIns() == (byte) 0xB0 && sicct.getP1() == (byte) 0x87 && sicct.getP2() == 0x00;
     }
 
-    private void sendCardResponseEvent(String deviceId, byte[] commandBytes, IResponseApdu response) {
+    private void sendCardResponseEvent(String transactionId, byte[] commandBytes, IResponseApdu response) {
         try {
             byte[] sicctMessage = CardCommandHandler.constructSicctMessage(commandBytes, response);
             Map<String, String> commandResponse = Collections.singletonMap(DatatypeConverter.printHexBinary(commandBytes), DatatypeConverter.printHexBinary(sicctMessage));
-            MessageEnvelope messageEnvelope = new MessageEnvelope(deviceId, commandResponse);
+            MessageEnvelope messageEnvelope = new MessageEnvelope(transactionId, commandResponse);
             String jsonPayload = objectMapper.writeValueAsString(messageEnvelope);
             MqttMessage message = new MqttMessage(jsonPayload.getBytes());
             mqttClientManager.publish(Topics.CARD_TERMINAL, message);
@@ -209,7 +209,7 @@ public class CardInsertionActivity extends AppCompatActivity implements MqttCall
 
     private void publishDeviceFUMessage() {
         try {
-            mqttClientManager.sendFUMessage(DeviceUtils.getDeviceId(this));
+            mqttClientManager.sendFUMessage(DeviceUtils.getTransactionId(this));
             String text = "Neues Gerät angemeldet";
             setStatusText(text);
         } catch (MqttException e) {
@@ -259,7 +259,7 @@ public class CardInsertionActivity extends AppCompatActivity implements MqttCall
             bottomSheetDialog.dismiss();
             finishAndRemoveTask();
             try {
-                MqttClientManager.getInstance().sendCardRemovedEvent(DeviceUtils.getDeviceId(this));
+                MqttClientManager.getInstance().sendCardRemovedEvent(DeviceUtils.getTransactionId(this));
             } catch (MqttException e) {
                 throw new RuntimeException(e);
             }
