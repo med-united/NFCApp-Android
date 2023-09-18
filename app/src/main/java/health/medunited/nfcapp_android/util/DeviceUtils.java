@@ -14,7 +14,8 @@ public class DeviceUtils {
     }
 
     public static String resetTransactionId() {
-        setTransactionId(UUID.randomUUID().toString());
-        return getTransactionId();
+        String newTransactionId = UUID.randomUUID().toString();
+        transactionId = newTransactionId;
+        return newTransactionId;
     }
 }
