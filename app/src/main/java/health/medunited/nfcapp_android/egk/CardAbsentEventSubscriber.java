@@ -26,7 +26,7 @@ public class CardAbsentEventSubscriber {
         context.setStatusText("Kann Karte nicht an Server senden");
         try {
             MqttClientManager mqttClientManager = MqttClientManager.getInstance();
-            mqttClientManager.sendCardRemovedEvent(DeviceUtils.getDeviceId(context));
+            mqttClientManager.sendCardRemovedEvent(DeviceUtils.getTransactionId());
         } catch (MqttException e) {
             log.log(Level.SEVERE, "Error communicating with the server");
         }

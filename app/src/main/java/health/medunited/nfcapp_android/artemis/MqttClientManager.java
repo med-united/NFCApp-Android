@@ -75,14 +75,14 @@ public class MqttClientManager {
         return null;
     }
 
-    public void connect(String deviceId, Context context) {
+    public void connect(String transactionId, Context context) {
         // Early return if client is already connected
         if (mqttClient != null && mqttClient.isConnected()) {
             return;
         }
 
         try {
-            mqttClient = new MqttClient(Broker.getBrokerUrl(), deviceId, new MemoryPersistence());
+            mqttClient = new MqttClient(Broker.getBrokerUrl(), transactionId, new MemoryPersistence());
 
             // Create MQTT connection options
             MqttConnectOptions options = new MqttConnectOptions();
@@ -92,7 +92,7 @@ public class MqttClientManager {
 
             Map<String, String> commandResponse = Collections.singletonMap("NO-COMMAND", "500000000E000000000483020000");
 
-            MessageEnvelope messageEnvelope = new MessageEnvelope(deviceId, commandResponse);
+            MessageEnvelope messageEnvelope = new MessageEnvelope(transactionId, commandResponse);
             String jsonPayload = objectMapper.writeValueAsString(messageEnvelope);
 
             options.setWill(Topics.CARD_TERMINAL, jsonPayload.getBytes(), 2, false);
@@ -104,9 +104,9 @@ public class MqttClientManager {
             }
 
             try {
-                mqttClient.subscribe(Topics.DEVICE + deviceId);
+                mqttClient.subscribe(Topics.DEVICE_SESSION + transactionId);
             } catch (MqttException e) {
-                log.log(Level.SEVERE, "Error subscribing to the topics: ", e);
+                log.log(Level.SEVERE, "Error subscribing to the topic: ", e);
             }
         } catch (Exception e) {
             log.log(Level.SEVERE, "Error communicating with the server: ", e);
@@ -169,9 +169,9 @@ public class MqttClientManager {
         mqttClient.publish(topic, message);
     }
 
-    public void sendFUMessage(String deviceId) throws MqttException {
+    public void sendFUMessage(String transactionId) throws MqttException {
         Map<String, String> commandResponse = Collections.singletonMap("NO-COMMAND", "500000000E000000000482020000");
-        MessageEnvelope messageEnvelope = new MessageEnvelope(deviceId, commandResponse);
+        MessageEnvelope messageEnvelope = new MessageEnvelope(transactionId, commandResponse);
         try {
             String jsonPayload = objectMapper.writeValueAsString(messageEnvelope);
             MqttMessage message = new MqttMessage(jsonPayload.getBytes());
@@ -181,9 +181,9 @@ public class MqttClientManager {
         }
     }
 
-    public void sendCardInsertedMessage(String deviceId) throws MqttException {
+    public void sendCardInsertedMessage(String transactionId) throws MqttException {
         Map<String, String> commandResponse = Collections.singletonMap("NO-COMMAND", "500000000E000000000484020000");
-        MessageEnvelope messageEnvelope = new MessageEnvelope(deviceId, commandResponse);
+        MessageEnvelope messageEnvelope = new MessageEnvelope(transactionId, commandResponse);
         try {
             String jsonPayload = objectMapper.writeValueAsString(messageEnvelope);
             MqttMessage message = new MqttMessage(jsonPayload.getBytes());
@@ -193,9 +193,9 @@ public class MqttClientManager {
         }
     }
 
-    public void sendCardRemovedEvent(String deviceId) throws MqttException {
+    public void sendCardRemovedEvent(String transactionId) throws MqttException {
         Map<String, String> commandResponse = Collections.singletonMap("NO-COMMAND", "500000000E000000000485020000");
-        MessageEnvelope messageEnvelope = new MessageEnvelope(deviceId, commandResponse);
+        MessageEnvelope messageEnvelope = new MessageEnvelope(transactionId, commandResponse);
         try {
             String jsonPayload = objectMapper.writeValueAsString(messageEnvelope);
             MqttMessage message = new MqttMessage(jsonPayload.getBytes());
