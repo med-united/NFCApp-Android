@@ -90,7 +90,7 @@ public class CardInsertionActivity extends AppCompatActivity implements MqttCall
     public void onConnectionLost() {
         setStatusText("Fehler mit Serververbindung");
         try {
-            sendCardRemovedEvent(DeviceUtils.getTransactionId(this));
+            sendCardRemovedEvent(DeviceUtils.getTransactionId());
         } catch (MqttException e) {
             e.printStackTrace();
         }
@@ -98,7 +98,7 @@ public class CardInsertionActivity extends AppCompatActivity implements MqttCall
 
     @Override
     public void onMessageArrived(String topic, MqttMessage message) {
-        handleCardResponseMessage(DeviceUtils.getTransactionId(this), message);
+        handleCardResponseMessage(DeviceUtils.getTransactionId(), message);
     }
 
     @Override
@@ -209,7 +209,7 @@ public class CardInsertionActivity extends AppCompatActivity implements MqttCall
 
     private void publishDeviceFUMessage() {
         try {
-            mqttClientManager.sendFUMessage(DeviceUtils.getTransactionId(this));
+            mqttClientManager.sendFUMessage(DeviceUtils.getTransactionId());
             String text = "Neues Gerät angemeldet";
             setStatusText(text);
         } catch (MqttException e) {
@@ -259,7 +259,7 @@ public class CardInsertionActivity extends AppCompatActivity implements MqttCall
             bottomSheetDialog.dismiss();
             finishAndRemoveTask();
             try {
-                MqttClientManager.getInstance().sendCardRemovedEvent(DeviceUtils.getTransactionId(this));
+                MqttClientManager.getInstance().sendCardRemovedEvent(DeviceUtils.getTransactionId());
             } catch (MqttException e) {
                 throw new RuntimeException(e);
             }

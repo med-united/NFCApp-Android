@@ -5,15 +5,15 @@ import java.util.UUID;
 public class DeviceUtils {
     private static String transactionId = resetTransactionId();
 
-    public static String getTransactionId(Context context) {
+    public static String getTransactionId() {
         return DeviceUtils.transactionId;
     }
 
-    public static void setTransactionId(Context context, String newTransactionId) {
+    public static void setTransactionId(String newTransactionId) {
         DeviceUtils.transactionId = newTransactionId;
     }
 
-    public static String resetTransactionId(Context context) {
+    public static String resetTransactionId() {
         setTransactionId(UUID.randomUUID().toString());
         return getTransactionId();
     }

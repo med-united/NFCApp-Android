@@ -25,7 +25,7 @@ public class MQTTService extends Service implements ConnectionListener {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
 
-        String transactionId = DeviceUtils.getTransactionId(this);
+        String transactionId = DeviceUtils.getTransactionId();
         if (transactionId != null) {
             mqttClientManager.connect(transactionId, this);
         } else {
