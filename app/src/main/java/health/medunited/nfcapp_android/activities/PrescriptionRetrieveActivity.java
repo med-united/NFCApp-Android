@@ -25,11 +25,11 @@ public class PrescriptionRetrieveActivity extends AppCompatActivity {
         setContentView(R.layout.activity_prescription_retrieve);
         Button retrieveButton = findViewById(R.id.button5);
 
-        Button outputRuntimeButton = findViewById(R.id.outputRuntime);
+//        Button outputRuntimeButton = findViewById(R.id.outputRuntime);
 
-        outputRuntimeButton.setOnClickListener(v -> {
-            Log.d("OutputRuntime", CardCommandHandler.outputTimings());
-        });
+//        outputRuntimeButton.setOnClickListener(v -> {
+//            Log.d("OutputRuntime", CardCommandHandler.outputTimings());
+//        });
 
         setupPreviousButton();
 

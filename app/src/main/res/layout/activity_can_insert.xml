@@ -27,14 +27,17 @@
             app:iconPadding="-20dp"
             app:iconTint="#12300D" />
 
-        <Space
-            android:layout_width="201dp"
-            android:layout_height="match_parent" />
+        <ImageView
+            android:id="@+id/imageView3"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            app:srcCompat="@drawable/logo" />
 
         <Button
             android:id="@+id/button"
             style="@style/Widget.MaterialComponents.Button.TextButton.Dialog"
-            android:layout_width="match_parent"
+            android:layout_width="wrap_content"
             android:layout_height="match_parent"
             android:text="@string/hilfe"
             android:textAllCaps="false"
@@ -105,7 +108,7 @@
                 android:layout_width="382dp"
                 android:layout_height="242dp"
                 android:contentDescription="@string/redeeming"
-                android:src="@drawable/can"
+                android:src="@drawable/gesundheitskarte"
                 tools:layout_editor_absoluteX="15dp"
                 tools:layout_editor_absoluteY="42dp" />
 
