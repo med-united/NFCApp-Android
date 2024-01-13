@@ -33,6 +33,7 @@ import javax.net.ssl.X509TrustManager;
 import health.medunited.nfcapp_android.BuildConfig;
 import health.medunited.nfcapp_android.activities.CardInsertionActivity;
 import health.medunited.nfcapp_android.activities.PrescriptionRedeemActivity;
+import health.medunited.nfcapp_android.artemis.Broker;
 import health.medunited.nfcapp_android.prescription.Prescription;
 
 public class FetchPrescriptions extends AsyncTask<Void, Void, List<Prescription>> {
@@ -125,7 +126,9 @@ public class FetchPrescriptions extends AsyncTask<Void, Void, List<Prescription>
                 xpp = res.getXml(health.medunited.nfcapp_android.R.xml.task_with_pnw);
             } else {
                 trustAllCerts();
-                URL url = new URL(BuildConfig.PRESCRIPTION_FETCH_URL);
+                String brokerName = Broker.getBrokerName();
+                URL url = new URL(BuildConfig.PRESCRIPTION_FETCH_URL.replace("__broker__", brokerName));
+                Log.d("","getPrescriptions from URL:"+url);
                 URLConnection connection = url.openConnection();
                 connection.setRequestProperty("Accept", "application/xml");
                 connection.setConnectTimeout(5000); //It will mean that the Primary System is not reachable

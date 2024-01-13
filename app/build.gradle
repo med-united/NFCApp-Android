@@ -13,7 +13,7 @@ android {
         versionCode 1
         versionName "1.0"
         buildConfigField "boolean", "MOCK_PRESCRIPTIONS", "false"
-        buildConfigField "String", "PRESCRIPTION_FETCH_URL", "\"https://192.168.178.84:8443/pharmacy/Task\""
+        buildConfigField "String", "PRESCRIPTION_FETCH_URL", "\"https://__broker__:8443/pharmacy/Task\""
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
