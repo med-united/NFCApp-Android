@@ -25,6 +25,7 @@ import javax.net.ssl.SSLSocketFactory;
 import javax.xml.bind.DatatypeConverter;
 
 import health.medunited.nfcapp_android.R;
+import health.medunited.nfcapp_android.util.DeviceUtils;
 
 public class MqttClientManager {
     private static final Logger log = Logger.getLogger(MqttClientManager.class.getName());
@@ -34,6 +35,8 @@ public class MqttClientManager {
 
     private ConnectionListener connectionListener;
     static ObjectMapper objectMapper = new ObjectMapper();
+
+    Context context;
 
     private MqttClientManager() {
 
@@ -74,11 +77,16 @@ public class MqttClientManager {
         return null;
     }
 
-    public void connect(String deviceId, Context context) {
+    public void connect(Context context) {
+        this.context = context;
+        connect();
+    }
+    public void connect() {
         // Early return if client is already connected
         if (mqttClient != null && mqttClient.isConnected()) {
             return;
         }
+        String deviceId = DeviceUtils.getDeviceId(context);
 
         try {
             mqttClient = new MqttClient(Broker.getBrokerUrl(), deviceId, new MemoryPersistence());
@@ -179,7 +187,19 @@ public class MqttClientManager {
     }
 
     public void publish(String topic, MqttMessage message) throws MqttException {
-        mqttClient.publish(topic, message);
+        publish(topic, message, true);
+    }
+
+    public void publish(String topic, MqttMessage message, boolean retry) throws MqttException {
+        try {
+            mqttClient.publish(topic, message);
+        } catch(MqttException e) {
+            if(e.getReasonCode() == 32104 && retry) {
+                connect();
+                publish(topic, message, false);
+            }
+            throw e;
+        }
     }
 
     public void sendFUMessage(String deviceId) throws MqttException {
@@ -188,7 +208,7 @@ public class MqttClientManager {
         deviceMessage.setMessage(constructFUMessage());
         byte[] payload = serializeDeviceMessage(deviceMessage);
         MqttMessage message = new MqttMessage(payload);
-        mqttClient.publish(Topics.CARD_TERMINAL, message);
+        publish(Topics.CARD_TERMINAL, message);
     }
 
     public void sendCardInsertedMessage(String deviceId) throws MqttException {
@@ -197,7 +217,7 @@ public class MqttClientManager {
         deviceMessage.setMessage(constructCardInsertedMessage());
         byte[] payload = serializeDeviceMessage(deviceMessage);
         MqttMessage message = new MqttMessage(payload);
-        mqttClient.publish(Topics.CARD_TERMINAL, message);
+        publish(Topics.CARD_TERMINAL, message);
     }
 
     public void sendCardRemovedEvent(String deviceId) throws MqttException {
@@ -206,7 +226,7 @@ public class MqttClientManager {
         deviceMessage.setMessage(constructCardRemovedMessage());
         byte[] payload = serializeDeviceMessage(deviceMessage);
         MqttMessage message = new MqttMessage(payload);
-        mqttClient.publish(Topics.CARD_TERMINAL, message);
+        publish(Topics.CARD_TERMINAL, message);
     }
 
     private byte[] constructFUMessage() {
