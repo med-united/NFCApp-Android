@@ -1,0 +1,149 @@
+package health.medunited.nfcapp_android.artemis;
+
+import android.content.Context;
+
+import org.eclipse.paho.client.mqttv3.MqttMessage;
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.net.URI;
+import java.net.URISyntaxException;
+
+import javax.xml.bind.DatatypeConverter;
+
+public class WebSocketClient implements Client {
+
+    dev.gustavoavila.websocketclient.WebSocketClient webSocketClient;
+    private CallbackHandler callback;
+
+    @Override
+    public void connect(Context context, ConnectionListener connectionListener) {
+        URI uri;
+
+        try {
+            uri = new URI(Broker.getBrokerUrl());
+        }
+        catch (URISyntaxException e) {
+            e.printStackTrace();
+            return;
+        }
+
+        webSocketClient = new dev.gustavoavila.websocketclient.WebSocketClient(uri) {
+            @Override
+            public void onOpen() {
+                if(connectionListener != null) {
+                    connectionListener.onConnectionSuccess();
+                }
+            }
+
+            @Override
+            public void onTextReceived(String message) {
+                System.out.println("onTextReceived "+message);
+
+                // [
+                //  {
+                //    "type": "sendAPDU",
+                //    "payload": "eyJjYXJkU2Vzc2lvbklkIjoiMzUwOTU4NGEtMDRlNy00NzU2LWJhYjAtMGRhNGE4NGQwYzEyIiwiYXBkdSI6IkFJZ0FBQmlBSjJpQkdabVpsb05wRDdiRDI3RWgweTFrbVV0RDN0a0EifQ=="
+                //  },
+                //  "38a5fb1b-f8e4-4132-8ec6-00fcd07bc5cc"
+                //]
+                // payload base64 decoded:
+                // {
+                //  "cardSessionId": "3509584a-04e7-4756-bab0-0da4a84d0c12",
+                //  "apdu": "AIgAABiAJ2iBGZmZloNpD7bD27Eh0y1kmUtD3tkA"
+                //}
+                try {
+                    JSONArray jObject = new JSONArray(message);
+                    String payload = jObject.getJSONObject(0).getString("payload");
+                    String apduJson = String.valueOf(DatatypeConverter.parseBase64Binary(payload));
+                    JSONObject apduJsonObject = new JSONObject(apduJson);
+                    String apdu = apduJsonObject.getString("apdu");
+                    byte[] apduBytes = DatatypeConverter.parseBase64Binary(apdu);
+                    MqttMessage mqttMessage = new MqttMessage();
+                    mqttMessage.setPayload(apduBytes);
+                    callback.onMessageArrived("Websocket", mqttMessage);
+                } catch (JSONException e) {
+                    throw new RuntimeException(e);
+                }
+            }
+
+            @Override
+            public void onBinaryReceived(byte[] data) {
+                System.out.println("onBinaryReceived");
+            }
+
+            @Override
+            public void onPingReceived(byte[] data) {
+                System.out.println("onPingReceived");
+            }
+
+            @Override
+            public void onPongReceived(byte[] data) {
+                System.out.println("onPongReceived");
+            }
+
+            @Override
+            public void onException(Exception e) {
+                if(connectionListener != null) {
+                    connectionListener.onConnectionFailure();
+                }
+            }
+
+            @Override
+            public void onCloseReceived(int reason, String description) {
+
+            }
+        };
+
+        webSocketClient.setConnectTimeout(10000);
+        webSocketClient.setReadTimeout(60000);
+        // webSocketClient.addHeader("Origin", "http://developer.example.com");
+        webSocketClient.enableAutomaticReconnection(5000);
+        webSocketClient.connect();
+    }
+
+    @Override
+    public void publish(CardTerminalMessage message) {
+        // [
+        //  {
+        //    "type": "sendAPDUResponse",
+        //    "payload": "eyJjYXJkU2Vzc2lvbklkIjoiMzUwOTU4NGEtMDRlNy00NzU2LWJhYjAtMGRhNGE4NGQwYzEyIiwicmVzcG9uc2UiOiJrYk5BSzR4djRueXZ3RU80ZndnbVptbkZud0dTYjIrV0RmdEpxMlN1czBsd3g1clFVUTl0cTBRMXFLd2x5anhwYUFMMENTSjFnV1JWUWtmVnpvWXh4WkFBIn0="
+        //  },
+        //  "38a5fb1b-f8e4-4132-8ec6-00fcd07bc5cc"
+        //]
+        // base 64 decoded payload:
+        // {
+        //  "cardSessionId": "3509584a-04e7-4756-bab0-0da4a84d0c12",
+        //  "response": "kbNAK4xv4nyvwEO4fwgmZmnFnwGSb2+WDftJq2Sus0lwx5rQUQ9tq0Q1qKwlyjxpaAL0CSJ1gWRVQkfVzoYxxZAA"
+        //}
+        String response = DatatypeConverter.printBase64Binary(message.getMessage());
+
+        webSocketClient.send("[{\"type\": \"sendADPUResponse\", \"payload\": \""+ DatatypeConverter.printBase64Binary(("{\"response\": \""+response+"\"}").getBytes()) +"\"}]");
+    }
+
+    @Override
+    public void disconnect() {
+        webSocketClient.close(0, 0, null);
+    }
+
+    @Override
+    public void setCallback(CallbackHandler callback) {
+        this.callback = callback;
+    }
+
+    @Override
+    public void sendCardRemovedEvent(String deviceId) {
+
+    }
+
+    @Override
+    public void sendFUMessage(String deviceId) {
+
+    }
+
+    @Override
+    public void sendCardInsertedMessage(String deviceId) {
+
+    }
+}

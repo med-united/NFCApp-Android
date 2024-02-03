@@ -45,6 +45,7 @@ dependencies {
     implementation group: 'com.fasterxml.jackson.core', name: 'jackson-databind', version: '2.14.2'
     implementation 'javax.xml.bind:jaxb-api:2.4.0-b180830.0359'
     implementation 'xerces:xercesImpl:2.12.0'
+    implementation 'dev.gustavoavila:java-android-websocket-client:2.0.2'
     implementation files('libs/asn1-runtime.jar')
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.mockito:mockito-core:3.12.4'

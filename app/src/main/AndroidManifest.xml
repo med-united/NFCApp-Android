@@ -38,7 +38,7 @@
 
         <activity android:name=".activities.PrescriptionRedeemActivity"></activity>
 
-        <service android:name=".service.MQTTService" />
+        <service android:name=".service.ConnectionService" />
 
     </application>
 

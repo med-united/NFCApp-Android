@@ -7,7 +7,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import de.gematik.ti.cardreader.provider.api.events.card.CardAbsentEvent;
-import health.medunited.nfcapp_android.artemis.MqttClientManager;
+import health.medunited.nfcapp_android.artemis.ClientManager;
 import health.medunited.nfcapp_android.activities.CardInsertionActivity;
 import health.medunited.nfcapp_android.util.DeviceUtils;
 
@@ -25,10 +25,10 @@ public class CardAbsentEventSubscriber {
     public void onCardAbsentEvent(CardAbsentEvent event) {
         context.setStatusText("Kann Karte nicht an Server senden");
         try {
-            MqttClientManager mqttClientManager = MqttClientManager.getInstance();
-            mqttClientManager.sendCardRemovedEvent(DeviceUtils.getDeviceId(context));
-        } catch (MqttException e) {
-            log.log(Level.SEVERE, "Error communicating with the server");
+            ClientManager clientManager = ClientManager.getInstance();
+            clientManager.sendCardRemovedEvent(DeviceUtils.getDeviceId(context));
+        } catch (Exception e) {
+            log.log(Level.SEVERE, "Error communicating with the server", e);
         }
 
     }
