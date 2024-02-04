@@ -1,6 +1,7 @@
 package health.medunited.nfcapp_android.artemis;
 
 import android.content.Context;
+import android.util.Log;
 
 import org.eclipse.paho.client.mqttv3.MqttMessage;
 import org.json.JSONArray;
@@ -39,7 +40,7 @@ public class WebSocketClient implements Client {
 
             @Override
             public void onTextReceived(String message) {
-                System.out.println("onTextReceived "+message);
+                Log.d(WebSocketClient.class.getName(), "onTextReceived "+message);
 
                 // [
                 //  {
@@ -55,8 +56,14 @@ public class WebSocketClient implements Client {
                 //}
                 try {
                     JSONArray jObject = new JSONArray(message);
-                    String payload = jObject.getJSONObject(0).getString("payload");
-                    String apduJson = String.valueOf(DatatypeConverter.parseBase64Binary(payload));
+                    JSONObject firstMessage = jObject.getJSONObject(0);
+                    String type = firstMessage.getString("type");
+
+                    if(type == null || !type.equals("sendAPDU")) {
+                        return;
+                    }
+                    String payload = firstMessage.getString("payload");
+                    String apduJson = new String(DatatypeConverter.parseBase64Binary(payload));
                     JSONObject apduJsonObject = new JSONObject(apduJson);
                     String apdu = apduJsonObject.getString("apdu");
                     byte[] apduBytes = DatatypeConverter.parseBase64Binary(apdu);
@@ -64,23 +71,23 @@ public class WebSocketClient implements Client {
                     mqttMessage.setPayload(apduBytes);
                     callback.onMessageArrived("Websocket", mqttMessage);
                 } catch (JSONException e) {
-                    throw new RuntimeException(e);
+                    Log.e(WebSocketClient.class.getName(), "onTextReceived could not process message", e);
                 }
             }
 
             @Override
             public void onBinaryReceived(byte[] data) {
-                System.out.println("onBinaryReceived");
+                Log.d(WebSocketClient.class.getName(),"onBinaryReceived");
             }
 
             @Override
             public void onPingReceived(byte[] data) {
-                System.out.println("onPingReceived");
+                Log.d(WebSocketClient.class.getName(),"onPingReceived");
             }
 
             @Override
             public void onPongReceived(byte[] data) {
-                System.out.println("onPongReceived");
+                Log.d(WebSocketClient.class.getName(),"onPongReceived");
             }
 
             @Override
@@ -119,7 +126,7 @@ public class WebSocketClient implements Client {
         //}
         String response = DatatypeConverter.printBase64Binary(message.getMessage());
 
-        webSocketClient.send("[{\"type\": \"sendADPUResponse\", \"payload\": \""+ DatatypeConverter.printBase64Binary(("{\"response\": \""+response+"\"}").getBytes()) +"\"}]");
+        webSocketClient.send("[{\"type\": \"sendAPDUResponse\", \"payload\": \""+ DatatypeConverter.printBase64Binary(("{\"response\": \""+response+"\"}").getBytes()) +"\"}]");
     }
 
     @Override
@@ -144,6 +151,6 @@ public class WebSocketClient implements Client {
 
     @Override
     public void sendCardInsertedMessage(String deviceId) {
-
+        webSocketClient.send("[{\"type\": \"registerEGK\"}]");
     }
 }
