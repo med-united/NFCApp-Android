@@ -34,8 +34,8 @@ import de.gematik.ti.cardreader.provider.nfc.control.NfcCardChecker;
 import de.gematik.ti.cardreader.provider.nfc.entities.NfcCardReader;
 import health.medunited.nfcapp_android.activities.task.FetchPrescriptions;
 import health.medunited.nfcapp_android.artemis.CardTerminalMessage;
-import health.medunited.nfcapp_android.artemis.MqttClientManager;
-import health.medunited.nfcapp_android.artemis.MqttCallbackHandler;
+import health.medunited.nfcapp_android.artemis.ClientManager;
+import health.medunited.nfcapp_android.artemis.CallbackHandler;
 import health.medunited.nfcapp_android.artemis.Topics;
 import health.medunited.nfcapp_android.codec.Message;
 import health.medunited.nfcapp_android.egk.CardAbsentEventSubscriber;
@@ -43,7 +43,7 @@ import health.medunited.nfcapp_android.egk.CardCommandHandler;
 import health.medunited.nfcapp_android.R;
 import health.medunited.nfcapp_android.util.DeviceUtils;
 
-public class CardInsertionActivity extends AppCompatActivity implements MqttCallbackHandler {
+public class CardInsertionActivity extends AppCompatActivity implements CallbackHandler {
 
     private static final Logger log = Logger.getLogger(CardInsertionActivity.class.getName());
 
@@ -54,7 +54,7 @@ public class CardInsertionActivity extends AppCompatActivity implements MqttCall
     private CardAbsentEventSubscriber cardAbsentEventSubscriber;
     private BottomSheetDialog bottomSheetDialog;
     private Handler handler;
-    private MqttClientManager mqttClientManager;
+    private ClientManager clientManager;
     static ObjectMapper objectMapper = new ObjectMapper();
     static boolean first = true;
     static int messageCount = 0;
@@ -64,8 +64,8 @@ public class CardInsertionActivity extends AppCompatActivity implements MqttCall
         super.onCreate(savedInstanceState);
         supportRequestWindowFeature(Window.FEATURE_NO_TITLE);
         setContentView(R.layout.activity_card_insert);
-        mqttClientManager = MqttClientManager.getInstance();
-        mqttClientManager.subscribe(this);
+        clientManager = ClientManager.getInstance();
+        clientManager.subscribe(this);
         handler = new Handler(Looper.getMainLooper());
         initializeViews();
         initializeNfcAdapter();
@@ -134,9 +134,7 @@ public class CardInsertionActivity extends AppCompatActivity implements MqttCall
         CardTerminalMessage deviceMessage = new CardTerminalMessage();
         deviceMessage.setDeviceId(deviceId);
         deviceMessage.setMessage(constructCardRemovedMessage());
-        byte[] payload = serializeDeviceMessage(deviceMessage);
-        MqttMessage message = new MqttMessage(payload);
-        mqttClientManager.publish(Topics.CARD_TERMINAL, message);
+        clientManager.publish(deviceMessage);
     }
 
     private byte[] constructCardRemovedMessage() {
@@ -168,27 +166,11 @@ public class CardInsertionActivity extends AppCompatActivity implements MqttCall
     }
 
     private void sendCardResponseEvent(String deviceId, byte[] commandBytes, IResponseApdu response) {
-        try {
-
-            byte[] sicctMessage = constructSicctMessage(commandBytes, response);
-            CardTerminalMessage deviceMessage = new CardTerminalMessage();
-            deviceMessage.setDeviceId(deviceId);
-            deviceMessage.setMessage(sicctMessage);
-            byte[] payload = serializeDeviceMessage(deviceMessage);
-            MqttMessage message = new MqttMessage(payload);
-            mqttClientManager.publish(Topics.CARD_TERMINAL, message);
-        } catch (MqttException e) {
-            log.log(Level.SEVERE, "Could not send message with payload", e);
-        }
-    }
-
-    private byte[] serializeDeviceMessage(CardTerminalMessage deviceMessage) {
-        try {
-            return objectMapper.writeValueAsBytes(deviceMessage);
-        } catch (JsonProcessingException e) {
-            log.log(Level.SEVERE, "Error serializing LWT message: ", e);
-            return null;
-        }
+        byte[] sicctMessage = constructSicctMessage(commandBytes, response);
+        CardTerminalMessage cardTerminalMessage = new CardTerminalMessage();
+        cardTerminalMessage.setDeviceId(deviceId);
+        cardTerminalMessage.setMessage(sicctMessage);
+        clientManager.publish(cardTerminalMessage);
     }
 
     private void initializeViews() {
@@ -232,17 +214,17 @@ public class CardInsertionActivity extends AppCompatActivity implements MqttCall
     }
 
     private void subscribeToDeviceEvents() {
-        mqttClientManager.subscribe(this);
+        clientManager.subscribe(this);
         String text = "Für Nachrichten angemeldet";
         setStatusText(text);
     }
 
     private void publishDeviceFUMessage() {
         try {
-            mqttClientManager.sendFUMessage(DeviceUtils.getDeviceId(this));
+            clientManager.sendFUMessage(DeviceUtils.getDeviceId(this));
             String text = "Neues Gerät angemeldet";
             setStatusText(text);
-        } catch (MqttException e) {
+        } catch (Exception e) {
             log.log(Level.SEVERE, "Error communicating with the server: ", e);
             String text = "Fehler bei Gerät anmelden";
             setStatusText(text);
@@ -288,11 +270,7 @@ public class CardInsertionActivity extends AppCompatActivity implements MqttCall
         buttonCancel.setOnClickListener(v -> {
             bottomSheetDialog.dismiss();
             finishAndRemoveTask();
-            try {
-                MqttClientManager.getInstance().sendCardRemovedEvent(DeviceUtils.getDeviceId(this));
-            } catch (MqttException e) {
-                throw new RuntimeException(e);
-            }
+            ClientManager.getInstance().sendCardRemovedEvent(DeviceUtils.getDeviceId(this));
         });
     }
 

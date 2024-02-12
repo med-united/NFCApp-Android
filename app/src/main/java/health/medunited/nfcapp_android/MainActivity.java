@@ -18,13 +18,19 @@ import android.widget.Toast;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.logging.Logger;
 
 import health.medunited.nfcapp_android.activities.CanInsertionActivity;
 import health.medunited.nfcapp_android.artemis.Broker;
+import health.medunited.nfcapp_android.artemis.ClientManager;
+import health.medunited.nfcapp_android.artemis.MqttClient;
+import health.medunited.nfcapp_android.artemis.WebSocketClient;
 import health.medunited.nfcapp_android.exception.GlobalExceptionHandler;
-import health.medunited.nfcapp_android.service.MQTTService;
+import health.medunited.nfcapp_android.service.AbstractService;
+import health.medunited.nfcapp_android.service.ConnectionService;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -35,8 +41,8 @@ public class MainActivity extends AppCompatActivity {
     private final BroadcastReceiver connectionStatusReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
-            if (MQTTService.MQTT_CONNECTION_STATUS_ACTION.equals(intent.getAction())) {
-                boolean isConnected = intent.getBooleanExtra(MQTTService.MQTT_CONNECTION_STATUS_EXTRA, false);
+            if (AbstractService.CONNECTION_STATUS_ACTION.equals(intent.getAction())) {
+                boolean isConnected = intent.getBooleanExtra(AbstractService.CONNECTION_STATUS_EXTRA, false);
                 if (isConnected) {
                     Toast.makeText(MainActivity.this, "Verbindung erfolgreich", Toast.LENGTH_SHORT).show();
                     // Connection success, dismiss the progress dialog
@@ -47,7 +53,7 @@ public class MainActivity extends AppCompatActivity {
                     Toast.makeText(MainActivity.this, "Verbindung fehlgeschlagen", Toast.LENGTH_SHORT).show();
                     if (progressDialog != null && progressDialog.isShowing()) {
                         progressDialog.dismiss();
-                        initializeAndStartMQTTService();
+                        initializeAndStartService();
                     }
                 }
             }
@@ -61,25 +67,28 @@ public class MainActivity extends AppCompatActivity {
         Thread.setDefaultUncaughtExceptionHandler(new GlobalExceptionHandler());
 
         setContentView(R.layout.activity_main);
-
-
-        initializeAndStartMQTTService();
+        initializeAndStartService();
     }
 
-    private void initializeAndStartMQTTService() {
-        CompletableFuture<String> userInputFuture = new CompletableFuture<>();
+    private void initializeAndStartService() {
+
+        CompletableFuture<Map<String, String>> userInputFuture = new CompletableFuture<>();
         showDialogToInsertBrokerUrl(userInputFuture::complete);
 
-        userInputFuture.thenAccept(brokerUrl -> {
+        userInputFuture.thenAccept(map -> {
+            String brokerUrl = map.get("broker");
             if (brokerUrl.equals("localhost")) {
                 Broker.setBrokerUrl("ssl://localhost:8883");
             } else {
                 Broker.setBrokerUrl(brokerUrl);
             }
 
+            String protocolString = map.get("protocol");
+
             progressDialog = showProgressDialog();
 
-            Intent intent = new Intent(this, MQTTService.class);
+            ClientManager.client = protocolString.equals("mqtt") ? new MqttClient() : new WebSocketClient();
+            Intent intent = new Intent(this, ConnectionService.class );
             this.startService(intent);
 
             setupNextActivityButton();
@@ -122,12 +131,23 @@ public class MainActivity extends AppCompatActivity {
         AlertDialog dialog = dialogBuilder.create();
         dialog.setCancelable(false);
 
+
+        Spinner protocol = dialogView.findViewById(R.id.protocol);
+
         confirmButton.setOnClickListener(v -> {
             String brokerComboSelect = edit_text_input.getSelectedItem().toString();
             if (brokerComboSelect.equals("use-text-input")) {
                 brokerComboSelect = custom_broker_url.getText().toString();
             }
-            callback.onConfirm(brokerComboSelect);
+            Object item = protocol.getSelectedItem();
+            // possible values for protocol: websocket, mqtt
+            String protocolString = item == null ? "websocket" : item.toString();
+
+            Map<String,String> map = new HashMap<>();
+            map.put("broker", brokerComboSelect);
+            map.put("protocol", protocolString);
+
+            callback.onConfirm(map);
             dialog.dismiss();
         });
 
@@ -137,7 +157,7 @@ public class MainActivity extends AppCompatActivity {
     private AlertDialog showProgressDialog() {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         builder.setTitle("Verbinden")
-                .setMessage("Bitte warten Sie, während eine Verbindung zum MQTT-Server hergestellt wird...")
+                .setMessage("Bitte warten Sie, während eine Verbindung zum Server hergestellt wird...")
                 .setCancelable(false);
 
         AlertDialog progressDialog = builder.create();
@@ -156,7 +176,7 @@ public class MainActivity extends AppCompatActivity {
 
         nfcAdapter.disableReaderMode(this);
 
-        IntentFilter filter = new IntentFilter(MQTTService.MQTT_CONNECTION_STATUS_ACTION);
+        IntentFilter filter = new IntentFilter(AbstractService.CONNECTION_STATUS_ACTION);
         registerReceiver(connectionStatusReceiver, filter);
     }
 
@@ -194,7 +214,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public interface DialogCallback {
-        void onConfirm(String userInput);
+        void onConfirm(Map<String,String> userInput);
     }
 }
 

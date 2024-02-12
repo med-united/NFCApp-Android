@@ -29,7 +29,7 @@ import de.gematik.ti.healthcardaccess.operation.Subscriber;
 import de.gematik.ti.openhealthcard.events.request.RequestPaceKeyEvent;
 import de.gematik.ti.openhealthcard.events.response.entities.PaceKey;
 import health.medunited.nfcapp_android.activities.CardInsertionActivity;
-import health.medunited.nfcapp_android.artemis.MqttClientManager;
+import health.medunited.nfcapp_android.artemis.ClientManager;
 import health.medunited.nfcapp_android.codec.Message;
 import health.medunited.nfcapp_android.util.DeviceUtils;
 
@@ -71,9 +71,9 @@ public class CardCommandHandler {
                             event.getResponseListener()
                                     .handlePaceKey(paceKey);
                             try {
-                                MqttClientManager mqttClientManager = MqttClientManager.getInstance();
-                                mqttClientManager.sendCardInsertedMessage(DeviceUtils.getDeviceId(cardInsertionActivity));
-                            } catch (MqttException e) {
+                                ClientManager clientManager = ClientManager.getInstance();
+                                clientManager.sendCardInsertedMessage(DeviceUtils.getDeviceId(cardInsertionActivity));
+                            } catch (Exception e) {
                                 log.log(Level.SEVERE, "Error communicating with the server: ", e);
                                 cardInsertionActivity.setStatusText("Kann Karte nicht an Server senden");
                             }
