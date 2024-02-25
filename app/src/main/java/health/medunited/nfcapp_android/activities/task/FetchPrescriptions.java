@@ -8,10 +8,14 @@ import android.util.Log;
 
 import androidx.annotation.NonNull;
 
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 import org.xmlpull.v1.XmlPullParser;
 import org.xmlpull.v1.XmlPullParserException;
 import org.xmlpull.v1.XmlPullParserFactory;
 
+import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.ref.WeakReference;
@@ -41,9 +45,12 @@ public class FetchPrescriptions extends AsyncTask<Void, Void, List<Prescription>
     ProgressDialog pdLoading;
     private final WeakReference<CardInsertionActivity> contextRef;
 
-    public FetchPrescriptions(CardInsertionActivity context) {
+    private byte[] payload;
+
+    public FetchPrescriptions(CardInsertionActivity context, byte[] payload) {
         this.pdLoading = new ProgressDialog(context);
         this.contextRef = new WeakReference<>(context);
+        this.payload = payload;
     }
 
     @Override
@@ -76,40 +83,6 @@ public class FetchPrescriptions extends AsyncTask<Void, Void, List<Prescription>
     }
 
     @SuppressLint("TrulyRandom")
-    public static void trustAllCerts() {
-        try {
-            TrustManager[] trustAllCerts = new TrustManager[]{new
-                    X509TrustManager() {
-                        public X509Certificate[] getAcceptedIssuers() {
-                            return new X509Certificate[0];
-                        }
-
-                        @Override
-                        public void checkClientTrusted(X509Certificate[]
-                                                               certs, String authType) {
-                        }
-
-                        @Override
-                        public void checkServerTrusted(X509Certificate[]
-                                                               certs, String authType) {
-                        }
-                    }};
-
-            SSLContext sc = SSLContext.getInstance("SSL");
-            sc.init(null, trustAllCerts, new SecureRandom());
-
-
-            HttpsURLConnection
-                    .setDefaultSSLSocketFactory(sc.getSocketFactory());
-            HttpsURLConnection.setDefaultHostnameVerifier(new HostnameVerifier() {
-                @Override
-                public boolean verify(String arg0, SSLSession arg1) {
-                    return true;
-                }
-            });
-        } catch (Exception ignored) {
-        }
-    }
 
     @NonNull
     public List<Prescription> getPrescriptions(boolean useMockData) {
@@ -125,21 +98,15 @@ public class FetchPrescriptions extends AsyncTask<Void, Void, List<Prescription>
                 Resources res = contextRef.get().getResources();
                 xpp = res.getXml(health.medunited.nfcapp_android.R.xml.task_with_pnw);
             } else {
-                trustAllCerts();
-                String brokerName = Broker.getBrokerName();
-                URL url = new URL(BuildConfig.PRESCRIPTION_FETCH_URL.replace("__broker__", brokerName));
-                Log.d("","getPrescriptions from URL:"+url);
-                URLConnection connection = url.openConnection();
-                connection.setRequestProperty("Accept", "application/xml");
-                connection.setConnectTimeout(5000); //It will mean that the Primary System is not reachable
-                connection.setReadTimeout(20000); //It will mean that the Primary System is reachable but the response is not coming
-                is = connection.getInputStream();
+                JSONArray jObject = new JSONArray(new String(payload));
+
+                is = new ByteArrayInputStream(jObject.getJSONObject(0).getString("tokens").getBytes());
                 xpp = factory.newPullParser();
                 xpp.setInput(is, "UTF_8");
             }
 
             loadedPrescriptions = parseXmlPrescriptions(xpp);
-        } catch (XmlPullParserException | IOException e) {
+        } catch (XmlPullParserException | JSONException | IOException e) {
             handlePrescriptionLoadingError(e);
         } finally {
             closeInputStreamQuietly(is);

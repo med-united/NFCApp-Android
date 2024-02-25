@@ -62,11 +62,12 @@ public class WebSocketClient implements Client {
                     if(type == null || !type.equals("sendAPDU")) {
                         return;
                     }
+                    byte[] apduBytes;
                     String payload = firstMessage.getString("payload");
                     String apduJson = new String(DatatypeConverter.parseBase64Binary(payload));
                     JSONObject apduJsonObject = new JSONObject(apduJson);
                     String apdu = apduJsonObject.getString("apdu");
-                    byte[] apduBytes = DatatypeConverter.parseBase64Binary(apdu);
+                    apduBytes = DatatypeConverter.parseBase64Binary(apdu);
                     MqttMessage mqttMessage = new MqttMessage();
                     mqttMessage.setPayload(apduBytes);
                     callback.onMessageArrived("Websocket", mqttMessage);

@@ -56,7 +56,6 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
     private Handler handler;
     private ClientManager clientManager;
     static ObjectMapper objectMapper = new ObjectMapper();
-    static boolean first = true;
     static int messageCount = 0;
 
     @Override
@@ -110,24 +109,20 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
         messageCount++;
         setMessageCount(messageCount);
 
-        IResponseApdu iResponseApdu = CardCommandHandler.sendCommand(message.getPayload());
+        byte[] payload = message.getPayload();
 
-        if (iResponseApdu != null) {
-            sendCardResponseEvent(deviceId, message.getPayload(), iResponseApdu);
-        } else {
-            Log.w("APDU", "No response given");
-        }
-        Message sicct = new Message(message.getPayload());
-
-        if (isLastMessage(sicct)) {
-            if (!first) {
-                runOnUiThread(() -> new FetchPrescriptions(this).execute());
+        if (isLastMessage(payload)) {
+                runOnUiThread(() -> new FetchPrescriptions(this, payload).execute());
                 messageCount = 0;
-                first = true; // Reset first to true after executing
+        } else {
+            IResponseApdu iResponseApdu = CardCommandHandler.sendCommand(payload);
+            if (iResponseApdu != null) {
+                sendCardResponseEvent(deviceId, payload, iResponseApdu);
             } else {
-                first = false; // Set first to false for subsequent iterations
+                Log.w("APDU", "No response given");
             }
         }
+
     }
 
     public void sendCardRemovedEvent(String deviceId) throws MqttException {
@@ -143,8 +138,8 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
         return DatatypeConverter.parseHexBinary("500000000E000000000485020000");
     }
 
-    private boolean isLastMessage(Message sicct) {
-        return sicct.getCLA() == 0x00 && sicct.getIns() == (byte) 0xB0 && sicct.getP1() == (byte) 0x87 && sicct.getP2() == 0x00;
+    private boolean isLastMessage(byte[] payload) {
+        return payload[0] == '[';
     }
 
     private byte[] constructSicctMessage(byte[] commandBytes, IResponseApdu response) {

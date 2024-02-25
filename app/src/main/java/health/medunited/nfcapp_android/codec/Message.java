@@ -101,7 +101,9 @@ public class Message {
     }
     public byte[] getAPDUData() {
         byte[] body = getBody();
-        if(body[4] != 0 && body.length > 5) {
+        if(body.length < 5) {
+            return new byte[0];
+        } else if(body[4] != 0 && body.length > 5) {
             return Arrays.copyOfRange(body, 5, getAPDULength()+5);
         } else if(getAPDULength() > 0) {
             return Arrays.copyOfRange(body, 7, getAPDULength()+7);

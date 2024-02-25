@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string-array name="brokers">
-        <item>wss://cardlink.service-health.de:8444/80276003650110006580-20230112</item>
+        <item>wss://cardlink.service-health.de:8444/websocket/80276003650110006580-20230112</item>
         <item>ws://192.168.178.84:8081/websocket</item>
         <item>ssl://localhost:8883</item>
         <item>ssl://lhtufukeqw3tayq1.myfritz.net:8883</item>
