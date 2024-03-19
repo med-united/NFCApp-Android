@@ -2,20 +2,25 @@ package health.medunited.nfcapp_android.egk;
 
 import android.util.Log;
 
+import androidx.annotation.NonNull;
+
 import org.eclipse.paho.client.mqttv3.MqttException;
 import org.greenrobot.eventbus.Subscribe;
+import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.UUID;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
 
 import javax.xml.bind.DatatypeConverter;
 
+import de.gematik.ti.cardreader.provider.api.card.CardException;
 import de.gematik.ti.cardreader.provider.api.card.ICard;
 import de.gematik.ti.cardreader.provider.api.card.ICardChannel;
 import de.gematik.ti.cardreader.provider.api.command.AbstractApdu;
@@ -72,7 +77,36 @@ public class CardCommandHandler {
                                     .handlePaceKey(paceKey);
                             try {
                                 ClientManager clientManager = ClientManager.getInstance();
-                                clientManager.sendCardInsertedMessage(DeviceUtils.getDeviceId(cardInsertionActivity));
+
+                                byte[] fcp = sendCommand("SELECT, AID, first occurrence, Antwortdaten mit FCP", parseHexBinary("00a40404000000")).getData();
+                                // short file identifier 0x1D
+                                byte[] atr = sendCommand("Read Binary EF.ATR", parseHexBinary("00b09d00000000")).getData();
+                                // short file identifier 0x02
+                                byte[] gdo = sendCommand("Read Binary EF.GDO", parseHexBinary("00b08200000000")).getData();
+                                // short file identifier 0x11
+                                byte[] cardVersion = sendCommand("Read EF.Version2", parseHexBinary("00b09100000000")).getData();
+
+
+                                byte[] x509AuthRSA =sendCommand("SELECT FILE EF ESIGN", parseHexBinary("00a4040c0aa000000167455349474e")).getBytes();
+                                byte[] x509AuthECC = sendCommand("Read Binary MF / DF.ESIGN / EF.C.CH.AUT.E256", parseHexBinary("00b08400000000")).getBytes();
+
+                                sendCommand("SELECT FILE MF", parseHexBinary("00a4040c07d2760001448000"));
+                                byte[] cvcAuth = sendCommand("READ BINARY MF / EF.C.eGK.AUT_CVC.E256", parseHexBinary("00b08600000000")).getBytes();
+                                byte[] cvcCA = sendCommand("READ BINARY MF / EF.C.CA.CS.E256", parseHexBinary("00b08700000000")).getBytes();
+
+                                JSONObject jsonObject = new JSONObject();
+                                jsonObject.put("cardSessionId", UUID.randomUUID().toString());
+                                jsonObject.put("gdo", printBase64Binary(gdo));
+                                jsonObject.put("atr", printBase64Binary(atr));
+                                jsonObject.put("cardVersion", printBase64Binary(cardVersion));
+                                jsonObject.put("x509AuthRSA", printBase64Binary(x509AuthRSA));
+                                jsonObject.put("x509AuthECC", printBase64Binary(x509AuthECC));
+                                jsonObject.put("cvcAuth", printBase64Binary(cvcAuth));
+                                jsonObject.put("cvcCA", printBase64Binary(cvcCA));
+                                jsonObject.put("client", "COM");
+                                String json = jsonObject.toString();
+
+                                clientManager.sendCardInsertedMessage(DeviceUtils.getDeviceId(cardInsertionActivity), json);
                             } catch (Exception e) {
                                 log.log(Level.SEVERE, "Error communicating with the server: ", e);
                                 cardInsertionActivity.setStatusText("Kann Karte nicht an Server senden");
@@ -101,6 +135,134 @@ public class CardCommandHandler {
         }
     }
 
+    // Taken from https://github.com/javaee/jaxb-spec/blob/master/jaxb-api/src/main/java/javax/xml/bind/DatatypeConverterImpl.java#L76
+    public byte[] parseHexBinary(String s) {
+        final int len = s.length();
+
+        // "111" is not a valid hex encoding.
+        if (len % 2 != 0) {
+            throw new IllegalArgumentException("hexBinary needs to be even-length: " + s);
+        }
+
+        byte[] out = new byte[len / 2];
+
+        for (int i = 0; i < len; i += 2) {
+            int h = hexToBin(s.charAt(i));
+            int l = hexToBin(s.charAt(i + 1));
+            if (h == -1 || l == -1) {
+                throw new IllegalArgumentException("contains illegal character for hexBinary: " + s);
+            }
+
+            out[i / 2] = (byte) (h * 16 + l);
+        }
+
+        return out;
+    }
+
+    private static int hexToBin(char ch) {
+        if ('0' <= ch && ch <= '9') {
+            return ch - '0';
+        }
+        if ('A' <= ch && ch <= 'F') {
+            return ch - 'A' + 10;
+        }
+        if ('a' <= ch && ch <= 'f') {
+            return ch - 'a' + 10;
+        }
+        return -1;
+    }
+
+    public static String printBase64Binary(byte[] input) {
+        return _printBase64Binary(input);
+    }
+
+    public static String _printBase64Binary(byte[] input) {
+        return _printBase64Binary(input, 0, input.length);
+    }
+
+    public static String _printBase64Binary(byte[] input, int offset, int len) {
+        char[] buf = new char[((len + 2) / 3) * 4];
+        int ptr = _printBase64Binary(input, offset, len, buf, 0);
+        assert ptr == buf.length;
+        return new String(buf);
+    }
+
+    /**
+     * Encodes a byte array into a char array by doing base64 encoding.
+     *
+     * The caller must supply a big enough buffer.
+     *
+     * @return
+     *      the value of {@code ptr+((len+2)/3)*4}, which is the new offset
+     *      in the output buffer where the further bytes should be placed.
+     */
+    public static int _printBase64Binary(byte[] input, int offset, int len, char[] buf, int ptr) {
+        // encode elements until only 1 or 2 elements are left to encode
+        int remaining = len;
+        int i;
+        for (i = offset;remaining >= 3; remaining -= 3, i += 3) {
+            buf[ptr++] = encode(input[i] >> 2);
+            buf[ptr++] = encode(
+                    ((input[i] & 0x3) << 4)
+                            | ((input[i + 1] >> 4) & 0xF));
+            buf[ptr++] = encode(
+                    ((input[i + 1] & 0xF) << 2)
+                            | ((input[i + 2] >> 6) & 0x3));
+            buf[ptr++] = encode(input[i + 2] & 0x3F);
+        }
+        // encode when exactly 1 element (left) to encode
+        if (remaining == 1) {
+            buf[ptr++] = encode(input[i] >> 2);
+            buf[ptr++] = encode(((input[i]) & 0x3) << 4);
+            buf[ptr++] = '=';
+            buf[ptr++] = '=';
+        }
+        // encode when exactly 2 elements (left) to encode
+        if (remaining == 2) {
+            buf[ptr++] = encode(input[i] >> 2);
+            buf[ptr++] = encode(((input[i] & 0x3) << 4)
+                    | ((input[i + 1] >> 4) & 0xF));
+            buf[ptr++] = encode((input[i + 1] & 0xF) << 2);
+            buf[ptr++] = '=';
+        }
+        return ptr;
+    }
+
+    private static final char[] encodeMap = initEncodeMap();
+
+    private static char[] initEncodeMap() {
+        char[] map = new char[64];
+        int i;
+        for (i = 0; i < 26; i++) {
+            map[i] = (char) ('A' + i);
+        }
+        for (i = 26; i < 52; i++) {
+            map[i] = (char) ('a' + (i - 26));
+        }
+        for (i = 52; i < 62; i++) {
+            map[i] = (char) ('0' + (i - 52));
+        }
+        map[62] = '+';
+        map[63] = '/';
+
+        return map;
+    }
+
+    public static char encode(int i) {
+        return encodeMap[i & 0x3F];
+    }
+
+    private static final char[] hexCode = "0123456789ABCDEF".toCharArray();
+
+    public static String printHexBinary(byte[] data) {
+        StringBuilder r = new StringBuilder(data.length * 2);
+        for (byte b : data) {
+            r.append(hexCode[(b >> 4) & 0xF]);
+            r.append(hexCode[(b & 0xF)]);
+        }
+        return r.toString();
+    }
+
     public static IResponseApdu sendCommand(byte[] sicctWithApduMessage) {
         try {
             if (healthCard == null) {
@@ -110,26 +272,11 @@ public class CardCommandHandler {
                 });
                 return new ResponseApdu(new byte[]{0x62, 0x00});
             }
-            // Open a basic channel
-            ICardChannel channel = healthCard.getCurrentCardChannel();
+
 
             CommandApdu command = unwrapCommandApdu(sicctWithApduMessage);
 
-            byte CLA = (byte) command.getCla();
-            byte INS = (byte) command.getIns();
-            byte P1 = (byte) command.getP1();
-            byte P2 = (byte) command.getP2();
-
-            String apduPrefix = DatatypeConverter.printHexBinary(new byte[]{
-                    CLA, INS, P1, P2
-            });
-            APDUTiming apduTiming = new APDUTiming(apduPrefix);
-
-            apduTimings.computeIfAbsent(apduPrefix, key -> new ArrayList<>()).add(apduTiming);
-
-            // Transmit the command and receive the response
-            IResponseApdu response = channel.transmit(command);
-            apduTiming.stop();
+            IResponseApdu response = sendCommand(command);
 
             return response;
 
@@ -143,6 +290,33 @@ public class CardCommandHandler {
         }
     }
 
+    private static IResponseApdu sendCommand(String s, byte[] command) throws CardException {
+        CommandApdu commandApdu = getCommandApdu(Message.getAPDULength(command), command);
+        IResponseApdu responseApdu = sendCommand(commandApdu);
+        return responseApdu;
+    }
+
+    private static IResponseApdu sendCommand(CommandApdu command) throws CardException {
+        // Open a basic channel
+        ICardChannel channel = healthCard.getCurrentCardChannel();
+        byte CLA = (byte) command.getCla();
+        byte INS = (byte) command.getIns();
+        byte P1 = (byte) command.getP1();
+        byte P2 = (byte) command.getP2();
+
+        String apduPrefix = printHexBinary(new byte[]{
+                CLA, INS, P1, P2
+        });
+        APDUTiming apduTiming = new APDUTiming(apduPrefix);
+
+        apduTimings.computeIfAbsent(apduPrefix, key -> new ArrayList<>()).add(apduTiming);
+
+        // Transmit the command and receive the response
+        IResponseApdu response = channel.transmit(command);
+        apduTiming.stop();
+        return response;
+    }
+
     public static String outputTimings() {
         return apduTimings.entrySet().stream()
                 .flatMap(e -> e.getValue().stream())
@@ -152,13 +326,20 @@ public class CardCommandHandler {
 
     private static CommandApdu unwrapCommandApdu(byte[] sicctWithApduMessage) {
         Message message = new Message(sicctWithApduMessage);
+        Integer apduDataLength = message.getAPDUData() != null ? message.getAPDUData().length : 0;
         byte[] apduMessage = message.getBody();
+        CommandApdu commandApdu = getCommandApdu(apduDataLength, apduMessage);
+        return commandApdu;
+    }
+
+    @NonNull
+    private static CommandApdu getCommandApdu(Integer apduDataLength, byte[] apduMessage) {
         CommandApdu commandApdu;
-        if (message.getAPDUData() != null && message.getAPDUData().length > 0) {
-            Integer ne = (apduMessage[0] == (byte) 0x00 && apduMessage[1] == (byte) 0x88 && (apduMessage.length - 6) == message.getAPDULength()) ? (int) apduMessage[apduMessage.length - 1] : null;
-            commandApdu = new CommandApdu(apduMessage[0] & 0xFF, apduMessage[1] & 0xFF, apduMessage[2] & 0xFF, apduMessage[3] & 0xFF, message.getAPDUData(), ne);
+        if (apduDataLength > 0) {
+            Integer ne = (apduMessage[0] == (byte) 0x00 && apduMessage[1] == (byte) 0x88 && (apduMessage.length - 6) == Message.getAPDULength(apduMessage)) ? (int) apduMessage[apduMessage.length - 1] : null;
+            commandApdu = new CommandApdu(apduMessage[0] & 0xFF, apduMessage[1] & 0xFF, apduMessage[2] & 0xFF, apduMessage[3] & 0xFF, Message.getAPDUData(apduMessage, Message.getAPDULength(apduMessage)), ne);
         } else {
-            commandApdu = new CommandApdu(apduMessage[0] & 0xFF, apduMessage[1] & 0xFF, apduMessage[2] & 0xFF, apduMessage[3] & 0xFF, apduMessage.length == 5 ? message.getExpectedLength() : AbstractApdu.EXPECTED_LENGTH_WILDCARD_EXTENDED);
+            commandApdu = new CommandApdu(apduMessage[0] & 0xFF, apduMessage[1] & 0xFF, apduMessage[2] & 0xFF, apduMessage[3] & 0xFF, apduMessage.length == 5 ? Message.getExpectedLength(apduMessage) : AbstractApdu.EXPECTED_LENGTH_WILDCARD_EXTENDED);
         }
         return commandApdu;
     }

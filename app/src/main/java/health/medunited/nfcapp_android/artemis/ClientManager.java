@@ -2,8 +2,6 @@ package health.medunited.nfcapp_android.artemis;
 
 import android.content.Context;
 
-import org.eclipse.paho.client.mqttv3.MqttMessage;
-
 import java.util.logging.Logger;
 
 public class ClientManager {
@@ -65,7 +63,7 @@ public class ClientManager {
         client.sendFUMessage(deviceId);
     }
 
-    public void sendCardInsertedMessage(String deviceId) {
-        client.sendCardInsertedMessage(deviceId);
+    public void sendCardInsertedMessage(String deviceId, String json) {
+        client.sendCardInsertedMessage(deviceId, json);
     }
 }
