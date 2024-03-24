@@ -9,16 +9,32 @@ import android.telephony.TelephonyManager;
 import android.view.Window;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.app.ActivityCompat;
 
+import com.google.android.material.bottomsheet.BottomSheetDialog;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.nio.charset.StandardCharsets;
+
 import health.medunited.nfcapp_android.R;
+import health.medunited.nfcapp_android.artemis.CardTerminalMessage;
+import health.medunited.nfcapp_android.artemis.ClientManager;
+import health.medunited.nfcapp_android.util.DeviceUtils;
 
 public class PhoneInsertionActivity extends AppCompatActivity implements ActivityCompat.OnRequestPermissionsResultCallback {
     private EditText phone_number;
     private Button continueButton;
+
+    BottomSheetDialog dialogInputSmsCode;
+
+    ClientManager clientManager;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -41,15 +57,31 @@ public class PhoneInsertionActivity extends AppCompatActivity implements Activit
         }
 
 
+        clientManager = ClientManager.getInstance();
+
+
         continueButton = findViewById(R.id.continue_button);
         continueButton.setOnClickListener(v -> {
             // Get the entered digits
-            String digit1Value = phone_number.getText().toString();
+            String phone_number_string = phone_number.getText().toString();
+            try {
+                CardTerminalMessage smsCodeRequestMessage = new CardTerminalMessage();
+                smsCodeRequestMessage.setApdu(false);
+                JSONArray jsonArray = new JSONArray();
+                JSONObject jsonObject = new JSONObject();
+                jsonObject.put("type", "RequestSMSCode");
+                jsonObject.put("senderId", "AWS-CardLink");
+                jsonObject.put("textTemplate", "Bitte geben Sie in der CardLink App folgenden Code ein: {0}");
+                jsonObject.put("phoneNumber", phone_number_string);
+                jsonObject.put("textReassignmentTemplate", "Ihre Gesundheitskarte {0} wurde der Telefonnummer {1} neu zugeordnet. Wenn Sie diese Telefonnummer kennen, ist alles in Ordnung. Wenn Ihre Karte gestohlen wurde, lassen Sie diese bitte von Ihrer Versicherung sperren.");
+                jsonArray.put(jsonObject);
+                smsCodeRequestMessage.setMessage(jsonArray.toString().getBytes(StandardCharsets.UTF_8));
+                clientManager.publish(smsCodeRequestMessage);
 
-            // Start the CanInsertionActivity
-            Intent intent = new Intent(PhoneInsertionActivity.this, CanInsertionActivity.class);
-            intent.putExtra("digit1", digit1Value);
-            startActivity(intent);
+                showDialogInputSmsCode();
+            } catch (JSONException ex) {
+                throw new RuntimeException(ex);
+            }
         });
 
         // Add any additional logic or functionality here
@@ -57,6 +89,46 @@ public class PhoneInsertionActivity extends AppCompatActivity implements Activit
         // Go back to MainActivity
         Button previousButton = findViewById(R.id.previous_button);
         previousButton.setOnClickListener(v -> {
+            finishAndRemoveTask();
+        });
+    }
+
+    private void showDialogInputSmsCode() {
+        dialogInputSmsCode = new BottomSheetDialog(this);
+        dialogInputSmsCode.setContentView(R.layout.dialog_input_sms_code);
+        dialogInputSmsCode.setCanceledOnTouchOutside(false);
+        Button buttonCancel = dialogInputSmsCode.findViewById(R.id.button_confirm);
+        assert buttonCancel != null;
+        dialogInputSmsCode.show();
+        buttonCancel.setOnClickListener(v -> {
+
+
+            TextView sms_code = dialogInputSmsCode.findViewById(R.id.sms_code);
+            if(sms_code.getText() == null || sms_code.getText().toString().equals("") || sms_code.getText().toString().length() != 6) {
+                sms_code.setError("Bitte 6 Ziffern eingeben.");
+                return;
+            }
+            dialogInputSmsCode.dismiss();
+            Integer smsCode = Integer.valueOf(sms_code.getText().toString());
+
+            try {
+                CardTerminalMessage smsCodeRequestMessage = new CardTerminalMessage();
+                smsCodeRequestMessage.setApdu(false);
+                JSONArray jsonArray = new JSONArray();
+                JSONObject jsonObject = new JSONObject();
+                jsonObject.put("type", "ConfirmSMSCode");
+                jsonObject.put("smsCode", smsCode);
+                jsonArray.put(jsonObject);
+                smsCodeRequestMessage.setMessage(jsonArray.toString().getBytes(StandardCharsets.UTF_8));
+                clientManager.publish(smsCodeRequestMessage);
+
+                // Start the CanInsertionActivity
+                Intent intent = new Intent(PhoneInsertionActivity.this, CanInsertionActivity.class);
+                startActivity(intent);
+            } catch (JSONException ex) {
+                throw new RuntimeException(ex);
+            }
+
             finishAndRemoveTask();
         });
     }

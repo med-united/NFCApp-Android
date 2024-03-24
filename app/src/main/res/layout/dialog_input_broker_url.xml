@@ -18,7 +18,7 @@
         android:entries="@array/brokers" />
 
     <EditText
-        android:id="@+id/custom_broker_url"
+        android:id="@+id/sms_code"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:ems="10"

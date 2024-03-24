@@ -29,7 +29,7 @@ public class WebSocketClient implements Client {
             e.printStackTrace();
             return;
         }
-
+    // 192.168.181.154
         webSocketClient = new dev.gustavoavila.websocketclient.WebSocketClient(uri) {
             @Override
             public void onOpen() {
@@ -114,21 +114,25 @@ public class WebSocketClient implements Client {
 
     @Override
     public void publish(CardTerminalMessage message) {
-        // [
-        //  {
-        //    "type": "sendAPDUResponse",
-        //    "payload": "eyJjYXJkU2Vzc2lvbklkIjoiMzUwOTU4NGEtMDRlNy00NzU2LWJhYjAtMGRhNGE4NGQwYzEyIiwicmVzcG9uc2UiOiJrYk5BSzR4djRueXZ3RU80ZndnbVptbkZud0dTYjIrV0RmdEpxMlN1czBsd3g1clFVUTl0cTBRMXFLd2x5anhwYUFMMENTSjFnV1JWUWtmVnpvWXh4WkFBIn0="
-        //  },
-        //  "38a5fb1b-f8e4-4132-8ec6-00fcd07bc5cc"
-        //]
-        // base 64 decoded payload:
-        // {
-        //  "cardSessionId": "3509584a-04e7-4756-bab0-0da4a84d0c12",
-        //  "response": "kbNAK4xv4nyvwEO4fwgmZmnFnwGSb2+WDftJq2Sus0lwx5rQUQ9tq0Q1qKwlyjxpaAL0CSJ1gWRVQkfVzoYxxZAA"
-        //}
-        String response = DatatypeConverter.printBase64Binary(message.getMessage());
+        if(message.isApdu()) {
+            // [
+            //  {
+            //    "type": "sendAPDUResponse",
+            //    "payload": "eyJjYXJkU2Vzc2lvbklkIjoiMzUwOTU4NGEtMDRlNy00NzU2LWJhYjAtMGRhNGE4NGQwYzEyIiwicmVzcG9uc2UiOiJrYk5BSzR4djRueXZ3RU80ZndnbVptbkZud0dTYjIrV0RmdEpxMlN1czBsd3g1clFVUTl0cTBRMXFLd2x5anhwYUFMMENTSjFnV1JWUWtmVnpvWXh4WkFBIn0="
+            //  },
+            //  "38a5fb1b-f8e4-4132-8ec6-00fcd07bc5cc"
+            //]
+            // base 64 decoded payload:
+            // {
+            //  "cardSessionId": "3509584a-04e7-4756-bab0-0da4a84d0c12",
+            //  "response": "kbNAK4xv4nyvwEO4fwgmZmnFnwGSb2+WDftJq2Sus0lwx5rQUQ9tq0Q1qKwlyjxpaAL0CSJ1gWRVQkfVzoYxxZAA"
+            //}
+            String response = DatatypeConverter.printBase64Binary(message.getMessage());
 
-        webSocketClient.send("[{\"type\": \"sendAPDUResponse\", \"payload\": \""+ DatatypeConverter.printBase64Binary(("{\"response\": \""+response+"\"}").getBytes()) +"\"}]");
+            webSocketClient.send("[{\"type\": \"sendAPDUResponse\", \"payload\": \"" + DatatypeConverter.printBase64Binary(("{\"response\": \"" + response + "\"}").getBytes()) + "\"}]");
+        } else {
+            webSocketClient.send(new String(message.getMessage()));
+        }
     }
 
     @Override

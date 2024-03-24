@@ -34,4 +34,6 @@
     <string name="insert_phone_number">Telefonnummer eingeben</string>
     <string name="insert_phone_number_text">Aus Sicherheitsgründen benötigen wir Ihre Telefonnummer um Ihnen ein Einmalpasswort für die Nutzung von Card Link zu zuschicken. Dieses ermöglicht die Nutzung von CardLink für 15 Minuten mit maximal 10 Gesundheitskarten.</string>
     <string name="telefonnummer_verifizieren">Telefonnummer verifizieren</string>
+    <string name="six_digit_sms_code">6-stelliger SMS Code</string>
+    <string name="sms_description">Eine SMS mit einem 6-stelligen Code wurde an die von Ihnen eingegebene Nummer gesendet. Bitte geben Sie diesen Code oben ein und drücken auf Ok.</string>
 </resources>

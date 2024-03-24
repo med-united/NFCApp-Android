@@ -108,7 +108,7 @@ public class MainActivity extends AppCompatActivity {
         dialogBuilder.setView(dialogView);
 
         Spinner edit_text_input = dialogView.findViewById(R.id.edit_text_input);
-        EditText custom_broker_url = dialogView.findViewById(R.id.custom_broker_url);
+        EditText custom_broker_url = dialogView.findViewById(R.id.sms_code);
 
         edit_text_input.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
