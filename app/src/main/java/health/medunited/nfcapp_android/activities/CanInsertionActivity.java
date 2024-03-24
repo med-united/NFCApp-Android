@@ -27,7 +27,7 @@ public class CanInsertionActivity extends AppCompatActivity {
         supportRequestWindowFeature(Window.FEATURE_NO_TITLE);
         setContentView(R.layout.activity_can_insert);
 
-        digit1 = findViewById(R.id.digit1);
+        digit1 = findViewById(R.id.phone_number);
         digit2 = findViewById(R.id.digit2);
         digit3 = findViewById(R.id.digit3);
         digit4 = findViewById(R.id.digit4);
@@ -36,7 +36,7 @@ public class CanInsertionActivity extends AppCompatActivity {
 
         setupTextWatchers();
 
-        continueButton = findViewById(R.id.button5);
+        continueButton = findViewById(R.id.continue_button);
         continueButton.setEnabled(false);
         continueButton.setOnClickListener(v -> {
             // Get the entered digits
@@ -59,10 +59,17 @@ public class CanInsertionActivity extends AppCompatActivity {
 
         // Add any additional logic or functionality here
 
-        // Go back to MainActivity
+        setupPreviousButton();
+    }
+
+    private void setupPreviousButton() {
+        // Go back to PhoneInsertionActivity
         Button previousButton = findViewById(R.id.previous_button);
         previousButton.setOnClickListener(v -> {
-            finishAndRemoveTask();
+            Intent intent = new Intent(this, PhoneInsertionActivity.class);
+            intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+            startActivity(intent);
+            finish();
         });
     }
 

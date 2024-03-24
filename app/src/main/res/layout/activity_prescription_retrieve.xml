@@ -117,7 +117,7 @@
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <Button
-        android:id="@+id/button5"
+        android:id="@+id/continue_button"
         android:layout_width="match_parent"
         android:layout_height="64dp"
         android:layout_marginStart="25dp"

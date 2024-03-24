@@ -31,4 +31,7 @@
     <string name="cancel">Abbrechen</string>
     <string name="ok">OK</string>
     <string name="info_type_broker_url">Wenn Sie \"use-text-input\" wählen, können Sie eine URL wie z.B. \"ssl://localhost:8883\" verwendet.</string>
+    <string name="insert_phone_number">Telefonnummer eingeben</string>
+    <string name="insert_phone_number_text">Aus Sicherheitsgründen benötigen wir Ihre Telefonnummer um Ihnen ein Einmalpasswort für die Nutzung von Card Link zu zuschicken. Dieses ermöglicht die Nutzung von CardLink für 15 Minuten mit maximal 10 Gesundheitskarten.</string>
+    <string name="telefonnummer_verifizieren">Telefonnummer verifizieren</string>
 </resources>

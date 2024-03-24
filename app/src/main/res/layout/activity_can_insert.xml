@@ -127,7 +127,7 @@
             android:layout_weight="1" />
 
         <EditText
-            android:id="@+id/digit1"
+            android:id="@+id/phone_number"
             android:layout_width="48dp"
             android:layout_height="55dp"
             android:background="@drawable/input_rectangle"
@@ -218,7 +218,7 @@
     </LinearLayout>
 
     <Button
-        android:id="@+id/button5"
+        android:id="@+id/continue_button"
         android:layout_width="match_parent"
         android:layout_height="69dp"
         android:layout_marginStart="24dp"

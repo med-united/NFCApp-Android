@@ -23,7 +23,7 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.logging.Logger;
 
-import health.medunited.nfcapp_android.activities.CanInsertionActivity;
+import health.medunited.nfcapp_android.activities.PhoneInsertionActivity;
 import health.medunited.nfcapp_android.artemis.Broker;
 import health.medunited.nfcapp_android.artemis.ClientManager;
 import health.medunited.nfcapp_android.artemis.MqttClient;
@@ -197,7 +197,7 @@ public class MainActivity extends AppCompatActivity {
         Button healthCardButton = findViewById(R.id.button2);
         healthCardButton.setOnClickListener(v -> {
             // Logic to navigate to the next screen
-            Intent intent = new Intent(MainActivity.this, CanInsertionActivity.class);
+            Intent intent = new Intent(MainActivity.this, PhoneInsertionActivity.class);
             startActivity(intent);
         });
     }

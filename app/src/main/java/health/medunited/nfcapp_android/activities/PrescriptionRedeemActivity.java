@@ -75,7 +75,7 @@ public class PrescriptionRedeemActivity extends AppCompatActivity implements Pre
     }
 
     private void setupAddToBasketButton() {
-        Button addToBasketButton = findViewById(R.id.button5);
+        Button addToBasketButton = findViewById(R.id.continue_button);
         addToBasketButton.setOnClickListener(v -> {
             int numPrescriptions = selectedPrescriptions.size();
             String message = "Im Warenkorb sind " + numPrescriptions + " Rezepte vorhanden";

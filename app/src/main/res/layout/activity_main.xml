@@ -123,7 +123,7 @@
             android:backgroundTint="#00463D"
             android:drawableLeft="@drawable/card"
             android:drawableRight="@drawable/forward_white"
-            android:text="@string/gesundheitskarte_einlesen"
+            android:text="@string/telefonnummer_verifizieren"
             android:textAllCaps="false"
             android:textSize="16sp"
             app:layout_constraintBottom_toBottomOf="parent"

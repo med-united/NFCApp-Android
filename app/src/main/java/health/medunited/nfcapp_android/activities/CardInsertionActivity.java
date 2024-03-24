@@ -13,7 +13,6 @@ import android.widget.ProgressBar;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 
@@ -36,8 +35,6 @@ import health.medunited.nfcapp_android.activities.task.FetchPrescriptions;
 import health.medunited.nfcapp_android.artemis.CardTerminalMessage;
 import health.medunited.nfcapp_android.artemis.ClientManager;
 import health.medunited.nfcapp_android.artemis.CallbackHandler;
-import health.medunited.nfcapp_android.artemis.Topics;
-import health.medunited.nfcapp_android.codec.Message;
 import health.medunited.nfcapp_android.egk.CardAbsentEventSubscriber;
 import health.medunited.nfcapp_android.egk.CardCommandHandler;
 import health.medunited.nfcapp_android.R;
@@ -247,7 +244,7 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
     }
 
     private void setupConnectCardButton() {
-        Button connectCardButton = findViewById(R.id.button5);
+        Button connectCardButton = findViewById(R.id.continue_button);
         connectCardButton.setOnClickListener(v -> {
             subscribeToDeviceEvents();
             publishDeviceFUMessage();
