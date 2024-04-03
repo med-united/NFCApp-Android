@@ -98,9 +98,9 @@ public class FetchPrescriptions extends AsyncTask<Void, Void, List<Prescription>
                 Resources res = contextRef.get().getResources();
                 xpp = res.getXml(health.medunited.nfcapp_android.R.xml.task_with_pnw);
             } else {
-                JSONArray jObject = new JSONArray(new String(payload));
+                JSONObject jObject = new JSONObject(new String(payload));
 
-                is = new ByteArrayInputStream(jObject.getJSONObject(0).getString("tokens").getBytes());
+                is = new ByteArrayInputStream(jObject.getString("tokens").getBytes());
                 xpp = factory.newPullParser();
                 xpp.setInput(is, "UTF_8");
             }

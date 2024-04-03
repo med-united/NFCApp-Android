@@ -136,7 +136,7 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
     }
 
     private boolean isLastMessage(byte[] payload) {
-        return payload[0] == '[';
+        return payload[0] == '{';
     }
 
     private void sendCardResponseEvent(String deviceId, byte[] commandBytes, IResponseApdu response) {

@@ -23,6 +23,7 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.logging.Logger;
 
+import health.medunited.nfcapp_android.activities.CanInsertionActivity;
 import health.medunited.nfcapp_android.activities.PhoneInsertionActivity;
 import health.medunited.nfcapp_android.artemis.Broker;
 import health.medunited.nfcapp_android.artemis.ClientManager;

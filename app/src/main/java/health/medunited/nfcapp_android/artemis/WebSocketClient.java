@@ -14,6 +14,8 @@ import java.util.UUID;
 
 import javax.xml.bind.DatatypeConverter;
 
+import health.medunited.nfcapp_android.egk.CardCommandHandler;
+
 public class WebSocketClient implements Client {
 
     dev.gustavoavila.websocketclient.WebSocketClient webSocketClient;
@@ -66,23 +68,28 @@ public class WebSocketClient implements Client {
                     } else {
                         JSONArray jObject = new JSONArray(message);
                         firstMessage = jObject.getJSONObject(0);
-                        if(jObject.length() == 2) {
+                        if(jObject.length() == 3) {
                             correlationId = jObject.getString(2);
                         }
                     }
                     String type = firstMessage.getString("type");
 
-                    if(type == null || !type.equals("sendAPDU")) {
+                    if(type == null || (!type.equals("sendAPDU") && !type.equals("ERezeptTokensFromAVS"))) {
                         return;
                     }
-                    byte[] apduBytes;
-                    String payload = firstMessage.getString("payload");
-                    String apduJson = new String(DatatypeConverter.parseBase64Binary(payload));
-                    JSONObject apduJsonObject = new JSONObject(apduJson);
-                    String apdu = apduJsonObject.getString("apdu");
-                    apduBytes = DatatypeConverter.parseBase64Binary(apdu);
+                    byte[] messagePayload;
+                    if(type.equals("ERezeptTokensFromAVS")) {
+                        messagePayload = firstMessage.toString().getBytes();
+                    } else {
+                        String payload = firstMessage.getString("payload");
+                        String apduJson = new String(DatatypeConverter.parseBase64Binary(payload));
+                        JSONObject apduJsonObject = new JSONObject(apduJson);
+                        String apdu = apduJsonObject.getString("apdu");
+                        messagePayload = DatatypeConverter.parseBase64Binary(apdu);
+                    }
+
                     MqttMessage mqttMessage = new MqttMessage();
-                    mqttMessage.setPayload(apduBytes);
+                    mqttMessage.setPayload(messagePayload);
                     callback.onMessageArrived("Websocket", mqttMessage);
                 } catch (JSONException e) {
                     Log.e(WebSocketClient.class.getName(), "onTextReceived could not process message", e);
@@ -141,10 +148,13 @@ public class WebSocketClient implements Client {
             //  "response": "kbNAK4xv4nyvwEO4fwgmZmnFnwGSb2+WDftJq2Sus0lwx5rQUQ9tq0Q1qKwlyjxpaAL0CSJ1gWRVQkfVzoYxxZAA"
             //}
             String response = DatatypeConverter.printBase64Binary(message.getMessage());
-
-            webSocketClient.send("[{\"type\": \"sendAPDUResponse\", \"payload\": \"" + DatatypeConverter.printBase64Binary(("{\"response\": \"" + response + "\"}").getBytes()) + "\"}, \""+cardSessionId+"\", \""+correlationId+"\"]");
+            String websocketMessage = "[{\"type\": \"sendAPDUResponse\", \"payload\": \"" + DatatypeConverter.printBase64Binary(("{\"response\": \"" + response + "\"}").getBytes()) + "\"}, \""+cardSessionId+"\", \""+correlationId+"\"]";
+            Log.d(WebSocketClient.class.getName(), websocketMessage);
+            webSocketClient.send(websocketMessage);
         } else {
-            webSocketClient.send(new String(message.getMessage()));
+            String websocketMessage = new String(message.getMessage());
+            Log.d(WebSocketClient.class.getName(), websocketMessage);
+            webSocketClient.send(websocketMessage);
         }
     }
 
@@ -170,9 +180,11 @@ public class WebSocketClient implements Client {
 
     @Override
     public void sendCardInsertedMessage(String deviceId, String json) {
-        webSocketClient.send("[{\n" +
+        String registerEgk = "[{\n" +
                 "      \"type\": \"registerEGK\",\n" +
-                "      \"payload\": \""+DatatypeConverter.printHexBinary(json.getBytes())+"\"\n" +
-                "    }, \"\"+cardSessionId+\"\"]");
+                "      \"payload\": \"" + CardCommandHandler.printBase64Binary(json.getBytes()) + "\"\n" +
+                "    }, \""+cardSessionId+"\"]";
+        Log.d(WebSocketClient.class.getName(), registerEgk);
+        webSocketClient.send(registerEgk);
     }
 }

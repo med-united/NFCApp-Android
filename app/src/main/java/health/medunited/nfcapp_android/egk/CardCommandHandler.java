@@ -1,5 +1,6 @@
 package health.medunited.nfcapp_android.egk;
 
+import android.icu.text.MessagePattern;
 import android.util.Log;
 
 import androidx.annotation.NonNull;
@@ -87,12 +88,13 @@ public class CardCommandHandler {
                                 byte[] cardVersion = sendCommand("Read EF.Version2", parseHexBinary("00b09100000000")).getData();
 
 
-                                byte[] x509AuthRSA =sendCommand("SELECT FILE EF ESIGN", parseHexBinary("00a4040c0aa000000167455349474e")).getBytes();
-                                byte[] x509AuthECC = sendCommand("Read Binary MF / DF.ESIGN / EF.C.CH.AUT.E256", parseHexBinary("00b08400000000")).getBytes();
+                                sendCommand("SELECT FILE EF ESIGN", parseHexBinary("00a4040c0aa000000167455349474e"));
+                                byte[] x509AuthRSA = sendCommand("Read Binary MF / DF.ESIGN / EF.C.CH.AUT.R2048", parseHexBinary("00b08100000000")).getData();
+                                byte[] x509AuthECC = sendCommand("Read Binary MF / DF.ESIGN / EF.C.CH.AUT.E256", parseHexBinary("00b08400000000")).getData();
 
                                 sendCommand("SELECT FILE MF", parseHexBinary("00a4040c07d2760001448000"));
-                                byte[] cvcAuth = sendCommand("READ BINARY MF / EF.C.eGK.AUT_CVC.E256", parseHexBinary("00b08600000000")).getBytes();
-                                byte[] cvcCA = sendCommand("READ BINARY MF / EF.C.CA.CS.E256", parseHexBinary("00b08700000000")).getBytes();
+                                byte[] cvcAuth = sendCommand("READ BINARY MF / EF.C.eGK.AUT_CVC.E256", parseHexBinary("00b08600000000")).getData();
+                                byte[] cvcCA = sendCommand("READ BINARY MF / EF.C.CA.CS.E256", parseHexBinary("00b08700000000")).getData();
 
                                 JSONObject jsonObject = new JSONObject();
                                 jsonObject.put("cardSessionId", UUID.randomUUID().toString());
@@ -330,12 +332,12 @@ public class CardCommandHandler {
 
     private static CommandApdu unwrapCommandApdu(byte[] apduMessage) {
         CommandApdu commandApdu;
-        if (apduMessage.length > 0) {
+        byte[] apduData = Message.getAPDUData(apduMessage);
+        if (apduData != null && apduData.length > 0) {
             Integer ne = (apduMessage[0] == (byte) 0x00 && apduMessage[1] == (byte) 0x88 && (apduMessage.length - 6) == Message.getAPDULength(apduMessage)) ? (int) apduMessage[apduMessage.length - 1] : null;
-            commandApdu = new CommandApdu(apduMessage[0] & 0xFF, apduMessage[1] & 0xFF, apduMessage[2] & 0xFF, apduMessage[3] & 0xFF, Message.getAPDUData(apduMessage), ne);
+            commandApdu = new CommandApdu(apduMessage[0] & 0xFF, apduMessage[1] & 0xFF, apduMessage[2] & 0xFF, apduMessage[3] & 0xFF, apduData, ne);
         } else {
             commandApdu = new CommandApdu(apduMessage[0] & 0xFF, apduMessage[1] & 0xFF, apduMessage[2] & 0xFF, apduMessage[3] & 0xFF, apduMessage.length == 5 ? Message.expectedLength(apduMessage) : AbstractApdu.EXPECTED_LENGTH_WILDCARD_EXTENDED);
-
         }
         return commandApdu;
     }
