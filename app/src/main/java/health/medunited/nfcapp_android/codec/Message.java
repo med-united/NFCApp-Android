@@ -101,6 +101,7 @@ public class Message {
             return 0;
         } else if(apduData.length > 6) {
             byte[] body = apduData;
+
             return ByteBuffer.wrap(new byte[]{0x00, 0x00, body[5], body[6]}).getInt();
         } else {
             return 0;
@@ -136,6 +137,7 @@ public class Message {
     }
 
     public static int expectedLength(byte[] apdu) {
+
         int l1 = apdu[4] & 0xff;
 
         if (apdu.length == 5) {

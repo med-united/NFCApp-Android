@@ -175,6 +175,11 @@ public class MqttClient implements Client {
         }
     }
 
+    @Override
+    public void sendCardInsertedMessage(String deviceId, String json) {
+        sendCardInsertedMessage(deviceId, null);
+    }
+
     public void sendCardInsertedMessage(String deviceId) {
         CardTerminalMessage deviceMessage = new CardTerminalMessage();
         deviceMessage.setDeviceId(deviceId);
