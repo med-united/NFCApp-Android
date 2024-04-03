@@ -139,29 +139,10 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
         return payload[0] == '[';
     }
 
-    private byte[] constructSicctMessage(byte[] commandBytes, IResponseApdu response) {
-        byte[] sicctEnvelope = Arrays.copyOfRange(commandBytes, 0, 10);
-        sicctEnvelope[0] = (byte) 0x83;
-
-        byte[] responseBytes = response.getBytes();
-        byte[] adpuLength = ByteBuffer.allocate(4).putInt(responseBytes.length).array();
-        sicctEnvelope[6] = adpuLength[0];
-        sicctEnvelope[7] = adpuLength[1];
-        sicctEnvelope[8] = adpuLength[2];
-        sicctEnvelope[9] = adpuLength[3];
-
-        byte[] sicctMessage = new byte[sicctEnvelope.length + responseBytes.length];
-        System.arraycopy(sicctEnvelope, 0, sicctMessage, 0, sicctEnvelope.length);
-        System.arraycopy(responseBytes, 0, sicctMessage, sicctEnvelope.length, responseBytes.length);
-
-        return sicctMessage;
-    }
-
     private void sendCardResponseEvent(String deviceId, byte[] commandBytes, IResponseApdu response) {
-        byte[] sicctMessage = constructSicctMessage(commandBytes, response);
         CardTerminalMessage cardTerminalMessage = new CardTerminalMessage();
         cardTerminalMessage.setDeviceId(deviceId);
-        cardTerminalMessage.setMessage(sicctMessage);
+        cardTerminalMessage.setMessage(response.getBytes());
         clientManager.publish(cardTerminalMessage);
     }
 

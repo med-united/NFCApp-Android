@@ -150,17 +150,16 @@ public class CardCommandHandler {
     }
 
 
-    private static CommandApdu unwrapCommandApdu(byte[] sicctWithApduMessage) {
-        Message message = new Message(sicctWithApduMessage);
-        byte[] apduMessage = message.getBody();
+    private static CommandApdu unwrapCommandApdu(byte[] apduMessage) {
         CommandApdu commandApdu;
-        if (message.getAPDUData() != null && message.getAPDUData().length > 0) {
-            Integer ne = (apduMessage[0] == (byte) 0x00 && apduMessage[1] == (byte) 0x88 && (apduMessage.length - 6) == message.getAPDULength()) ? (int) apduMessage[apduMessage.length - 1] : null;
-            commandApdu = new CommandApdu(apduMessage[0] & 0xFF, apduMessage[1] & 0xFF, apduMessage[2] & 0xFF, apduMessage[3] & 0xFF, message.getAPDUData(), ne);
+        if (apduMessage.length > 0) {
+            Integer ne = (apduMessage[0] == (byte) 0x00 && apduMessage[1] == (byte) 0x88 && (apduMessage.length - 6) == Message.getAPDULength(apduMessage)) ? (int) apduMessage[apduMessage.length - 1] : null;
+            commandApdu = new CommandApdu(apduMessage[0] & 0xFF, apduMessage[1] & 0xFF, apduMessage[2] & 0xFF, apduMessage[3] & 0xFF, Message.getAPDUData(apduMessage), ne);
         } else {
-            commandApdu = new CommandApdu(apduMessage[0] & 0xFF, apduMessage[1] & 0xFF, apduMessage[2] & 0xFF, apduMessage[3] & 0xFF, apduMessage.length == 5 ? message.getExpectedLength() : AbstractApdu.EXPECTED_LENGTH_WILDCARD_EXTENDED);
+            commandApdu = new CommandApdu(apduMessage[0] & 0xFF, apduMessage[1] & 0xFF, apduMessage[2] & 0xFF, apduMessage[3] & 0xFF, apduMessage.length == 5 ? Message.expectedLength(apduMessage) : AbstractApdu.EXPECTED_LENGTH_WILDCARD_EXTENDED);
         }
         return commandApdu;
     }
+
 }
 
