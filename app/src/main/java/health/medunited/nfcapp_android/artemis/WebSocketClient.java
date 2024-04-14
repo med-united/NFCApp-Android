@@ -74,7 +74,7 @@ public class WebSocketClient implements Client {
                     }
                     String type = firstMessage.getString("type");
 
-                    if(type == null || (!type.equals("sendAPDU") && !type.equals("ERezeptTokensFromAVS"))) {
+                    if(type == null || (!type.equals("sendAPDU") && !type.equals("eRezeptTokensFromAVS"))) {
                         return;
                     }
                     byte[] messagePayload;

@@ -69,8 +69,8 @@ public class PhoneInsertionActivity extends AppCompatActivity implements Activit
                 smsCodeRequestMessage.setApdu(false);
                 JSONArray jsonArray = new JSONArray();
                 JSONObject jsonObject = new JSONObject();
-                jsonObject.put("type", "RequestSMSCode");
-                jsonObject.put("senderId", "AWS-CardLink");
+                jsonObject.put("type", "requestSMSCode");
+                jsonObject.put("senderId", "cardlink");
                 jsonObject.put("textTemplate", "Bitte geben Sie in der CardLink App folgenden Code ein: {0}");
                 jsonObject.put("phoneNumber", phone_number_string);
                 jsonObject.put("textReassignmentTemplate", "Ihre Gesundheitskarte {0} wurde der Telefonnummer {1} neu zugeordnet. Wenn Sie diese Telefonnummer kennen, ist alles in Ordnung. Wenn Ihre Karte gestohlen wurde, lassen Sie diese bitte von Ihrer Versicherung sperren.");
@@ -116,7 +116,7 @@ public class PhoneInsertionActivity extends AppCompatActivity implements Activit
                 smsCodeRequestMessage.setApdu(false);
                 JSONArray jsonArray = new JSONArray();
                 JSONObject jsonObject = new JSONObject();
-                jsonObject.put("type", "ConfirmSMSCode");
+                jsonObject.put("type", "confirmSMSCode");
                 jsonObject.put("smsCode", smsCode);
                 jsonArray.put(jsonObject);
                 smsCodeRequestMessage.setMessage(jsonArray.toString().getBytes(StandardCharsets.UTF_8));
