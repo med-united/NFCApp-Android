@@ -66,4 +66,8 @@ public class ClientManager {
     public void sendCardInsertedMessage(String deviceId, String json) {
         client.sendCardInsertedMessage(deviceId, json);
     }
+
+    public String getCardSessionId() {
+        return client.getCardSessionId();
+    }
 }

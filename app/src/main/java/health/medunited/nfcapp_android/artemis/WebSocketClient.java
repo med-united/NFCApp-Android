@@ -78,15 +78,17 @@ public class WebSocketClient implements Client {
                         return;
                     }
                     byte[] messagePayload;
-                    if(type.equals("ERezeptTokensFromAVS")) {
-                        messagePayload = firstMessage.toString().getBytes();
+
+                    String payload = firstMessage.getString("payload");
+                    String apduJson = new String(DatatypeConverter.parseBase64Binary(payload));
+                    JSONObject apduJsonObject = new JSONObject(apduJson);
+                    if(type.equals("eRezeptTokensFromAVS")) {
+                        messagePayload = apduJsonObject.toString().getBytes();
                     } else {
-                        String payload = firstMessage.getString("payload");
-                        String apduJson = new String(DatatypeConverter.parseBase64Binary(payload));
-                        JSONObject apduJsonObject = new JSONObject(apduJson);
                         String apdu = apduJsonObject.getString("apdu");
                         messagePayload = DatatypeConverter.parseBase64Binary(apdu);
                     }
+
 
                     MqttMessage mqttMessage = new MqttMessage();
                     mqttMessage.setPayload(messagePayload);
@@ -179,11 +181,16 @@ public class WebSocketClient implements Client {
     }
 
     @Override
+    public String getCardSessionId() {
+        return cardSessionId;
+    }
+
+    @Override
     public void sendCardInsertedMessage(String deviceId, String json) {
         String registerEgk = "[{\n" +
                 "      \"type\": \"registerEGK\",\n" +
                 "      \"payload\": \"" + CardCommandHandler.printBase64Binary(json.getBytes()) + "\"\n" +
-                "    }, \""+cardSessionId+"\"]";
+                "    }, \""+cardSessionId+"\", \""+UUID.randomUUID().toString()+"\"]";
         Log.d(WebSocketClient.class.getName(), registerEgk);
         webSocketClient.send(registerEgk);
     }

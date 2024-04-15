@@ -97,7 +97,7 @@ public class CardCommandHandler {
                                 byte[] cvcCA = sendCommand("READ BINARY MF / EF.C.CA.CS.E256", parseHexBinary("00b08700000000")).getData();
 
                                 JSONObject jsonObject = new JSONObject();
-                                jsonObject.put("cardSessionId", UUID.randomUUID().toString());
+                                jsonObject.put("cardSessionId", clientManager.getCardSessionId());
                                 jsonObject.put("gdo", printBase64Binary(gdo));
                                 jsonObject.put("atr", printBase64Binary(atr));
                                 jsonObject.put("cardVersion", printBase64Binary(cardVersion));

@@ -16,5 +16,7 @@ interface Client {
 
     public void sendFUMessage(String deviceId);
 
+    public String getCardSessionId();
+
     public void sendCardInsertedMessage(String deviceId, String json);
 }

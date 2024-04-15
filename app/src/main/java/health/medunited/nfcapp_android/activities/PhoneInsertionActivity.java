@@ -22,6 +22,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 
 import health.medunited.nfcapp_android.R;
 import health.medunited.nfcapp_android.artemis.CardTerminalMessage;
@@ -70,10 +71,12 @@ public class PhoneInsertionActivity extends AppCompatActivity implements Activit
                 JSONArray jsonArray = new JSONArray();
                 JSONObject jsonObject = new JSONObject();
                 jsonObject.put("type", "requestSMSCode");
-                jsonObject.put("senderId", "cardlink");
-                jsonObject.put("textTemplate", "Bitte geben Sie in der CardLink App folgenden Code ein: {0}");
-                jsonObject.put("phoneNumber", phone_number_string);
-                jsonObject.put("textReassignmentTemplate", "Ihre Gesundheitskarte {0} wurde der Telefonnummer {1} neu zugeordnet. Wenn Sie diese Telefonnummer kennen, ist alles in Ordnung. Wenn Ihre Karte gestohlen wurde, lassen Sie diese bitte von Ihrer Versicherung sperren.");
+                JSONObject payload = new JSONObject();
+                payload.put("senderId", "cardlink");
+                payload.put("textTemplate", "Bitte geben Sie in der CardLink App folgenden Code ein: {0}");
+                payload.put("phoneNumber", phone_number_string);
+                payload.put("textReassignmentTemplate", "Ihre Gesundheitskarte {0} wurde der Telefonnummer {1} neu zugeordnet. Wenn Sie diese Telefonnummer kennen, ist alles in Ordnung. Wenn Ihre Karte gestohlen wurde, lassen Sie diese bitte von Ihrer Versicherung sperren.");
+                jsonObject.put("payload", Base64.getEncoder().encodeToString(payload.toString().getBytes()));
                 jsonArray.put(jsonObject);
                 smsCodeRequestMessage.setMessage(jsonArray.toString().getBytes(StandardCharsets.UTF_8));
                 clientManager.publish(smsCodeRequestMessage);
@@ -117,7 +120,7 @@ public class PhoneInsertionActivity extends AppCompatActivity implements Activit
                 JSONArray jsonArray = new JSONArray();
                 JSONObject jsonObject = new JSONObject();
                 jsonObject.put("type", "confirmSMSCode");
-                jsonObject.put("smsCode", smsCode);
+                jsonObject.put("payload", Base64.getEncoder().encodeToString(("{\"smsCode\":"+smsCode+"}").getBytes()));
                 jsonArray.put(jsonObject);
                 smsCodeRequestMessage.setMessage(jsonArray.toString().getBytes(StandardCharsets.UTF_8));
                 clientManager.publish(smsCodeRequestMessage);
