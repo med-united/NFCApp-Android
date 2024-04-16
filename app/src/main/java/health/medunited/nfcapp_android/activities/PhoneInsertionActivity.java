@@ -78,6 +78,7 @@ public class PhoneInsertionActivity extends AppCompatActivity implements Activit
                 payload.put("textReassignmentTemplate", "Ihre Gesundheitskarte {0} wurde der Telefonnummer {1} neu zugeordnet. Wenn Sie diese Telefonnummer kennen, ist alles in Ordnung. Wenn Ihre Karte gestohlen wurde, lassen Sie diese bitte von Ihrer Versicherung sperren.");
                 jsonObject.put("payload", Base64.getEncoder().encodeToString(payload.toString().getBytes()));
                 jsonArray.put(jsonObject);
+                jsonArray.put(clientManager.getCardSessionId());
                 smsCodeRequestMessage.setMessage(jsonArray.toString().getBytes(StandardCharsets.UTF_8));
                 clientManager.publish(smsCodeRequestMessage);
 
