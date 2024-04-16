@@ -123,6 +123,7 @@ public class PhoneInsertionActivity extends AppCompatActivity implements Activit
                 jsonObject.put("type", "confirmSMSCode");
                 jsonObject.put("payload", Base64.getEncoder().encodeToString(("{\"smsCode\":"+smsCode+"}").getBytes()));
                 jsonArray.put(jsonObject);
+                jsonArray.put(clientManager.getCardSessionId());
                 smsCodeRequestMessage.setMessage(jsonArray.toString().getBytes(StandardCharsets.UTF_8));
                 clientManager.publish(smsCodeRequestMessage);
 
