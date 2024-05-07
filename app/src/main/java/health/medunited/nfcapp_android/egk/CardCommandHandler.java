@@ -9,6 +9,7 @@ import org.eclipse.paho.client.mqttv3.MqttException;
 import org.greenrobot.eventbus.Subscribe;
 import org.json.JSONObject;
 
+import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -89,7 +90,15 @@ public class CardCommandHandler {
 
 
                                 sendCommand("SELECT FILE EF ESIGN", parseHexBinary("00a4040c0aa000000167455349474e"));
-                                byte[] x509AuthRSA = sendCommand("Read Binary MF / DF.ESIGN / EF.C.CH.AUT.R2048", parseHexBinary("00b08100000000")).getData();
+
+                                byte[] x509AuthRSA1 = sendCommand("Read Binary MF / DF.ESIGN / EF.C.CH.AUT.R2048 (first)", parseHexBinary("00b08100000000")).getData();
+                                byte[] x509AuthRSA2 = sendCommand("Read Binary MF / DF.ESIGN / EF.C.CH.AUT.R2048 (second)", parseHexBinary("00b004cf1b")).getData();
+                                byte[] x509AuthRSA = new byte[x509AuthRSA1.length + x509AuthRSA2.length];
+                                ByteBuffer buffer = ByteBuffer.wrap(x509AuthRSA);
+                                buffer.put(x509AuthRSA1);
+                                buffer.put(x509AuthRSA2);
+                                x509AuthRSA = buffer.array();
+
                                 byte[] x509AuthECC = sendCommand("Read Binary MF / DF.ESIGN / EF.C.CH.AUT.E256", parseHexBinary("00b08400000000")).getData();
 
                                 sendCommand("SELECT FILE MF", parseHexBinary("00a4040c07d2760001448000"));
@@ -107,6 +116,8 @@ public class CardCommandHandler {
                                 jsonObject.put("cvcCA", printBase64Binary(cvcCA));
                                 jsonObject.put("client", "COM");
                                 String json = jsonObject.toString();
+
+                                Log.d("registerEgk", json);
 
                                 clientManager.sendCardInsertedMessage(DeviceUtils.getDeviceId(cardInsertionActivity), json);
                             } catch (Exception e) {

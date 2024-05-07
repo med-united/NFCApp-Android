@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.nfc.NfcAdapter;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -17,6 +18,8 @@ import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+
+import org.slf4j.impl.HandroidLoggerAdapter;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -38,6 +41,12 @@ public class MainActivity extends AppCompatActivity {
     private static final Logger log = Logger.getLogger(MainActivity.class.getName());
 
     private AlertDialog progressDialog;
+
+    static {
+        HandroidLoggerAdapter.DEBUG = BuildConfig.DEBUG;
+        HandroidLoggerAdapter.ANDROID_API_LEVEL = Build.VERSION.SDK_INT;
+        HandroidLoggerAdapter.APP_NAME = "NFCApp";
+    }
 
     private final BroadcastReceiver connectionStatusReceiver = new BroadcastReceiver() {
         @Override

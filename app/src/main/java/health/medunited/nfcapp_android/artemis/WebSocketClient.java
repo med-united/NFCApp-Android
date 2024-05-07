@@ -10,8 +10,13 @@ import org.json.JSONObject;
 
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.security.cert.X509Certificate;
 import java.util.UUID;
 
+import javax.net.ssl.SSLContext;
+import javax.net.ssl.SSLSocketFactory;
+import javax.net.ssl.TrustManager;
+import javax.net.ssl.X509TrustManager;
 import javax.xml.bind.DatatypeConverter;
 
 import health.medunited.nfcapp_android.egk.CardCommandHandler;
@@ -127,12 +132,43 @@ public class WebSocketClient implements Client {
             }
         };
 
+        webSocketClient.setSSLSocketFactory(getNaiveSSLSocketFactory());
         webSocketClient.setConnectTimeout(10000);
         webSocketClient.setReadTimeout(60000);
         // webSocketClient.addHeader("Origin", "http://developer.example.com");
         webSocketClient.enableAutomaticReconnection(5000);
         webSocketClient.connect();
     }
+
+    public static SSLSocketFactory getNaiveSSLSocketFactory() {
+        try {
+            // Erstelle einen TrustManager, der alle Zertifikate akzeptiert
+            TrustManager[] trustAllCerts = new TrustManager[]{
+                    new X509TrustManager() {
+                        public java.security.cert.X509Certificate[] getAcceptedIssuers() {
+                            return new X509Certificate[]{};
+                        }
+                        public void checkClientTrusted(
+                                java.security.cert.X509Certificate[] certs, String authType) {
+                        }
+                        public void checkServerTrusted(
+                                java.security.cert.X509Certificate[] certs, String authType) {
+                        }
+                    }
+            };
+
+            // Installiere den all-trusting TrustManager
+            SSLContext sc = SSLContext.getInstance("SSL");
+            sc.init(null, trustAllCerts, new java.security.SecureRandom());
+
+            // Erstelle eine SSLSocketFactory, die alle Zertifikate akzeptiert
+            return sc.getSocketFactory();
+        } catch (Exception e) {
+            e.printStackTrace();
+            return null;
+        }
+    }
+
 
     @Override
     public void publish(CardTerminalMessage message) {
