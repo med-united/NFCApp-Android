@@ -81,6 +81,7 @@ public class CardCommandHandler {
                                 ClientManager clientManager = ClientManager.getInstance();
 
                                 byte[] fcp = sendCommand("SELECT, AID, first occurrence, Antwortdaten mit FCP", parseHexBinary("00a40404000000")).getData();
+
                                 // short file identifier 0x1D
                                 byte[] atr = sendCommand("Read Binary EF.ATR", parseHexBinary("00b09d00000000")).getData();
                                 // short file identifier 0x02
@@ -104,6 +105,7 @@ public class CardCommandHandler {
                                 sendCommand("SELECT FILE MF", parseHexBinary("00a4040c07d2760001448000"));
                                 byte[] cvcAuth = sendCommand("READ BINARY MF / EF.C.eGK.AUT_CVC.E256", parseHexBinary("00b08600000000")).getData();
                                 byte[] cvcCA = sendCommand("READ BINARY MF / EF.C.CA.CS.E256", parseHexBinary("00b08700000000")).getData();
+
 
                                 JSONObject jsonObject = new JSONObject();
                                 jsonObject.put("cardSessionId", clientManager.getCardSessionId());
@@ -340,13 +342,14 @@ public class CardCommandHandler {
                 .map(APDUTiming::toString).collect(Collectors.joining("\n"));
     }
 
-
     private static CommandApdu unwrapCommandApdu(byte[] apduMessage) {
         CommandApdu commandApdu;
         byte[] apduData = Message.getAPDUData(apduMessage);
         if (apduData != null && apduData.length > 0) {
             Integer ne = (apduMessage[0] == (byte) 0x00 && apduMessage[1] == (byte) 0x88 && (apduMessage.length - 6) == Message.getAPDULength(apduMessage)) ? (int) apduMessage[apduMessage.length - 1] : null;
             commandApdu = new CommandApdu(apduMessage[0] & 0xFF, apduMessage[1] & 0xFF, apduMessage[2] & 0xFF, apduMessage[3] & 0xFF, apduData, ne);
+        } else if(apduMessage.length == 4) {
+            commandApdu = new CommandApdu(apduMessage[0] & 0xFF, apduMessage[1] & 0xFF, apduMessage[2] & 0xFF, apduMessage[3] & 0xFF);
         } else {
             commandApdu = new CommandApdu(apduMessage[0] & 0xFF, apduMessage[1] & 0xFF, apduMessage[2] & 0xFF, apduMessage[3] & 0xFF, apduMessage.length == 5 ? Message.expectedLength(apduMessage) : AbstractApdu.EXPECTED_LENGTH_WILDCARD_EXTENDED);
         }
