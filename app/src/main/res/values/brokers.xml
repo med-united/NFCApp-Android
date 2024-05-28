@@ -6,13 +6,7 @@
         <item>wss://cardlink.service-health.de:8444/websocket/80276883580000040142-20201102</item>
         <item>wss://bot.incentergy.de:8444/websocket/80276883580000049722-20220204</item>
         <item>wss://bot.incentergy.de:8444/websocket/80276883661000000486-20210407</item>
-        <item>ws://192.168.181.154:8444/websocket/mock</item>
-        <item>ws://192.168.178.84:8081/websocket</item>
-        <item>ssl://localhost:8883</item>
-        <item>ssl://lhtufukeqw3tayq1.myfritz.net:8883</item>
-        <item>ssl://192.168.178.84:8883</item>
-        <item>ssl://192.168.178.21:8883</item>
-        <item>ssl://172.16.92.10:8883</item>
+        <item>wss://192.168.178.114:8444/websocket/80276883662000004801-20220128</item>
         <item>use-custom-url</item>
     </string-array>
 

@@ -113,7 +113,7 @@ public class PhoneInsertionActivity extends AppCompatActivity implements Activit
                 return;
             }
             dialogInputSmsCode.dismiss();
-            Integer smsCode = Integer.valueOf(sms_code.getText().toString());
+            String smsCode = sms_code.getText().toString();
 
             try {
                 CardTerminalMessage smsCodeRequestMessage = new CardTerminalMessage();
