@@ -9,4 +9,5 @@
     <color name="white">#FFFFFFFF</color>
     <color name="dark_green">#00463D</color>
     <color name="red">#de1600</color>
+    <color name="highlight">#e4322c</color>
 </resources>
