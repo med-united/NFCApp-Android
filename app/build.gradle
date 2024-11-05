@@ -7,7 +7,7 @@ android {
     compileSdk 33
 
     defaultConfig {
-        applicationId "health.medunited.nfcapp_android"
+        applicationId 'apotal.nfcapp_andoid'
         minSdk 26
         targetSdk 33
         versionCode 1
