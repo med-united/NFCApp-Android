@@ -12,26 +12,13 @@
         android:layout_height="wrap_content"
         android:orientation="horizontal">
 
-        <Button
-            android:id="@+id/previous_button"
-            style="@style/Widget.MaterialComponents.Button.TextButton.Dialog"
-            android:layout_width="108dp"
-            android:layout_height="wrap_content"
-            android:drawablePadding="4dp"
-            android:paddingStart="0dp"
-            android:paddingEnd="0dp"
-            android:text="@string/zur_ck"
-            android:textAllCaps="false"
-            android:textColor="#00463D"
-            app:icon="@drawable/ic_arrow_back"
-            app:iconPadding="-20dp"
-            app:iconTint="#12300D" />
-
         <ImageView
             android:id="@+id/imageView2"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:layout_width="0dp"
+            android:layout_height="50dp"
             android:layout_weight="1"
+            android:paddingStart="108dp"
+            android:paddingEnd="108dp"
             app:srcCompat="@drawable/logo" />
     </LinearLayout>
 

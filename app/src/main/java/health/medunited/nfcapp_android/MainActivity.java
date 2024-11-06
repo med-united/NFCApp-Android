@@ -103,7 +103,7 @@ public class MainActivity extends AppCompatActivity {
 
             setupNextActivityButton();
 
-            setupPreviousButton();
+            // setupPreviousButton();
         }).exceptionally(e -> {
             // Handle exception if the dialog was canceled
             finish(); // Close the app
@@ -194,13 +194,6 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
-    }
-
-    private void setupPreviousButton() {
-        Button previousButton = findViewById(R.id.previous_button);
-        previousButton.setOnClickListener(v -> {
-            finishAndRemoveTask();
-        });
     }
 
     private void setupNextActivityButton() {
