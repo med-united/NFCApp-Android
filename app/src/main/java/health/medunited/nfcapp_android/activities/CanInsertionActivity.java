@@ -269,7 +269,7 @@ public class CanInsertionActivity extends AppCompatActivity {
         continueButton.setEnabled(digitsEntered);
 
         if (digitsEntered) {
-            continueButton.setBackgroundColor(Color.parseColor("#00463D"));
+            continueButton.setBackgroundColor(Color.parseColor("#e4322c"));
         }
     }
 
