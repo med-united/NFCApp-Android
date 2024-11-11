@@ -7,7 +7,7 @@ android {
     compileSdk 33
 
     defaultConfig {
-        applicationId 'apotal.nfcapp_andoid'
+        applicationId 'apotal.nfcapp_android'
         minSdk 26
         targetSdk 33
         versionCode 1

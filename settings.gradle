@@ -18,5 +18,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "NFCApp-Android"
+rootProject.name = "Apotal.NFCApp-Android"
 include ':app'
