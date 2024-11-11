@@ -73,7 +73,7 @@ public class PrescriptionAdapter extends RecyclerView.Adapter<PrescriptionAdapte
 
         void updateSelectedPrescriptionsBorders(boolean isSelected) {
             if (isSelected) {
-                ((MaterialCardView)itemView).setStrokeColor(Color.parseColor("#e4322c"));
+                ((MaterialCardView)itemView).setStrokeColor(Color.parseColor("#00463D"));
                 ((MaterialCardView)itemView).setStrokeWidth(4);
             } else {
                 ((MaterialCardView)itemView).setStrokeWidth(0);
