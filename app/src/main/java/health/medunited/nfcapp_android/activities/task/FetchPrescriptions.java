@@ -1,44 +1,21 @@
 package health.medunited.nfcapp_android.activities.task;
 
+import static health.medunited.nfcapp_android.prescription.PrescriptionReader.readPrescriptions;
+
 import android.annotation.SuppressLint;
 import android.app.ProgressDialog;
-import android.content.res.Resources;
 import android.os.AsyncTask;
 import android.util.Log;
 
-import androidx.annotation.NonNull;
-
-import org.json.JSONArray;
-import org.json.JSONException;
-import org.json.JSONObject;
-import org.xmlpull.v1.XmlPullParser;
-import org.xmlpull.v1.XmlPullParserException;
-import org.xmlpull.v1.XmlPullParserFactory;
-
-import java.io.ByteArrayInputStream;
-import java.io.IOException;
-import java.io.InputStream;
 import java.lang.ref.WeakReference;
-import java.net.URL;
-import java.net.URLConnection;
-import java.security.SecureRandom;
-import java.security.cert.X509Certificate;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
-
-import javax.net.ssl.HostnameVerifier;
-import javax.net.ssl.HttpsURLConnection;
-import javax.net.ssl.SSLContext;
-import javax.net.ssl.SSLSession;
-import javax.net.ssl.TrustManager;
-import javax.net.ssl.X509TrustManager;
 
 import health.medunited.nfcapp_android.BuildConfig;
 import health.medunited.nfcapp_android.activities.CardInsertionActivity;
 import health.medunited.nfcapp_android.activities.PrescriptionRedeemActivity;
-import health.medunited.nfcapp_android.artemis.Broker;
 import health.medunited.nfcapp_android.prescription.Prescription;
+import health.medunited.nfcapp_android.prescription.PrescriptionReader;
 
 public class FetchPrescriptions extends AsyncTask<Void, Void, List<Prescription>> {
 
@@ -63,11 +40,15 @@ public class FetchPrescriptions extends AsyncTask<Void, Void, List<Prescription>
 
     @Override
     protected List<Prescription> doInBackground(Void... voids) {
-        if (BuildConfig.MOCK_PRESCRIPTIONS) {
-            return getPrescriptions(true);
-        } else {
-            return getPrescriptions(false);
+        List<Prescription> prescriptions;
+        try {
+            Log.d("Prescriptions", new String(payload));
+            prescriptions = readPrescriptions(payload);
+        } catch (PrescriptionReader.Exception e) {
+            handlePrescriptionLoadingError(e);
+            prescriptions = new ArrayList<Prescription>();
         }
+        return prescriptions;
     }
 
     @Override
@@ -84,85 +65,9 @@ public class FetchPrescriptions extends AsyncTask<Void, Void, List<Prescription>
 
     @SuppressLint("TrulyRandom")
 
-    @NonNull
-    public List<Prescription> getPrescriptions(boolean useMockData) {
-        List<Prescription> loadedPrescriptions = new ArrayList<>();
-        InputStream is = null;
-
-        try {
-            XmlPullParserFactory factory = XmlPullParserFactory.newInstance();
-            factory.setNamespaceAware(false);
-            XmlPullParser xpp;
-
-            if (useMockData) {
-                Resources res = contextRef.get().getResources();
-                xpp = res.getXml(health.medunited.nfcapp_android.R.xml.task_with_pnw);
-            } else {
-                JSONObject jObject = new JSONObject(new String(payload));
-
-                is = new ByteArrayInputStream(jObject.getString("tokens").getBytes());
-                xpp = factory.newPullParser();
-                xpp.setInput(is, "UTF_8");
-            }
-
-            loadedPrescriptions = parseXmlPrescriptions(xpp);
-        } catch (XmlPullParserException | JSONException | IOException e) {
-            handlePrescriptionLoadingError(e);
-        } finally {
-            closeInputStreamQuietly(is);
-        }
-        return loadedPrescriptions;
-    }
-
     private void handlePrescriptionLoadingError(Exception e) {
         Log.e("PRESCRIPTION", "Could not load prescriptions", e);
         contextRef.get().setStatusText("Es ist ein Fehler beim Abrufen der Rezepte aufgetreten.");
         pdLoading.dismiss();
-    }
-
-    private void closeInputStreamQuietly(InputStream is) {
-        if (is != null) {
-            try {
-                is.close();
-            } catch (IOException e) {
-                throw new RuntimeException(e);
-            }
-        }
-    }
-
-    private List<Prescription> parseXmlPrescriptions(XmlPullParser xpp) throws XmlPullParserException, IOException {
-        List<Prescription> loadedPrescriptions = new ArrayList<>();
-        String prescriptionId = "";
-        String accessCode = "";
-        int eventType = xpp.getEventType();
-
-        while (eventType != XmlPullParser.END_DOCUMENT) {
-            if (eventType == XmlPullParser.START_TAG && Objects.equals(xpp.getName(), "identifier")) {
-                String systemValue = "";
-                String value = "";
-
-                while (!(eventType == XmlPullParser.END_TAG && Objects.equals(xpp.getName(), "identifier"))) {
-                    if (eventType == XmlPullParser.START_TAG && Objects.equals(xpp.getName(), "system")) {
-                        systemValue = xpp.getAttributeValue(null, "value");
-                    } else if (eventType == XmlPullParser.START_TAG && Objects.equals(xpp.getName(), "value")) {
-                        value = xpp.getAttributeValue(null, "value");
-                    }
-                    eventType = xpp.next();
-                }
-
-                if (Objects.equals(systemValue, "https://gematik.de/fhir/erp/NamingSystem/GEM_ERP_NS_PrescriptionId")) {
-                    prescriptionId = value;
-                } else if (Objects.equals(systemValue, "https://gematik.de/fhir/erp/NamingSystem/GEM_ERP_NS_AccessCode")) {
-                    accessCode = value;
-                }
-            } else if (eventType == XmlPullParser.END_TAG && Objects.equals(xpp.getName(), "entry")) {
-                Prescription prescription = new Prescription(prescriptionId, accessCode);
-                loadedPrescriptions.add(prescription);
-            }
-
-            eventType = xpp.next();
-        }
-
-        return loadedPrescriptions;
     }
 }
