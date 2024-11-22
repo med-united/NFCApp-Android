@@ -8,7 +8,7 @@ public class Prescription {
     public Prescription(String prescriptionId, String accessCode) {
         this.prescriptionId = prescriptionId;
         this.accessCode = accessCode;
-        this.selected = false; // Initialize as unselected
+        this.selected = true; // Initialize as selected
     }
 
     public String getPrescriptionId() {
@@ -27,6 +27,9 @@ public class Prescription {
         this.selected = selected;
     }
 
+    public String getTaskUrl() {
+        return String.format("Task/%s/$accept?ac=%s", getPrescriptionId(), getAccessCode());
+    }
 }
 
 

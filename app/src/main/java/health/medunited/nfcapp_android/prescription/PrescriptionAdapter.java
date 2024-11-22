@@ -44,6 +44,10 @@ public class PrescriptionAdapter extends RecyclerView.Adapter<PrescriptionAdapte
         return prescriptions.size();
     }
 
+    public interface OnItemClickListener {
+        void onItemClick(Prescription prescription);
+    }
+
     static class PrescriptionViewHolder extends RecyclerView.ViewHolder {
         TextView prescriptionIdTextView;
         TextView accessCodeTextView;
@@ -60,6 +64,8 @@ public class PrescriptionAdapter extends RecyclerView.Adapter<PrescriptionAdapte
         void bind(Prescription prescription, OnItemClickListener listener) {
             prescriptionIdTextView.setText(prescription.getPrescriptionId());
             accessCodeTextView.setText(prescription.getAccessCode());
+            updateSelectedPrescriptionsBorders(prescription.isSelected());
+            updateCheckmark(prescription.isSelected());
 
             itemView.setOnClickListener(v -> {
                 prescription.setSelected(!prescription.isSelected());
@@ -73,10 +79,10 @@ public class PrescriptionAdapter extends RecyclerView.Adapter<PrescriptionAdapte
 
         void updateSelectedPrescriptionsBorders(boolean isSelected) {
             if (isSelected) {
-                ((MaterialCardView)itemView).setStrokeColor(Color.parseColor("#e4322c"));
-                ((MaterialCardView)itemView).setStrokeWidth(4);
+                ((MaterialCardView) itemView).setStrokeColor(Color.parseColor("#e4322c"));
+                ((MaterialCardView) itemView).setStrokeWidth(4);
             } else {
-                ((MaterialCardView)itemView).setStrokeWidth(0);
+                ((MaterialCardView) itemView).setStrokeWidth(0);
             }
         }
 
@@ -87,10 +93,6 @@ public class PrescriptionAdapter extends RecyclerView.Adapter<PrescriptionAdapte
                 checkmarkImageView.setImageResource(R.drawable.circle_empty);
             }
         }
-    }
-
-    public interface OnItemClickListener {
-        void onItemClick(Prescription prescription);
     }
 
 }

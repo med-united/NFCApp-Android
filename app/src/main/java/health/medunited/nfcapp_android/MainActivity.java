@@ -26,7 +26,6 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.logging.Logger;
 
-import health.medunited.nfcapp_android.activities.CanInsertionActivity;
 import health.medunited.nfcapp_android.activities.PhoneInsertionActivity;
 import health.medunited.nfcapp_android.artemis.Broker;
 import health.medunited.nfcapp_android.artemis.ClientManager;
@@ -40,14 +39,13 @@ public class MainActivity extends AppCompatActivity {
 
     private static final Logger log = Logger.getLogger(MainActivity.class.getName());
 
-    private AlertDialog progressDialog;
-
     static {
         HandroidLoggerAdapter.DEBUG = BuildConfig.DEBUG;
         HandroidLoggerAdapter.ANDROID_API_LEVEL = Build.VERSION.SDK_INT;
         HandroidLoggerAdapter.APP_NAME = "NFCApp";
     }
 
+    private AlertDialog progressDialog;
     private final BroadcastReceiver connectionStatusReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
@@ -98,7 +96,7 @@ public class MainActivity extends AppCompatActivity {
             progressDialog = showProgressDialog();
 
             ClientManager.client = protocolString.equals("mqtt") ? new MqttClient() : new WebSocketClient();
-            Intent intent = new Intent(this, ConnectionService.class );
+            Intent intent = new Intent(this, ConnectionService.class);
             this.startService(intent);
 
             setupNextActivityButton();
@@ -153,7 +151,7 @@ public class MainActivity extends AppCompatActivity {
             // possible values for protocol: websocket, mqtt
             String protocolString = item == null ? "websocket" : item.toString();
 
-            Map<String,String> map = new HashMap<>();
+            Map<String, String> map = new HashMap<>();
             map.put("broker", brokerComboSelect);
             map.put("protocol", protocolString);
 
@@ -217,7 +215,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     public interface DialogCallback {
-        void onConfirm(Map<String,String> userInput);
+        void onConfirm(Map<String, String> userInput);
     }
 }
 

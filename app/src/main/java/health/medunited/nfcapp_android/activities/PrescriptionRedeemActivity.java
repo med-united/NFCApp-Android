@@ -12,12 +12,11 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
 import java.util.List;
-
 import java.util.logging.Logger;
 
+import health.medunited.nfcapp_android.R;
 import health.medunited.nfcapp_android.prescription.Prescription;
 import health.medunited.nfcapp_android.prescription.PrescriptionAdapter;
-import health.medunited.nfcapp_android.R;
 
 public class PrescriptionRedeemActivity extends AppCompatActivity implements PrescriptionAdapter.OnItemClickListener {
 
@@ -30,13 +29,13 @@ public class PrescriptionRedeemActivity extends AppCompatActivity implements Pre
         super.onCreate(savedInstanceState);
         supportRequestWindowFeature(Window.FEATURE_NO_TITLE);
         setContentView(R.layout.activity_prescription_redeem);
-        selectedPrescriptions = new ArrayList<>();
 
         setupPreviousButton();
         setupAddToBasketButton();
 
         showPrescriptions();
 
+        selectedPrescriptions = new ArrayList<>(prescriptions);
     }
 
     @Override

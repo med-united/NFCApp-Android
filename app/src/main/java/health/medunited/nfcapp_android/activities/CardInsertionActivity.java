@@ -8,8 +8,8 @@ import android.os.Looper;
 import android.util.Log;
 import android.view.Window;
 import android.widget.Button;
-import android.widget.TextView;
 import android.widget.ProgressBar;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -21,8 +21,6 @@ import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
 import org.greenrobot.eventbus.EventBus;
 
-import java.nio.ByteBuffer;
-import java.util.Arrays;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -31,19 +29,20 @@ import javax.xml.bind.DatatypeConverter;
 import de.gematik.ti.cardreader.provider.api.command.IResponseApdu;
 import de.gematik.ti.cardreader.provider.nfc.control.NfcCardChecker;
 import de.gematik.ti.cardreader.provider.nfc.entities.NfcCardReader;
+import health.medunited.nfcapp_android.R;
 import health.medunited.nfcapp_android.activities.task.FetchPrescriptions;
+import health.medunited.nfcapp_android.artemis.CallbackHandler;
 import health.medunited.nfcapp_android.artemis.CardTerminalMessage;
 import health.medunited.nfcapp_android.artemis.ClientManager;
-import health.medunited.nfcapp_android.artemis.CallbackHandler;
 import health.medunited.nfcapp_android.egk.CardAbsentEventSubscriber;
 import health.medunited.nfcapp_android.egk.CardCommandHandler;
-import health.medunited.nfcapp_android.R;
 import health.medunited.nfcapp_android.util.DeviceUtils;
 
 public class CardInsertionActivity extends AppCompatActivity implements CallbackHandler {
 
     private static final Logger log = Logger.getLogger(CardInsertionActivity.class.getName());
-
+    static ObjectMapper objectMapper = new ObjectMapper();
+    static int messageCount = 0;
     private NfcCardReader nfcCardReader;
     private NfcAdapter nfcAdapter;
     private NfcCardChecker nfcCardChecker;
@@ -52,8 +51,6 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
     private BottomSheetDialog bottomSheetDialog;
     private Handler handler;
     private ClientManager clientManager;
-    static ObjectMapper objectMapper = new ObjectMapper();
-    static int messageCount = 0;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -109,8 +106,8 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
         byte[] payload = message.getPayload();
 
         if (isLastMessage(payload)) {
-                runOnUiThread(() -> new FetchPrescriptions(this, payload).execute());
-                messageCount = 0;
+            runOnUiThread(() -> new FetchPrescriptions(this, payload).execute());
+            messageCount = 0;
         } else {
             IResponseApdu iResponseApdu = CardCommandHandler.sendCommand(payload);
             if (iResponseApdu != null) {
@@ -265,7 +262,7 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
 
     private void navigateToNextActivity() {
         bottomSheetDialog.dismiss();
-        Intent intent = new Intent(CardInsertionActivity.this, PrescriptionRetrieveActivity.class);
+        Intent intent = new Intent(CardInsertionActivity.this, PrescriptionRedeemActivity.class);
         startActivity(intent);
     }
 
