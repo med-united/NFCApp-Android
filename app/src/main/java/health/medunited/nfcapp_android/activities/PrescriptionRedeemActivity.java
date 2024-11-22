@@ -1,6 +1,7 @@
 package health.medunited.nfcapp_android.activities;
 
 import android.app.AlertDialog;
+import android.content.Intent;
 import android.nfc.NfcAdapter;
 import android.os.Bundle;
 import android.view.Window;
@@ -13,8 +14,10 @@ import androidx.recyclerview.widget.RecyclerView;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Logger;
+import java.util.stream.Collectors;
 
 import health.medunited.nfcapp_android.R;
+import health.medunited.nfcapp_android.activities.webview.WebviewActivity;
 import health.medunited.nfcapp_android.prescription.Prescription;
 import health.medunited.nfcapp_android.prescription.PrescriptionAdapter;
 
@@ -87,6 +90,13 @@ public class PrescriptionRedeemActivity extends AppCompatActivity implements Pre
                     .setCancelable(false)
                     .create()
                     .show();
+
+            Intent intent = new Intent(PrescriptionRedeemActivity.this, WebviewActivity.class);
+            ArrayList<String> prescriptionUrls = selectedPrescriptions.stream()
+                    .map(Prescription::getTaskUrl)
+                    .collect(Collectors.toCollection(ArrayList<String>::new));
+            intent.putStringArrayListExtra(WebviewActivity.EXTRA_PRESCRIPTION_URLS, prescriptionUrls);
+            startActivity(intent);
         });
     }
 }

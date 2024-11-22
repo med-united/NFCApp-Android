@@ -1,0 +1,29 @@
+#content input, #content button, #content a.links, #content a.buttonLinks, #content label {
+  zoom: 150% !important;
+}
+
+#content h1 {
+  margin-top: 1em;
+  zoom: 130% !important;
+}
+
+#content h2 {
+  zoom: 130% !important;
+}
+
+#quickAddToCart, div.buttonsDown, #sbtnCheckout1, #stepsToBuyHistory {
+  display: none;
+  visibility: hidden !important;
+}
+
+.tableShoppingListItems h3, .tableShoppingListItems dd, .tableShoppingListItems dt {
+  font-size: 130% !important;
+}
+
+#stepToBuyOne .tableShoppingListItems td.delete {
+  width: 40px !important;
+}
+
+#stepToBuyOne #shoppingCartList td.quantity {
+  width: 100px !important;
+}
