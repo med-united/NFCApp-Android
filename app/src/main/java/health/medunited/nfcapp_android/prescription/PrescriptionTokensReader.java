@@ -1,7 +1,6 @@
 package health.medunited.nfcapp_android.prescription;
 
 import static com.google.common.base.Strings.isNullOrEmpty;
-import static com.google.common.io.Closeables.closeQuietly;
 
 import androidx.annotation.NonNull;
 
@@ -17,25 +16,20 @@ import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 
-public class PrescriptionReader {
+public class PrescriptionTokensReader {
 
-    public static class Exception extends java.lang.Exception {
-        public Exception(Throwable cause) {
-            super(cause);
-        }
+    protected PrescriptionTokensReader() {
+
     }
 
-    public static List<Prescription> readPrescriptions(byte[] payload) throws Exception {
-        return (new PrescriptionReader()).parseFhirMessage(payload);
-    }
-
-    protected PrescriptionReader() {
-
+    public static List<Prescription> readPrescriptionTokens(byte[] payload)
+            throws PrescriptionReaderException {
+        return (new PrescriptionTokensReader()).parseFhirMessage(payload);
     }
 
     @NonNull
     protected List<Prescription> parseFhirMessage(byte[] payload)
-            throws Exception {
+            throws PrescriptionReaderException {
         // read JSON wrapper to extract tokens string in XML format
         String xmlString;
         try {
@@ -50,19 +44,21 @@ public class PrescriptionReader {
     }
 
     @NonNull
-    protected List<Prescription> readPrescriptionsFromFhirBundle(String xmlString) throws Exception {
-        try (InputStream inputStream = new ByteArrayInputStream(xmlString.getBytes())){
+    protected List<Prescription> readPrescriptionsFromFhirBundle(String xmlString)
+            throws PrescriptionReaderException {
+        try (InputStream inputStream = new ByteArrayInputStream(xmlString.getBytes())) {
             XmlPullParserFactory factory = XmlPullParserFactory.newInstance();
             factory.setNamespaceAware(false);
             XmlPullParser xpp = factory.newPullParser();
             xpp.setInput(inputStream, "UTF_8");
             return pullPrescriptions(xpp);
         } catch (XmlPullParserException | IOException e) {
-            throw new Exception(e);
+            throw new PrescriptionReaderException(e);
         }
     }
 
-    private List<Prescription> pullPrescriptions(XmlPullParser xpp) throws XmlPullParserException, IOException {
+    private List<Prescription> pullPrescriptions(XmlPullParser xpp)
+            throws XmlPullParserException, IOException {
         List<Prescription> loadedPrescriptions = new ArrayList<>();
 
         String prescriptionId = "";
@@ -107,12 +103,13 @@ public class PrescriptionReader {
                             break;
                         case "/Bundle/entry/resource/Task":
                             if (!isNullOrEmpty(prescriptionId) && !isNullOrEmpty(accessCode)) {
-                                Prescription prescription = new Prescription(prescriptionId, accessCode);
+                                Prescription prescription = new Prescription(prescriptionId);
+                                prescription.setAccessCode(accessCode);
                                 loadedPrescriptions.add(prescription);
                             }
                             break;
                     }
-                    path.delete(path.length()-(xpp.getName().length()+1), path.length());
+                    path.delete(path.length() - (xpp.getName().length() + 1), path.length());
                     break;
             }
             event = xpp.next();

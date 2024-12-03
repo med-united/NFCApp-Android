@@ -49,21 +49,33 @@ public class PrescriptionAdapter extends RecyclerView.Adapter<PrescriptionAdapte
     }
 
     static class PrescriptionViewHolder extends RecyclerView.ViewHolder {
-        TextView prescriptionIdTextView;
-        TextView accessCodeTextView;
+        TextView medicationNameTextView;
+        TextView medicationCodeTextView;
         ImageView checkmarkImageView;
 
         PrescriptionViewHolder(@NonNull View itemView) {
             super(itemView);
-            prescriptionIdTextView = itemView.findViewById(R.id.prescriptionIdTextView);
-            accessCodeTextView = itemView.findViewById(R.id.accessCodeTextView);
+            medicationNameTextView = itemView.findViewById(R.id.medicationName);
+            medicationCodeTextView = itemView.findViewById(R.id.medicationDetail);
             checkmarkImageView = itemView.findViewById(R.id.checkmarkImageView);
             // Bind more views as needed
         }
 
         void bind(Prescription prescription, OnItemClickListener listener) {
-            prescriptionIdTextView.setText(prescription.getPrescriptionId());
-            accessCodeTextView.setText(prescription.getAccessCode());
+            String medicationCode = prescription.getMedicationCode();
+            if (medicationCode != null && medicationCode.equals("freitext")) {
+                medicationNameTextView.setText(prescription.getMedicationName());
+                medicationCodeTextView.setText("");
+            } else if (medicationCode != null) {
+                medicationNameTextView.setText(prescription.getMedicationName());
+                medicationCodeTextView.setText("PZN: " + prescription.getMedicationCode());
+            } else if (prescription.getIngredientCode() != null) {
+                medicationNameTextView.setText(prescription.getIngredientName());
+                medicationCodeTextView.setText(prescription.getIngredientStrength());
+            } else {
+                medicationNameTextView.setText("UNKNOWN");
+                medicationCodeTextView.setText("PrescriptionId: " + prescription.getPrescriptionId());
+            }
             updateSelectedPrescriptionsBorders(prescription.isSelected());
             updateCheckmark(prescription.isSelected());
 

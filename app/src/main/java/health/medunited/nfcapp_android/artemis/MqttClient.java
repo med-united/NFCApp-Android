@@ -254,7 +254,7 @@ public class MqttClient implements Client {
             @Override
             public void messageArrived(String topic, MqttMessage message) {
                 if (callbackHandler != null) {
-                    callbackHandler.onMessageArrived(topic, message);
+                    callbackHandler.onMessageArrived(topic, "", message);
                 }
             }
 

@@ -1,6 +1,7 @@
 package health.medunited.nfcapp_android.activities.task;
 
-import static health.medunited.nfcapp_android.prescription.PrescriptionReader.readPrescriptions;
+import static health.medunited.nfcapp_android.prescription.PrescriptionBundlesReader.readPrescriptionMedication;
+import static health.medunited.nfcapp_android.prescription.PrescriptionTokensReader.readPrescriptionTokens;
 
 import android.annotation.SuppressLint;
 import android.app.ProgressDialog;
@@ -9,24 +10,27 @@ import android.util.Log;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 
-import health.medunited.nfcapp_android.BuildConfig;
 import health.medunited.nfcapp_android.activities.CardInsertionActivity;
 import health.medunited.nfcapp_android.activities.PrescriptionRedeemActivity;
 import health.medunited.nfcapp_android.prescription.Prescription;
-import health.medunited.nfcapp_android.prescription.PrescriptionReader;
+import health.medunited.nfcapp_android.prescription.PrescriptionReaderException;
 
 public class FetchPrescriptions extends AsyncTask<Void, Void, List<Prescription>> {
 
-    ProgressDialog pdLoading;
     private final WeakReference<CardInsertionActivity> contextRef;
+    private final String type;
+    private final byte[] payload;
+    ProgressDialog pdLoading;
 
-    private byte[] payload;
-
-    public FetchPrescriptions(CardInsertionActivity context, byte[] payload) {
+    public FetchPrescriptions(CardInsertionActivity context, String type, byte[] payload) {
         this.pdLoading = new ProgressDialog(context);
         this.contextRef = new WeakReference<>(context);
+        this.type = type;
         this.payload = payload;
     }
 
@@ -43,10 +47,15 @@ public class FetchPrescriptions extends AsyncTask<Void, Void, List<Prescription>
         List<Prescription> prescriptions;
         try {
             Log.d("Prescriptions", new String(payload));
-            prescriptions = readPrescriptions(payload);
-        } catch (PrescriptionReader.Exception e) {
+            if (Objects.equals(this.type, "eRezeptTokensFromAVS"))
+                prescriptions = readPrescriptionTokens(payload);
+            else if (Objects.equals(this.type, "eRezeptBundlesFromAVS"))
+                prescriptions = readPrescriptionMedication(payload);
+            else
+                prescriptions = new ArrayList<>();
+        } catch (PrescriptionReaderException e) {
             handlePrescriptionLoadingError(e);
-            prescriptions = new ArrayList<Prescription>();
+            prescriptions = new ArrayList<>();
         }
         return prescriptions;
     }
@@ -57,8 +66,20 @@ public class FetchPrescriptions extends AsyncTask<Void, Void, List<Prescription>
         if (result.isEmpty()) {
             return;
         }
-        PrescriptionRedeemActivity.prescriptions.clear();
-        PrescriptionRedeemActivity.prescriptions.addAll(result);
+        if (Objects.equals(this.type, "eRezeptTokensFromAVS")) {
+            PrescriptionRedeemActivity.prescriptionTokens.clear();
+            PrescriptionRedeemActivity.prescriptionTokens.addAll(result);
+        } else if (Objects.equals(this.type, "eRezeptBundlesFromAVS")) {
+            PrescriptionRedeemActivity.prescriptionMedications.clear();
+            PrescriptionRedeemActivity.prescriptionMedications.addAll(result);
+        }
+
+        Map<String, String> accessCodes = new HashMap<>();
+        PrescriptionRedeemActivity.prescriptionTokens.forEach(
+                (prescription) -> accessCodes.put(prescription.getPrescriptionId(), prescription.getAccessCode()));
+        PrescriptionRedeemActivity.prescriptionMedications.forEach(
+                (prescription) -> prescription.setAccessCode(accessCodes.get(prescription.getPrescriptionId())));
+
         pdLoading.dismiss();
         contextRef.get().runOnUiThread(contextRef.get()::showScanningCompletedDialog);
     }

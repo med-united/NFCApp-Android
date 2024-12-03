@@ -12,7 +12,6 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.logging.Logger;
 import java.util.stream.Collectors;
 
 import health.medunited.nfcapp_android.R;
@@ -22,8 +21,8 @@ import health.medunited.nfcapp_android.prescription.PrescriptionAdapter;
 
 public class PrescriptionRedeemActivity extends AppCompatActivity implements PrescriptionAdapter.OnItemClickListener {
 
-    private static final Logger log = Logger.getLogger(PrescriptionRedeemActivity.class.getName());
-    public static List<Prescription> prescriptions = new ArrayList<>();
+    public static List<Prescription> prescriptionTokens = new ArrayList<>();
+    public static List<Prescription> prescriptionMedications = new ArrayList<>();
     private List<Prescription> selectedPrescriptions;
 
     @Override
@@ -37,7 +36,7 @@ public class PrescriptionRedeemActivity extends AppCompatActivity implements Pre
 
         showPrescriptions();
 
-        selectedPrescriptions = new ArrayList<>(prescriptions);
+        selectedPrescriptions = new ArrayList<>(prescriptionMedications);
     }
 
     @Override
@@ -60,7 +59,7 @@ public class PrescriptionRedeemActivity extends AppCompatActivity implements Pre
     private void showPrescriptions() {
         // Set up RecyclerView and adapter
         RecyclerView recyclerView = findViewById(R.id.prescriptionRecyclerView);
-        PrescriptionAdapter prescriptionAdapter = new PrescriptionAdapter(prescriptions, PrescriptionRedeemActivity.this);
+        PrescriptionAdapter prescriptionAdapter = new PrescriptionAdapter(prescriptionMedications, PrescriptionRedeemActivity.this);
         recyclerView.setAdapter(prescriptionAdapter);
 
         // Set the layout manager for RecyclerView
@@ -70,9 +69,7 @@ public class PrescriptionRedeemActivity extends AppCompatActivity implements Pre
 
     private void setupPreviousButton() {
         Button previousButton = findViewById(R.id.previous_button);
-        previousButton.setOnClickListener(v -> {
-            finishAndRemoveTask();
-        });
+        previousButton.setOnClickListener(v -> finishAndRemoveTask());
     }
 
     private void setupAddToBasketButton() {

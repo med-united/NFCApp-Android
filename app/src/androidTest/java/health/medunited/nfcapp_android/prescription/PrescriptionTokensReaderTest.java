@@ -1,6 +1,7 @@
 package health.medunited.nfcapp_android.prescription;
 
-import static org.junit.Assert.*;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
 
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
@@ -15,16 +16,17 @@ import java.io.InputStreamReader;
 import java.util.List;
 
 @RunWith(AndroidJUnit4.class)
-public class PrescriptionsReaderTest {
+public class PrescriptionTokensReaderTest {
 
     @Test
-    public void testLoadTaskXml() throws IOException, PrescriptionReader.Exception {
+    public void testLoadTaskXml() throws IOException, PrescriptionReaderException {
         ClassLoader classLoader = getClass().getClassLoader();
+        assert classLoader != null;
         InputStream inputStream = classLoader.getResourceAsStream(
                 "health/medunited/nfcapp_android/prescription/task_with_pnw.xml");
         String xml = CharStreams.toString(new InputStreamReader(inputStream));
 
-        PrescriptionReader r = new PrescriptionReader();
+        PrescriptionTokensReader r = new PrescriptionTokensReader();
         List<Prescription> prescriptions = r.readPrescriptionsFromFhirBundle(xml);
 
         assertNotNull(prescriptions);

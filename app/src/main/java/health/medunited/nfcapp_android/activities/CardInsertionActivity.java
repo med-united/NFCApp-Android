@@ -13,7 +13,6 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 
 import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
@@ -41,9 +40,7 @@ import health.medunited.nfcapp_android.util.DeviceUtils;
 public class CardInsertionActivity extends AppCompatActivity implements CallbackHandler {
 
     private static final Logger log = Logger.getLogger(CardInsertionActivity.class.getName());
-    static ObjectMapper objectMapper = new ObjectMapper();
     static int messageCount = 0;
-    private NfcCardReader nfcCardReader;
     private NfcAdapter nfcAdapter;
     private NfcCardChecker nfcCardChecker;
     private CardCommandHandler cardCommandHandler;
@@ -90,8 +87,8 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
     }
 
     @Override
-    public void onMessageArrived(String topic, MqttMessage message) {
-        handleCardResponseMessage(DeviceUtils.getDeviceId(this), message);
+    public void onMessageArrived(String topic, String type, MqttMessage message) {
+        handleCardResponseMessage(DeviceUtils.getDeviceId(this), type, message);
     }
 
     @Override
@@ -99,22 +96,23 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
         // Handle delivery complete
     }
 
-    private void handleCardResponseMessage(String deviceId, MqttMessage message) {
+    private void handleCardResponseMessage(String deviceId, String type, MqttMessage message) {
         messageCount++;
         setMessageCount(messageCount);
 
         byte[] payload = message.getPayload();
 
-        if (isLastMessage(payload)) {
-            runOnUiThread(() -> new FetchPrescriptions(this, payload).execute());
+        if (type != null && type.equals("eRezeptTokensFromAVS")) {
+            Log.d("Card", "Message:" + type);
+            runOnUiThread(() -> new FetchPrescriptions(this, type, payload).execute());
+            messageCount = 0;
+        } else if (type != null && type.equals("eRezeptBundlesFromAVS")) {
+            Log.d("Card", "Message:" + type);
+            runOnUiThread(() -> new FetchPrescriptions(this, type, payload).execute());
             messageCount = 0;
         } else {
             IResponseApdu iResponseApdu = CardCommandHandler.sendCommand(payload);
-            if (iResponseApdu != null) {
-                sendCardResponseEvent(deviceId, payload, iResponseApdu);
-            } else {
-                Log.w("APDU", "No response given");
-            }
+            sendCardResponseEvent(deviceId, iResponseApdu);
         }
 
     }
@@ -132,11 +130,7 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
         return DatatypeConverter.parseHexBinary("500000000E000000000485020000");
     }
 
-    private boolean isLastMessage(byte[] payload) {
-        return payload[0] == '{';
-    }
-
-    private void sendCardResponseEvent(String deviceId, byte[] commandBytes, IResponseApdu response) {
+    private void sendCardResponseEvent(String deviceId, IResponseApdu response) {
         CardTerminalMessage cardTerminalMessage = new CardTerminalMessage();
         cardTerminalMessage.setDeviceId(deviceId);
         cardTerminalMessage.setMessage(response.getBytes());
@@ -153,7 +147,7 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
     }
 
     private void initializeCardReader() {
-        nfcCardReader = new NfcCardReader(nfcAdapter, this);
+        NfcCardReader nfcCardReader = new NfcCardReader(nfcAdapter, this);
         nfcCardChecker = new NfcCardChecker(nfcCardReader);
     }
 
@@ -216,9 +210,7 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
 
     private void setupPreviousButton() {
         Button previousButton = findViewById(R.id.previous_button);
-        previousButton.setOnClickListener(v -> {
-            finishAndRemoveTask();
-        });
+        previousButton.setOnClickListener(v -> finishAndRemoveTask());
     }
 
     private void setupConnectCardButton() {

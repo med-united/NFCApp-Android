@@ -79,7 +79,10 @@ public class WebSocketClient implements Client {
                     }
                     String type = firstMessage.getString("type");
 
-                    if(type == null || (!type.equals("sendAPDU") && !type.equals("eRezeptTokensFromAVS"))) {
+                    if(type == null ||
+                            !(type.equals("sendAPDU") ||
+                                    type.equals("eRezeptTokensFromAVS") ||
+                                    type.equals("eRezeptBundlesFromAVS"))) {
                         return;
                     }
                     byte[] messagePayload;
@@ -87,17 +90,16 @@ public class WebSocketClient implements Client {
                     String payload = firstMessage.getString("payload");
                     String apduJson = new String(DatatypeConverter.parseBase64Binary(payload));
                     JSONObject apduJsonObject = new JSONObject(apduJson);
-                    if(type.equals("eRezeptTokensFromAVS")) {
+                    if(type.equals("eRezeptTokensFromAVS") || type.equals("eRezeptBundlesFromAVS")) {
                         messagePayload = apduJsonObject.toString().getBytes();
                     } else {
                         String apdu = apduJsonObject.getString("apdu");
                         messagePayload = DatatypeConverter.parseBase64Binary(apdu);
                     }
 
-
                     MqttMessage mqttMessage = new MqttMessage();
                     mqttMessage.setPayload(messagePayload);
-                    callback.onMessageArrived("Websocket", mqttMessage);
+                    callback.onMessageArrived("Websocket", type, mqttMessage);
                 } catch (JSONException e) {
                     Log.e(WebSocketClient.class.getName(), "onTextReceived could not process message", e);
                 }
