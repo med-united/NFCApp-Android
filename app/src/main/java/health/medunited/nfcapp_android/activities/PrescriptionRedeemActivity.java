@@ -1,6 +1,5 @@
 package health.medunited.nfcapp_android.activities;
 
-import android.app.AlertDialog;
 import android.content.Intent;
 import android.nfc.NfcAdapter;
 import android.os.Bundle;
@@ -79,18 +78,6 @@ public class PrescriptionRedeemActivity extends AppCompatActivity implements Pre
     private void setupAddToBasketButton() {
         Button addToBasketButton = findViewById(R.id.continue_button);
         addToBasketButton.setOnClickListener(v -> {
-            int numPrescriptions = selectedPrescriptions.size();
-            String message = "Im Warenkorb sind " + numPrescriptions + " Rezepte vorhanden";
-
-            AlertDialog.Builder builder = new AlertDialog.Builder(this);
-            builder.setMessage(message)
-                    .setPositiveButton("OK", (dialog, which) -> {
-                        // Perform any additional actions upon dialog button click if needed
-                    })
-                    .setCancelable(false)
-                    .create()
-                    .show();
-
             Intent intent = new Intent(PrescriptionRedeemActivity.this, WebviewActivity.class);
             ArrayList<String> prescriptionUrls = selectedPrescriptions.stream()
                     .map(Prescription::getTaskUrl)
