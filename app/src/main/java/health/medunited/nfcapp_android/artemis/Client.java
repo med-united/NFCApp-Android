@@ -4,19 +4,19 @@ import android.content.Context;
 
 interface Client {
 
-    public void connect(Context context, ConnectionListener connectionListener);
+    void connect(Context context, ConnectionListener connectionListener);
 
-    public void publish(CardTerminalMessage message);
+    void publish(CardTerminalMessage message);
 
-    public void disconnect();
+    void disconnect();
 
-    public void setCallback(CallbackHandler callback);
+    void setCallback(CallbackHandler callback);
 
-    public void sendCardRemovedEvent(String deviceId);
+    void sendCardRemovedEvent(String deviceId);
 
-    public void sendFUMessage(String deviceId);
+    void sendFUMessage(String deviceId);
 
-    public String getCardSessionId();
+    String getCardSessionId();
 
-    public void sendCardInsertedMessage(String deviceId, String json);
+    void sendCardInsertedMessage(String deviceId, String json);
 }

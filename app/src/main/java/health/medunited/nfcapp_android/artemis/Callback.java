@@ -7,7 +7,7 @@ import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
 
 public interface Callback {
-    public void connectionLost(Throwable cause);
-    public void messageArrived(String topic, MqttMessage message);
-    public void deliveryComplete(IMqttDeliveryToken token);
+    void connectionLost(Throwable cause);
+    void messageArrived(String topic, MqttMessage message);
+    void deliveryComplete(IMqttDeliveryToken token);
 }

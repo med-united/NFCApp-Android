@@ -10,44 +10,9 @@ package health.medunited.nfcapp_android.artemis;
 
 public class CardTerminalMessage {
     private String _deviceId;
-
-    public String getDeviceId() {
-        return _deviceId;
-    }
-
-    public void setDeviceId(String _deviceId) {
-        this._deviceId = _deviceId;
-    }
-
     private byte[] _message;
-
-    public byte[] getMessage() {
-        return _message;
-    }
-
-    public void setMessage(byte[] _message) {
-        this._message = _message;
-    }
-
     private boolean apdu = true;
-
-    public boolean isApdu() {
-        return apdu;
-    }
-
-    public void setApdu(boolean apdu) {
-        this.apdu = apdu;
-    }
-
     private String _canNumber;
-
-    public String getCanNumber() {
-        return _canNumber;
-    }
-
-    public void setCanNumber(String _canNumber) {
-        this._canNumber = _canNumber;
-    }
 
     public static CardTerminalMessage readPdu(com.yafred.asn1.runtime.BERReader reader) throws Exception {
         reader.readTag();
@@ -137,7 +102,6 @@ public class CardTerminalMessage {
             reader.mustMatchTag(new byte[]{0});
             reader.mustReadZeroLength();
         } else if (length != 0) throw new Exception("length should be 0, not " + length);
-        return;
     }
 
     public static CardTerminalMessage readPdu(com.yafred.asn1.runtime.ASNValueReader reader) throws Exception {
@@ -168,43 +132,71 @@ public class CardTerminalMessage {
     }
 
     public static void read(CardTerminalMessage instance, com.yafred.asn1.runtime.ASNValueReader reader) throws Exception {
-        String componentName = null;
         reader.readToken(); // read '{'
         if ("}".equals(reader.lookAheadToken())) { // empty sequence
             reader.readToken();
             return;
         }
-        if (componentName == null) componentName = reader.readIdentifier();
+        String componentName = reader.readIdentifier();
         if (componentName.equals("deviceId")) {
             instance.setDeviceId(reader.readRestrictedCharacterString());
             if ("}".equals(reader.readToken())) { // read ',' or '}'
                 return;
             }
-            componentName = null;
         } else {
             throw new Exception("Expecting deviceId (not OPTIONAL)");
         }
-        if (componentName == null) componentName = reader.readIdentifier();
+        componentName = reader.readIdentifier();
         if (componentName.equals("message")) {
             instance.setMessage(reader.readOctetString());
             if ("}".equals(reader.readToken())) { // read ',' or '}'
                 return;
             }
-            componentName = null;
         } else {
             throw new Exception("Expecting message (not OPTIONAL)");
         }
-        if (componentName == null) componentName = reader.readIdentifier();
+        componentName = reader.readIdentifier();
         if (componentName.equals("canNumber")) {
             instance.setCanNumber(reader.readRestrictedCharacterString());
             if ("}".equals(reader.readToken())) { // read ',' or '}'
-                return;
             }
-            componentName = null;
+        } else {
+            throw new Exception("Unexpected component " + componentName);
         }
-        if (componentName != null) throw new Exception("Unexpected component " + componentName);
     }
 
     public static void validate(CardTerminalMessage instance) throws Exception {
+    }
+
+    public String getDeviceId() {
+        return _deviceId;
+    }
+
+    public void setDeviceId(String _deviceId) {
+        this._deviceId = _deviceId;
+    }
+
+    public byte[] getMessage() {
+        return _message;
+    }
+
+    public void setMessage(byte[] _message) {
+        this._message = _message;
+    }
+
+    public boolean isApdu() {
+        return apdu;
+    }
+
+    public void setApdu(boolean apdu) {
+        this.apdu = apdu;
+    }
+
+    public String getCanNumber() {
+        return _canNumber;
+    }
+
+    public void setCanNumber(String _canNumber) {
+        this._canNumber = _canNumber;
     }
 }
