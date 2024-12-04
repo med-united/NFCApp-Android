@@ -33,13 +33,9 @@ public class ApotalWebViewClient extends WebViewClient {
         KRONSOFT_ENCRYPTOR_JS = loadClassPathRessourceAsString("health/medunited/nfcapp_android/activities/webview/kronsoft_encryptor.js");
         ADD_TO_BASKET_JS_TEMPLATE = loadClassPathRessourceAsString("health/medunited/nfcapp_android/activities/webview/addToBasket.js");
         String customCss = loadClassPathRessourceAsString("health/medunited/nfcapp_android/activities/webview/custom.css");
-        String encoded = Base64.encodeToString(customCss.getBytes(), Base64.NO_WRAP);
-        CUSTOM_CSS_JS = "var parent = document.getElementsByTagName('head').item(0);" +
-                "var style = document.createElement('style');" +
-                "style.type = 'text/css';" +
-                // Tell the browser to BASE64-decode the string into your script !!!
-                "style.innerHTML = window.atob('" + encoded + "');" +
-                "parent.appendChild(style);";
+        String encodedCSS = Base64.encodeToString(customCss.getBytes(), Base64.NO_WRAP);
+        CUSTOM_CSS_JS = loadClassPathRessourceAsString("health/medunited/nfcapp_android/activities/webview/customCss.js")
+                .replace("%{encodedCSS}", encodedCSS);
     }
 
     private final boolean testingEnvironment = true;
@@ -112,11 +108,10 @@ public class ApotalWebViewClient extends WebViewClient {
         super.onPageStarted(view, url, favicon);
         if (url != null && url.contains("/view/showcart") && injectJavaScript) {
             var shopBaseUrl = testingEnvironment ? "https://apotal.platin.prokasshop.de" : "https://apotal.de";
-            injectJs(view, CUSTOM_CSS_JS + "\n" +
-                    KRONSOFT_ENCRYPTOR_JS + "\n" +
-                    getAddToBasketJs(shopBaseUrl, prescriptionUrls));
+            injectJs(view, KRONSOFT_ENCRYPTOR_JS + "\n" + getAddToBasketJs(shopBaseUrl, prescriptionUrls));
             injectJavaScript = false;
-        } else if (url != null) {
+        }
+        if (url != null) {
             injectJs(view, CUSTOM_CSS_JS);
         }
     }
