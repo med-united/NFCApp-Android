@@ -7,33 +7,50 @@
     app:cardCornerRadius="8dp"
     app:cardElevation="4dp">
 
-    <!-- Customize the content of each prescription card -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
+        android:layout_height="match_parent"
+        android:orientation="horizontal">
 
-        <!-- Add TextViews and other views to display prescription information -->
-        <TextView
-            android:id="@+id/medicationName"
+        <CheckBox
+            android:id="@+id/checkBox"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+            android:layout_height="match_parent"
+            android:text="" />
+
+        <LinearLayout
+            android:layout_width="290dp"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:id="@+id/medicationName"
+                android:text="Januvia® 50 mg 28 Filmtabletten N1"
+                android:textAppearance="@style/TextAppearance.AppCompat.Medium"
+                android:textColor="@color/black"
+                android:layout_width="260dp"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                android:id="@+id/medicationDetail"
+                android:text="PZN: 00814665"
+                android:textAppearance="@style/TextAppearance.AppCompat.Small"
+                android:textColor="@color/material_dynamic_neutral50"
+                android:layout_width="260dp"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
 
         <TextView
-            android:id="@+id/medicationDetail"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
-
-        <ImageView
-            android:id="@+id/checkmarkImageView"
-            android:layout_width="15dp"
-            android:layout_height="15dp"
-            android:layout_gravity="end"
-            android:src="@drawable/circle_empty" />
-
-        <!-- Add more views as needed -->
-
+            android:id="@+id/quantity"
+            android:layout_marginTop="30dp"
+            android:layout_width="40dp"
+            android:layout_height="match_parent"
+            android:text="x1"
+            android:textAlignment="center"
+            android:textAppearance="@style/TextAppearance.AppCompat.Large"
+            android:textColor="@color/material_dynamic_neutral50" />
     </LinearLayout>
+
 
 </com.google.android.material.card.MaterialCardView>
