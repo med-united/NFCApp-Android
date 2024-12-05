@@ -8,10 +8,12 @@ android {
 
     defaultConfig {
         applicationId 'apotal.nfcapp_android'
-        minSdk 26
-        targetSdk 33
+        // https://developer.android.com/guide/topics/manifest/uses-sdk-element#ApiLevels
+        minSdk 26 // Android 8.0 "O"
+        targetSdk 33 // Android 13 "TIRAMISU"
+
         versionCode 1
-        versionName "1.0"
+        versionName "0.1"
         buildConfigField "boolean", "MOCK_PRESCRIPTIONS", "false"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
@@ -19,8 +21,12 @@ android {
 
     buildTypes {
         release {
-            minifyEnabled false
+            minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            applicationIdSuffix ".debug"
+            debuggable true
         }
     }
     buildFeatures {
