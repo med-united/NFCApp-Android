@@ -1,6 +1,7 @@
 package health.medunited.nfcapp_android.activities.webview;
 
 import android.content.Context;
+import android.util.Log;
 import android.webkit.JavascriptInterface;
 import android.widget.Toast;
 
@@ -19,6 +20,7 @@ public class ToastWebAppInterface {
      */
     @JavascriptInterface
     public void showToast(String toast) {
-        Toast.makeText(mContext, toast, Toast.LENGTH_SHORT).show();
+        // Toast.makeText(mContext, toast, Toast.LENGTH_SHORT).show();
+        Log.d("JavaScript", toast);
     }
 }
