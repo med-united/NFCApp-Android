@@ -21,6 +21,6 @@ public class ExampleInstrumentedTest {
     public void useAppContext() {
         // Context of the app under test.
         Context appContext = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        assertEquals("apotal.nfcapp_android", appContext.getPackageName());
+        assertEquals("apotal.nfcapp_android.debug", appContext.getPackageName());
     }
 }
