@@ -7,9 +7,7 @@ public class Prescription {
     private PrescriptionType prescriptionType = PrescriptionType.UNKNOWN;
     private String medicationName = null;
     private String medicationCode = null;
-    private String ingredientName = null;
-    private String ingredientCode = null;
-    private String ingredientStrength = null;
+    private int quantity = 1;
 
     private boolean selected;
 
@@ -18,20 +16,12 @@ public class Prescription {
         this.selected = true; // Initialize as selected
     }
 
-    public String getIngredientCode() {
-        return ingredientCode;
+    public int getQuantity() {
+        return quantity;
     }
 
-    public void setIngredientCode(String ingredientCode) {
-        this.ingredientCode = ingredientCode;
-    }
-
-    public String getIngredientStrength() {
-        return ingredientStrength;
-    }
-
-    public void setIngredientStrength(String ingredientStrength) {
-        this.ingredientStrength = ingredientStrength;
+    public void setQuantity(int quantity) {
+        this.quantity = quantity;
     }
 
     public String getPrescriptionId() {
@@ -62,14 +52,6 @@ public class Prescription {
         this.medicationCode = medicationCode;
     }
 
-    public String getIngredientName() {
-        return ingredientName;
-    }
-
-    public void setIngredientName(String ingredientName) {
-        this.ingredientName = ingredientName;
-    }
-
     public String getMedicationName() {
         return medicationName;
     }
@@ -90,5 +72,5 @@ public class Prescription {
         return String.format("Task/%s/$accept?ac=%s", getPrescriptionId(), getAccessCode());
     }
 
-    public enum PrescriptionType {FREETEXT, PZN, INGREDIENT, UNKNOWN}
+    public enum PrescriptionType {FREETEXT, PZN, INGREDIENT, COMPOUNDING, UNKNOWN}
 }

@@ -2,6 +2,8 @@ package health.medunited.nfcapp_android.prescription;
 
 import static com.google.common.base.Strings.isNullOrEmpty;
 
+import android.util.Log;
+
 import androidx.annotation.NonNull;
 
 import org.json.JSONArray;
@@ -23,7 +25,8 @@ public class PrescriptionBundlesReader {
     protected static Map<String, Prescription.PrescriptionType> PROFILE_TYPE_MAPPING = Map.of(
             "https://fhir.kbv.de/StructureDefinition/KBV_PR_ERP_Medication_PZN|1.1.0", Prescription.PrescriptionType.PZN,
             "https://fhir.kbv.de/StructureDefinition/KBV_PR_ERP_Medication_Ingredient|1.1.0", Prescription.PrescriptionType.INGREDIENT,
-            "https://fhir.kbv.de/StructureDefinition/KBV_PR_ERP_Medication_FreeText|1.1.0", Prescription.PrescriptionType.FREETEXT);
+            "https://fhir.kbv.de/StructureDefinition/KBV_PR_ERP_Medication_FreeText|1.1.0", Prescription.PrescriptionType.FREETEXT,
+            "https://fhir.kbv.de/StructureDefinition/KBV_PR_ERP_Medication_Compounding|1.1.0", Prescription.PrescriptionType.COMPOUNDING);
 
     protected PrescriptionBundlesReader() {
 
@@ -78,6 +81,7 @@ public class PrescriptionBundlesReader {
         String ingredientStrength = "";
         String system = "";
         String value = "";
+        int quantity = 0;
 
         StringBuilder path = new StringBuilder();
         int event = xpp.getEventType();
@@ -87,16 +91,19 @@ public class PrescriptionBundlesReader {
                     path.append('/').append(xpp.getName());
                     switch (path.toString()) {
                         case "/Bundle/identifier":
+                        case "/Bundle/entry/resource/MedicationRequest/dispenseRequest/quantity":
                         case "/Bundle/entry/resource/Medication/code/coding":
                             system = "";
                             value = "";
                             break;
                         case "/Bundle/identifier/system":
+                        case "/Bundle/entry/resource/MedicationRequest/dispenseRequest/quantity/system":
                         case "/Bundle/entry/resource/Medication/code/coding/system":
                         case "/Bundle/entry/resource/Medication/ingredient/itemCodeableConcept/coding/system":
                             system = xpp.getAttributeValue(null, "value");
                             break;
                         case "/Bundle/identifier/value":
+                        case "/Bundle/entry/resource/MedicationRequest/dispenseRequest/quantity/value":
                         case "/Bundle/entry/resource/Medication/code/coding/code":
                         case "/Bundle/entry/resource/Medication/ingredient/itemCodeableConcept/coding/code":
                             value = xpp.getAttributeValue(null, "value");
@@ -126,10 +133,16 @@ public class PrescriptionBundlesReader {
                                 prescriptionId = value;
                             }
                             break;
+                        case "/Bundle/entry/resource/MedicationRequest/dispenseRequest/quantity":
+                            if (system.equals("http://unitsofmeasure.org")) {
+                                quantity = Integer.parseInt(value);
+                            }
+                            break;
                         case "/Bundle/entry/resource/Medication/code/coding":
                             medicationCode = switch (system) {
                                 case "http://fhir.de/CodeSystem/ifa/pzn" -> value;
-                                case "https://fhir.kbv.de/CodeSystem/KBV_CS_ERP_Medication_Type" -> value; // "freitext"
+                                case "https://fhir.kbv.de/CodeSystem/KBV_CS_ERP_Medication_Type" ->
+                                        value; // "freitext"
                                 default -> medicationCode;
                             };
                             break;
@@ -141,14 +154,25 @@ public class PrescriptionBundlesReader {
                         case "/Bundle":
                             if (!isNullOrEmpty(prescriptionId)) {
                                 Prescription prescription = new Prescription(prescriptionId);
-                                prescription.setPrescriptionType(PROFILE_TYPE_MAPPING.get(profile));
-                                // medication
-                                prescription.setMedicationCode(medicationCode);
-                                prescription.setMedicationName(medicationName);
-                                // ingredient
-                                prescription.setIngredientCode(ingredientCode);
-                                prescription.setIngredientName(ingredientName);
-                                prescription.setIngredientStrength(ingredientStrength);
+                                prescription.setQuantity(quantity);
+                                if (PROFILE_TYPE_MAPPING.containsKey(profile)) {
+                                    prescription.setPrescriptionType(PROFILE_TYPE_MAPPING.get(profile));
+                                } else {
+                                    Log.w("FHIR", "Unknown profile: " + profile);
+                                }
+                                switch (prescription.getPrescriptionType()) {
+                                    case PZN:
+                                    case FREETEXT:
+                                    case COMPOUNDING:
+                                        prescription.setMedicationCode(medicationCode);
+                                        prescription.setMedicationName(medicationName);
+                                        break;
+                                    case INGREDIENT:
+                                        prescription.setMedicationCode(ingredientCode);
+                                        prescription.setMedicationName(
+                                                ingredientName + (ingredientStrength.isBlank() ? "" : " " + ingredientStrength));
+                                        break;
+                                }
 
                                 loadedPrescriptions.add(prescription);
                             }

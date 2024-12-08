@@ -4,13 +4,11 @@ import android.graphics.Color;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageView;
+import android.widget.CheckBox;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
-
-import com.google.android.material.card.MaterialCardView;
 
 import java.util.List;
 
@@ -51,31 +49,32 @@ public class PrescriptionAdapter extends RecyclerView.Adapter<PrescriptionAdapte
     static class PrescriptionViewHolder extends RecyclerView.ViewHolder {
         TextView medicationNameTextView;
         TextView medicationCodeTextView;
-        ImageView checkmarkImageView;
+        TextView quantityTextView;
+        CheckBox checkmarkImageView;
 
         PrescriptionViewHolder(@NonNull View itemView) {
             super(itemView);
             medicationNameTextView = itemView.findViewById(R.id.medicationName);
             medicationCodeTextView = itemView.findViewById(R.id.medicationDetail);
-            checkmarkImageView = itemView.findViewById(R.id.checkmarkImageView);
+            quantityTextView = itemView.findViewById(R.id.quantity);
+            checkmarkImageView = itemView.findViewById(R.id.checkBox);
             // Bind more views as needed
         }
 
         void bind(Prescription prescription, OnItemClickListener listener) {
-            String medicationCode = prescription.getMedicationCode();
-            if (medicationCode != null && medicationCode.equals("freitext")) {
-                medicationNameTextView.setText(prescription.getMedicationName());
-                medicationCodeTextView.setText("");
-            } else if (medicationCode != null) {
-                medicationNameTextView.setText(prescription.getMedicationName());
-                medicationCodeTextView.setText("PZN: " + prescription.getMedicationCode());
-            } else if (prescription.getIngredientCode() != null) {
-                medicationNameTextView.setText(prescription.getIngredientName());
-                medicationCodeTextView.setText(prescription.getIngredientStrength());
-            } else {
-                medicationNameTextView.setText("UNKNOWN");
-                medicationCodeTextView.setText("PrescriptionId: " + prescription.getPrescriptionId());
-            }
+            // String medicationCode = prescription.getMedicationCode();
+            medicationNameTextView.setText(
+                    switch (prescription.getPrescriptionType()) {
+                        case PZN, FREETEXT, INGREDIENT -> prescription.getMedicationName();
+                        case COMPOUNDING -> "Rezeptur";
+                        case UNKNOWN -> "";
+                    });
+            medicationCodeTextView.setText(
+                    switch (prescription.getPrescriptionType()) {
+                        case PZN -> "PZN: " + prescription.getMedicationCode();
+                        case FREETEXT, INGREDIENT, COMPOUNDING, UNKNOWN -> "";
+                    });
+            quantityTextView.setText("x" + prescription.getQuantity());
             updateSelectedPrescriptionsBorders(prescription.isSelected());
             updateCheckmark(prescription.isSelected());
 
@@ -91,19 +90,16 @@ public class PrescriptionAdapter extends RecyclerView.Adapter<PrescriptionAdapte
 
         void updateSelectedPrescriptionsBorders(boolean isSelected) {
             if (isSelected) {
-                ((MaterialCardView) itemView).setStrokeColor(Color.parseColor("#e4322c"));
-                ((MaterialCardView) itemView).setStrokeWidth(4);
+                medicationNameTextView.setTextColor(Color.parseColor("#000000"));
+                medicationCodeTextView.setTextColor(Color.parseColor("#000000"));
             } else {
-                ((MaterialCardView) itemView).setStrokeWidth(0);
+                medicationNameTextView.setTextColor(Color.parseColor("#111111"));
+                medicationCodeTextView.setTextColor(Color.parseColor("#111111"));
             }
         }
 
         void updateCheckmark(boolean isSelected) {
-            if (isSelected) {
-                checkmarkImageView.setImageResource(R.drawable.circle_checkmark);
-            } else {
-                checkmarkImageView.setImageResource(R.drawable.circle_empty);
-            }
+            checkmarkImageView.setChecked(isSelected);
         }
     }
 
