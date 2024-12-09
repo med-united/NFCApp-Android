@@ -4,7 +4,6 @@ import static health.medunited.nfcapp_android.prescription.PrescriptionBundlesRe
 import static health.medunited.nfcapp_android.prescription.PrescriptionTokensReader.readPrescriptionTokens;
 
 import android.annotation.SuppressLint;
-import android.app.ProgressDialog;
 import android.os.AsyncTask;
 import android.util.Log;
 
@@ -25,21 +24,11 @@ public class FetchPrescriptions extends AsyncTask<Void, Void, List<Prescription>
     private final WeakReference<CardInsertionActivity> contextRef;
     private final String type;
     private final byte[] payload;
-    ProgressDialog pdLoading;
 
     public FetchPrescriptions(CardInsertionActivity context, String type, byte[] payload) {
-        this.pdLoading = new ProgressDialog(context);
         this.contextRef = new WeakReference<>(context);
         this.type = type;
         this.payload = payload;
-    }
-
-    @Override
-    protected void onPreExecute() {
-        super.onPreExecute();
-        //this method will be running on UI thread
-        pdLoading.setMessage("\tLade E-Rezepte");
-        pdLoading.show();
     }
 
     @Override
@@ -74,14 +63,24 @@ public class FetchPrescriptions extends AsyncTask<Void, Void, List<Prescription>
             PrescriptionRedeemActivity.prescriptionMedications.addAll(result);
         }
 
-        Map<String, String> accessCodes = new HashMap<>();
+        // merge token (tasks) with medication (bundles)
+        Map<String, Prescription> tasks = new HashMap<>();
         PrescriptionRedeemActivity.prescriptionTokens.forEach(
-                (prescription) -> accessCodes.put(prescription.getPrescriptionId(), prescription.getAccessCode()));
+                (prescription) -> tasks.put(prescription.getPrescriptionId(), prescription));
         PrescriptionRedeemActivity.prescriptionMedications.forEach(
-                (prescription) -> prescription.setAccessCode(accessCodes.get(prescription.getPrescriptionId())));
+                (prescription) -> {
+                    Prescription task = tasks.get(prescription.getPrescriptionId());
+                    if (task != null) {
+                        prescription.setAccessCode(task.getAccessCode());
+                        prescription.setExpiryDate(task.getExpiryDate());
+                        prescription.setAcceptDate(task.getAcceptDate());
+                    }
+                });
 
-        pdLoading.dismiss();
-        contextRef.get().runOnUiThread(contextRef.get()::showScanningCompletedDialog);
+        if (Objects.equals(this.type, "eRezeptBundlesFromAVS")) {
+            // only once at the very end
+            contextRef.get().runOnUiThread(contextRef.get()::navigateToNextActivity);
+        }
     }
 
     @SuppressLint("TrulyRandom")
@@ -89,6 +88,5 @@ public class FetchPrescriptions extends AsyncTask<Void, Void, List<Prescription>
     private void handlePrescriptionLoadingError(Exception e) {
         Log.e("PRESCRIPTION", "Could not load prescriptions", e);
         contextRef.get().setStatusText("Es ist ein Fehler beim Abrufen der Rezepte aufgetreten.");
-        pdLoading.dismiss();
     }
 }

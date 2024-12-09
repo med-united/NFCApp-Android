@@ -35,4 +35,13 @@
     <string name="telefonnummer_verifizieren">Telefonnummer verifizieren</string>
     <string name="six_digit_sms_code">6-stelliger SMS Code</string>
     <string name="sms_description">Eine SMS mit einem 6-stelligen Code wurde an die von Ihnen eingegebene Nummer gesendet. Bitte geben Sie diesen Code oben ein und drücken auf Ok.</string>
+
+    <string name="welcome_title">Jetzt E-Rezept einlösen und liefern lassen!</string>
+    <string name="welcome_description"><![CDATA[
+        <p><b>So funktioniert\'s:</b></p>
+        <p><b>Telefonnummer verifizieren</b><br/>Bestätigen Sie Ihre aktuelle mobile Telefonnummer per SMS und Code.</p>
+        <p><b>Zugangsnummer eingeben</b><br/>Geben Sie die 6-stellige Zugangsnummer (CAN) von Ihrer Gesundheitskarte ein.</p>
+        <p><b>Gesundheitskarte scannen</b><br/>Halten Sie Ihre Gesundheitskarte für einige Sekunden an Ihr Handy.</p>
+        <p><b>Medikament(e) bestellen</b><br/>Gespeicherte E-Rezepte mit Ihrer Karte direkt in der App einlösen.</p>
+    ]]></string>
 </resources>

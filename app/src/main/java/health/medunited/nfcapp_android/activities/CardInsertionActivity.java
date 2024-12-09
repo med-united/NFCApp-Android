@@ -109,7 +109,8 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
         } else if (type != null && type.equals("eRezeptBundlesFromAVS")) {
             Log.d("Card", "Message:" + type);
             runOnUiThread(() -> new FetchPrescriptions(this, type, payload).execute());
-            messageCount = 0;
+
+
         } else {
             IResponseApdu iResponseApdu = CardCommandHandler.sendCommand(payload);
             sendCardResponseEvent(deviceId, iResponseApdu);
@@ -138,7 +139,6 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
     }
 
     private void initializeViews() {
-        setupPreviousButton();
         setupConnectCardButton();
     }
 
@@ -208,11 +208,6 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
         }
     }
 
-    private void setupPreviousButton() {
-        Button previousButton = findViewById(R.id.previous_button);
-        previousButton.setOnClickListener(v -> finishAndRemoveTask());
-    }
-
     private void setupConnectCardButton() {
         Button connectCardButton = findViewById(R.id.continue_button);
         connectCardButton.setOnClickListener(v -> {
@@ -245,17 +240,10 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
         }
     }
 
-    public void showScanningCompletedDialog() {
+    public void navigateToNextActivity() {
         bottomSheetDialog.dismiss();
-        bottomSheetDialog.setContentView(R.layout.dialog_card_reading_completed);
-        bottomSheetDialog.show();
-        handler.postDelayed(this::navigateToNextActivity, 1000);
-    }
-
-    private void navigateToNextActivity() {
-        bottomSheetDialog.dismiss();
-        Intent intent = new Intent(CardInsertionActivity.this, PrescriptionRedeemActivity.class);
+        Intent intent = new Intent(this, PrescriptionRedeemActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
         startActivity(intent);
     }
-
 }

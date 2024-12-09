@@ -27,15 +27,12 @@ import java.util.Base64;
 import health.medunited.nfcapp_android.R;
 import health.medunited.nfcapp_android.artemis.CardTerminalMessage;
 import health.medunited.nfcapp_android.artemis.ClientManager;
-import health.medunited.nfcapp_android.util.DeviceUtils;
 
 public class PhoneInsertionActivity extends AppCompatActivity implements ActivityCompat.OnRequestPermissionsResultCallback {
+    BottomSheetDialog dialogInputSmsCode;
+    ClientManager clientManager;
     private EditText phone_number;
     private Button continueButton;
-
-    BottomSheetDialog dialogInputSmsCode;
-
-    ClientManager clientManager;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -52,7 +49,7 @@ public class PhoneInsertionActivity extends AppCompatActivity implements Activit
             //                                          int[] grantResults)
             // to handle the case where the user grants the permission. See the documentation
             // for ActivityCompat#requestPermissions for more details.
-            ActivityCompat.requestPermissions(this, new String[] {Manifest.permission.READ_SMS, Manifest.permission.READ_PHONE_STATE, Manifest.permission.READ_PHONE_NUMBERS}, 10);
+            ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.READ_SMS, Manifest.permission.READ_PHONE_STATE, Manifest.permission.READ_PHONE_NUMBERS}, 10);
         } else {
             setPhoneNumber();
         }
@@ -87,14 +84,6 @@ public class PhoneInsertionActivity extends AppCompatActivity implements Activit
                 throw new RuntimeException(ex);
             }
         });
-
-        // Add any additional logic or functionality here
-
-        // Go back to MainActivity
-        Button previousButton = findViewById(R.id.previous_button);
-        previousButton.setOnClickListener(v -> {
-            finishAndRemoveTask();
-        });
     }
 
     private void showDialogInputSmsCode() {
@@ -108,7 +97,7 @@ public class PhoneInsertionActivity extends AppCompatActivity implements Activit
 
 
             TextView sms_code = dialogInputSmsCode.findViewById(R.id.sms_code);
-            if(sms_code.getText() == null || sms_code.getText().toString().equals("") || sms_code.getText().toString().length() != 6) {
+            if (sms_code.getText() == null || sms_code.getText().toString().equals("") || sms_code.getText().toString().length() != 6) {
                 sms_code.setError("Bitte 6 Ziffern eingeben.");
                 return;
             }
@@ -121,7 +110,7 @@ public class PhoneInsertionActivity extends AppCompatActivity implements Activit
                 JSONArray jsonArray = new JSONArray();
                 JSONObject jsonObject = new JSONObject();
                 jsonObject.put("type", "confirmSMSCode");
-                jsonObject.put("payload", Base64.getEncoder().encodeToString(("{\"smsCode\":\""+smsCode+"\"}").getBytes()));
+                jsonObject.put("payload", Base64.getEncoder().encodeToString(("{\"smsCode\":\"" + smsCode + "\"}").getBytes()));
                 jsonArray.put(jsonObject);
                 jsonArray.put(clientManager.getCardSessionId());
                 smsCodeRequestMessage.setMessage(jsonArray.toString().getBytes(StandardCharsets.UTF_8));

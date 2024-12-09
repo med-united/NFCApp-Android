@@ -7,6 +7,7 @@ import android.content.IntentFilter;
 import android.nfc.NfcAdapter;
 import android.os.Build;
 import android.os.Bundle;
+import android.text.Html;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.Window;
@@ -14,6 +15,7 @@ import android.widget.AdapterView;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Spinner;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
@@ -75,6 +77,10 @@ public class MainActivity extends AppCompatActivity {
         Thread.setDefaultUncaughtExceptionHandler(new GlobalExceptionHandler());
 
         setContentView(R.layout.activity_main);
+
+        ((TextView) findViewById(R.id.subtitle)).setText(
+                Html.fromHtml(getString(R.string.welcome_description), 0));
+
         initializeAndStartService();
     }
 
@@ -100,8 +106,6 @@ public class MainActivity extends AppCompatActivity {
             this.startService(intent);
 
             setupNextActivityButton();
-
-            // setupPreviousButton();
         }).exceptionally(e -> {
             // Handle exception if the dialog was canceled
             finish(); // Close the app

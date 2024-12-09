@@ -4,148 +4,67 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="5dp"
+    android:padding="10dp"
     tools:context=".activities.PhoneInsertionActivity">
 
-    <LinearLayout
+    <ImageView
+        android:id="@+id/logo"
+        android:layout_width="wrap_content"
+        android:layout_height="50dp"
+        android:layout_marginTop="20dp"
+        android:importantForAccessibility="no"
+        app:srcCompat="@drawable/logo" />
+
+    <TextView
+        android:id="@+id/title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal">
+        android:layout_marginTop="20dp"
+        android:fontFamily="sans-serif-black"
+        android:text="@string/insert_phone_number"
+        android:textAlignment="center"
+        android:textAppearance="@style/TextAppearance.AppCompat.Title"
+        android:textSize="28sp" />
 
-        <Button
-            android:id="@+id/previous_button"
-            style="@style/Widget.MaterialComponents.Button.TextButton.Dialog"
-            android:layout_width="108dp"
-            android:layout_height="wrap_content"
-            android:drawablePadding="4dp"
-            android:paddingStart="0dp"
-            android:paddingEnd="0dp"
-            android:text="@string/zur_ck"
-            android:textAllCaps="false"
-            android:textColor="#00463D"
-            app:icon="@drawable/ic_arrow_back"
-            app:iconPadding="-20dp"
-            app:iconTint="#12300D" />
-
-        <ImageView
-            android:id="@+id/imageView3"
-            android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:layout_weight="1"
-            android:paddingStart="0dp"
-            android:paddingEnd="108dp"
-            app:srcCompat="@drawable/logo" />
-
-    </LinearLayout>
-
-    <androidx.constraintlayout.widget.ConstraintLayout
+    <TextView
+        android:id="@+id/subtitle"
         android:layout_width="match_parent"
-        android:layout_height="511dp">
+        android:layout_height="wrap_content"
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="20dp"
+        android:text="@string/insert_phone_number_text"
+        android:textAlignment="center"
+        android:textAppearance="@style/TextAppearance.AppCompat.Subhead"/>
 
-        <TextView
-            android:id="@+id/textView"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="376dp"
-            android:fontFamily="sans-serif-black"
-            android:text="@string/insert_phone_number"
-            android:textAppearance="@style/TextAppearance.AppCompat.Body2"
-            android:textSize="28sp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent" />
-
-        <TextView
-            android:id="@+id/textView3"
-            android:layout_width="match_parent"
-            android:layout_height="83dp"
-            android:layout_marginTop="144dp"
-            android:gravity="center"
-            android:text="@string/insert_phone_number_text"
-            android:textAlignment="center"
-            android:textAppearance="@style/TextAppearance.AppCompat.Body1"
-            android:textSize="14sp"
-            app:layout_constraintTop_toBottomOf="@+id/materialCardView"
-            tools:layout_editor_absoluteX="0dp" />
-
-        <TextView
-            android:id="@+id/textView2"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="4dp"
-            android:text="@string/schritt_2"
-            android:textAppearance="@style/TextAppearance.AppCompat.Small"
-            app:layout_constraintBottom_toTopOf="@+id/textView"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent" />
-
-        <com.google.android.material.card.MaterialCardView
-            android:id="@+id/materialCardView"
-            android:layout_width="wrap_content"
-            android:layout_height="242dp"
-            android:layout_marginStart="10dp"
-            android:layout_marginTop="45dp"
-            android:layout_marginEnd="10dp"
-            android:layout_marginBottom="110dp"
-            app:cardCornerRadius="10dp"
-            app:layout_constraintBottom_toTopOf="@id/textView"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_bias="0.50">
-
-
-            <ImageView
-                android:id="@+id/imageView"
-                android:layout_width="382dp"
-                android:layout_height="242dp"
-                android:contentDescription="@string/redeeming"
-                android:src="@drawable/insert_phone"
-                tools:layout_editor_absoluteX="15dp"
-                tools:layout_editor_absoluteY="42dp" />
-
-        </com.google.android.material.card.MaterialCardView>
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-    <LinearLayout
+    <!-- ImageView
+        android:id="@+id/imageView"
         android:layout_width="match_parent"
-        android:layout_height="68dp"
-        android:orientation="horizontal">
+        android:layout_height="242dp"
+        android:layout_marginVertical="20dp"
+        android:src="@drawable/insert_phone" /-->
 
-        <Space
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_weight="1" />
-
-        <EditText
-            android:id="@+id/phone_number"
-            android:layout_width="375dp"
-            android:layout_height="match_parent"
-            android:background="@drawable/input_rectangle"
-            android:gravity="center"
-            android:inputType="phone"
-            android:textColor="@android:color/black" />
-
-        <Space
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_weight="1" />
-    </LinearLayout>
+    <EditText
+        android:id="@+id/phone_number"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:layout_marginHorizontal="20dp"
+        android:autofillHints="phone"
+        android:ems="10"
+        android:gravity="center"
+        android:inputType="phone"
+        android:text=""
+        android:hint="Telefonnummer"
+        android:textSize="24sp" />
 
     <Button
         android:id="@+id/continue_button"
         android:layout_width="match_parent"
-        android:layout_height="69dp"
-        android:layout_marginStart="24dp"
-        android:layout_marginEnd="24dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="20dp"
         android:backgroundTint="@color/highlight"
-        android:drawableEnd="@drawable/arrow_forward"
-        android:gravity="start"
-        android:paddingTop="10dp"
-        android:text="@string/weiter"
-        android:textAllCaps="false"
-        android:textColor="#FFFFFF"
+        android:padding="10dp"
+        android:text="SMS Anfragen"
         android:textSize="18sp" />
 
 </LinearLayout>

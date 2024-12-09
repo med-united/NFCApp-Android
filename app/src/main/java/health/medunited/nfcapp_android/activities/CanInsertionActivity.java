@@ -27,7 +27,7 @@ public class CanInsertionActivity extends AppCompatActivity {
         supportRequestWindowFeature(Window.FEATURE_NO_TITLE);
         setContentView(R.layout.activity_can_insert);
 
-        digit1 = findViewById(R.id.phone_number);
+        digit1 = findViewById(R.id.digit1);
         digit2 = findViewById(R.id.digit2);
         digit3 = findViewById(R.id.digit3);
         digit4 = findViewById(R.id.digit4);
@@ -55,21 +55,6 @@ public class CanInsertionActivity extends AppCompatActivity {
             intent.putExtra("digit5", digit5Value);
             intent.putExtra("digit6", digit6Value);
             startActivity(intent);
-        });
-
-        // Add any additional logic or functionality here
-
-        setupPreviousButton();
-    }
-
-    private void setupPreviousButton() {
-        // Go back to PhoneInsertionActivity
-        Button previousButton = findViewById(R.id.previous_button);
-        previousButton.setOnClickListener(v -> {
-            Intent intent = new Intent(this, PhoneInsertionActivity.class);
-            intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
-            startActivity(intent);
-            finish();
         });
     }
 
