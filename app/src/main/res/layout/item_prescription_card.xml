@@ -9,48 +9,70 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="horizontal">
-
-        <CheckBox
-            android:id="@+id/checkBox"
-            android:layout_width="wrap_content"
-            android:layout_height="match_parent"
-            android:text="" />
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
 
         <LinearLayout
-            android:layout_width="290dp"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="16dp">
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="horizontal">
+
+            <CheckBox
+                android:id="@+id/checkBox"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:text="" />
+
+            <LinearLayout
+                android:layout_width="290dp"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:id="@+id/medicationName"
+                    android:layout_width="260dp"
+                    android:layout_height="wrap_content"
+                    android:text="Januvia® 50 mg 28 Filmtabletten N1"
+                    android:textAppearance="@style/TextAppearance.AppCompat.Medium"
+                    android:textColor="@color/black" />
+
+                <TextView
+                    android:id="@+id/medicationDetail"
+                    android:layout_width="260dp"
+                    android:layout_height="wrap_content"
+                    android:text="PZN: 00814665"
+                    android:textAppearance="@style/TextAppearance.AppCompat.Small"
+                    android:textColor="@color/material_dynamic_neutral50" />
+            </LinearLayout>
 
             <TextView
-                android:id="@+id/medicationName"
-                android:text="Januvia® 50 mg 28 Filmtabletten N1"
-                android:textAppearance="@style/TextAppearance.AppCompat.Medium"
-                android:textColor="@color/black"
-                android:layout_width="260dp"
-                android:layout_height="wrap_content" />
-
-            <TextView
-                android:id="@+id/medicationDetail"
-                android:text="PZN: 00814665"
-                android:textAppearance="@style/TextAppearance.AppCompat.Small"
-                android:textColor="@color/material_dynamic_neutral50"
-                android:layout_width="260dp"
-                android:layout_height="wrap_content" />
+                android:id="@+id/quantity"
+                android:layout_width="40dp"
+                android:layout_height="match_parent"
+                android:layout_marginTop="30dp"
+                android:text="x1"
+                android:textAlignment="center"
+                android:textAppearance="@style/TextAppearance.AppCompat.Large"
+                android:textColor="@color/material_dynamic_neutral50" />
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/quantity"
-            android:layout_marginTop="30dp"
-            android:layout_width="40dp"
-            android:layout_height="match_parent"
-            android:text="x1"
-            android:textAlignment="center"
-            android:textAppearance="@style/TextAppearance.AppCompat.Large"
-            android:textColor="@color/material_dynamic_neutral50" />
-    </LinearLayout>
+        <View
+            android:id="@+id/divider"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:background="?android:attr/listDivider"
+            android:visibility="visible" />
 
+        <TextView
+            android:id="@+id/hint"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingHorizontal="15dp"
+            android:paddingVertical="5dp"
+            android:text="Kann nicht mehr eingelöst werden!"
+            android:visibility="visible" />
+
+    </LinearLayout>
 
 </com.google.android.material.card.MaterialCardView>

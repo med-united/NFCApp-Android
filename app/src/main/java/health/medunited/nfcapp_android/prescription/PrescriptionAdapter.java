@@ -10,6 +10,9 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.FormatStyle;
 import java.util.List;
 
 import health.medunited.nfcapp_android.R;
@@ -43,63 +46,76 @@ public class PrescriptionAdapter extends RecyclerView.Adapter<PrescriptionAdapte
     }
 
     public interface OnItemClickListener {
-        void onItemClick(Prescription prescription);
+        void setSelect(Prescription prescription, boolean select);
+
+        boolean isSelected(Prescription prescription);
     }
 
     static class PrescriptionViewHolder extends RecyclerView.ViewHolder {
-        TextView medicationNameTextView;
-        TextView medicationCodeTextView;
-        TextView quantityTextView;
-        CheckBox checkmarkImageView;
+        CheckBox checkmark;
+        TextView medicationName;
+        TextView medicationCode;
+        TextView quantity;
+        View divider;
+        TextView hint;
 
         PrescriptionViewHolder(@NonNull View itemView) {
             super(itemView);
-            medicationNameTextView = itemView.findViewById(R.id.medicationName);
-            medicationCodeTextView = itemView.findViewById(R.id.medicationDetail);
-            quantityTextView = itemView.findViewById(R.id.quantity);
-            checkmarkImageView = itemView.findViewById(R.id.checkBox);
-            // Bind more views as needed
+            medicationName = itemView.findViewById(R.id.medicationName);
+            medicationCode = itemView.findViewById(R.id.medicationDetail);
+            quantity = itemView.findViewById(R.id.quantity);
+            checkmark = itemView.findViewById(R.id.checkBox);
+            divider = itemView.findViewById(R.id.divider);
+            hint = itemView.findViewById(R.id.hint);
         }
 
         void bind(Prescription prescription, OnItemClickListener listener) {
             // String medicationCode = prescription.getMedicationCode();
-            medicationNameTextView.setText(
+            medicationName.setText(
                     switch (prescription.getPrescriptionType()) {
                         case PZN, FREETEXT, INGREDIENT -> prescription.getMedicationName();
                         case COMPOUNDING -> "Rezeptur";
                         case UNKNOWN -> "";
                     });
-            medicationCodeTextView.setText(
+            medicationCode.setText(
                     switch (prescription.getPrescriptionType()) {
                         case PZN -> "PZN: " + prescription.getMedicationCode();
                         case FREETEXT, INGREDIENT, COMPOUNDING, UNKNOWN -> "";
                     });
-            quantityTextView.setText("x" + prescription.getQuantity());
-            updateSelectedPrescriptionsBorders(prescription.isSelected());
-            updateCheckmark(prescription.isSelected());
+            quantity.setText("x" + prescription.getQuantity());
 
-            itemView.setOnClickListener(v -> {
-                prescription.setSelected(!prescription.isSelected());
-                updateSelectedPrescriptionsBorders(prescription.isSelected());
-                updateCheckmark(prescription.isSelected());
-                if (listener != null) {
-                    listener.onItemClick(prescription);
-                }
-            });
-        }
-
-        void updateSelectedPrescriptionsBorders(boolean isSelected) {
-            if (isSelected) {
-                medicationNameTextView.setTextColor(Color.parseColor("#000000"));
-                medicationCodeTextView.setTextColor(Color.parseColor("#000000"));
+            DateTimeFormatter formatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM);
+            LocalDate expiryDate = prescription.getExpiryDate();
+            if (expiryDate != null && !LocalDate.now().isAfter(expiryDate)) {
+                listener.setSelect(prescription, false);
+                checkmark.setVisibility(View.INVISIBLE);
+                hint.setText("Verordnung seit " + expiryDate.format(formatter) + " nicht mehr einlösbar.");
+                hint.setVisibility(View.VISIBLE);
             } else {
-                medicationNameTextView.setTextColor(Color.parseColor("#111111"));
-                medicationCodeTextView.setTextColor(Color.parseColor("#111111"));
+                listener.setSelect(prescription, true);
+                LocalDate acceptDate = prescription.getAcceptDate();
+                if (acceptDate != null && LocalDate.now().isAfter(acceptDate)) {
+                    hint.setText("Verordnung voraussichtlich seit " + expiryDate.format(formatter) + " nicht mehr von der Krankenkasse akzeptiert.");
+                    hint.setVisibility(View.VISIBLE);
+                } else {
+                    hint.setVisibility(View.INVISIBLE);
+                }
+                View.OnClickListener onClickListener = v -> {
+                    updateSelection(!checkmark.isChecked());
+                };
+                itemView.setOnClickListener(onClickListener);
+                checkmark.setOnCheckedChangeListener((buttonView, isChecked) -> {
+                    updateSelection(isChecked);
+                    listener.setSelect(prescription, isChecked);
+                });
             }
+            updateSelection(listener.isSelected(prescription));
         }
 
-        void updateCheckmark(boolean isSelected) {
-            checkmarkImageView.setChecked(isSelected);
+        void updateSelection(boolean isSelected) {
+            if (checkmark.isChecked() != isSelected) {
+                checkmark.setChecked(isSelected);
+            }
         }
     }
 

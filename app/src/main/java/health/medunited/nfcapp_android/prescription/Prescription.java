@@ -1,5 +1,7 @@
 package health.medunited.nfcapp_android.prescription;
 
+import java.time.LocalDate;
+
 public class Prescription {
 
     private final String prescriptionId;
@@ -8,12 +10,11 @@ public class Prescription {
     private String medicationName = null;
     private String medicationCode = null;
     private int quantity = 1;
-
-    private boolean selected;
+    private LocalDate expiryDate = null;
+    private LocalDate acceptDate = null;
 
     public Prescription(String prescriptionId) {
         this.prescriptionId = prescriptionId;
-        this.selected = true; // Initialize as selected
     }
 
     public int getQuantity() {
@@ -34,6 +35,22 @@ public class Prescription {
 
     public void setAccessCode(String accessCode) {
         this.accessCode = accessCode;
+    }
+
+    public LocalDate getExpiryDate() {
+        return expiryDate;
+    }
+
+    public void setExpiryDate(LocalDate expiryDate) {
+        this.expiryDate = expiryDate;
+    }
+
+    public LocalDate getAcceptDate() {
+        return acceptDate;
+    }
+
+    public void setAcceptDate(LocalDate acceptDate) {
+        this.acceptDate = acceptDate;
     }
 
     public PrescriptionType getPrescriptionType() {
@@ -58,14 +75,6 @@ public class Prescription {
 
     public void setMedicationName(String medicationName) {
         this.medicationName = medicationName;
-    }
-
-    public boolean isSelected() {
-        return selected;
-    }
-
-    public void setSelected(boolean selected) {
-        this.selected = selected;
     }
 
     public String getTaskUrl() {

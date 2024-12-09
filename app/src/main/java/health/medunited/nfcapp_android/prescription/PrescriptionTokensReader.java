@@ -2,6 +2,8 @@ package health.medunited.nfcapp_android.prescription;
 
 import static com.google.common.base.Strings.isNullOrEmpty;
 
+import android.util.Log;
+
 import androidx.annotation.NonNull;
 
 import org.json.JSONException;
@@ -13,6 +15,9 @@ import org.xmlpull.v1.XmlPullParserFactory;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -63,6 +68,10 @@ public class PrescriptionTokensReader {
 
         String prescriptionId = "";
         String accessCode = "";
+        String expiryDate = "";
+        String acceptDate = "";
+        String extensionUrl = "";
+        String extensionDate = "";
         String system = "";
         String value = "";
 
@@ -76,6 +85,8 @@ public class PrescriptionTokensReader {
                         case "/Bundle/entry/resource/Task":
                             prescriptionId = "";
                             accessCode = "";
+                            expiryDate = "";
+                            acceptDate = "";
                             break;
                         case "/Bundle/entry/resource/Task/identifier":
                             system = "";
@@ -86,6 +97,13 @@ public class PrescriptionTokensReader {
                             break;
                         case "/Bundle/entry/resource/Task/identifier/value":
                             value = xpp.getAttributeValue(null, "value");
+                            break;
+                        case "/Bundle/entry/resource/Task/extension":
+                            extensionUrl = xpp.getAttributeValue(null, "url");
+                            extensionDate = "";
+                            break;
+                        case "/Bundle/entry/resource/Task/extension/valueDate":
+                            extensionDate = xpp.getAttributeValue(null, "value");
                             break;
                     }
                     break;
@@ -101,10 +119,30 @@ public class PrescriptionTokensReader {
                                     break;
                             }
                             break;
+                        case "/Bundle/entry/resource/Task/extension":
+                            switch (extensionUrl) {
+                                case "https://gematik.de/fhir/erp/StructureDefinition/GEM_ERP_EX_ExpiryDate":
+                                    expiryDate = extensionDate;
+                                    break;
+                                case "https://gematik.de/fhir/erp/StructureDefinition/GEM_ERP_EX_AcceptDate":
+                                    acceptDate = extensionDate;
+                                    break;
+                            }
+                            break;
                         case "/Bundle/entry/resource/Task":
                             if (!isNullOrEmpty(prescriptionId) && !isNullOrEmpty(accessCode)) {
                                 Prescription prescription = new Prescription(prescriptionId);
                                 prescription.setAccessCode(accessCode);
+                                try {
+                                    prescription.setAcceptDate(LocalDate.parse(acceptDate, DateTimeFormatter.ISO_DATE));
+                                } catch (DateTimeParseException e) {
+                                    Log.e("FHIR", "Failed to parse date, acceptDate: " + acceptDate, e);
+                                }
+                                try {
+                                    prescription.setExpiryDate(LocalDate.parse(expiryDate, DateTimeFormatter.ISO_DATE));
+                                } catch (DateTimeParseException e) {
+                                    Log.e("FHIR", "Failed to parse date, expiryDate: " + expiryDate, e);
+                                }
                                 loadedPrescriptions.add(prescription);
                             }
                             break;

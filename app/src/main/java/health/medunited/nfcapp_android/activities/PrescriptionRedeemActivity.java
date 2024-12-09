@@ -19,24 +19,20 @@ import health.medunited.nfcapp_android.activities.webview.WebviewActivity;
 import health.medunited.nfcapp_android.prescription.Prescription;
 import health.medunited.nfcapp_android.prescription.PrescriptionAdapter;
 
-public class PrescriptionRedeemActivity extends AppCompatActivity implements PrescriptionAdapter.OnItemClickListener {
+public class PrescriptionRedeemActivity extends AppCompatActivity
+        implements PrescriptionAdapter.OnItemClickListener {
 
     public static List<Prescription> prescriptionTokens = new ArrayList<>();
     public static List<Prescription> prescriptionMedications = new ArrayList<>();
-    private List<Prescription> selectedPrescriptions;
+    private final List<Prescription> selectedPrescriptions = new ArrayList<>();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         supportRequestWindowFeature(Window.FEATURE_NO_TITLE);
         setContentView(R.layout.activity_prescription_redeem);
-
-        setupPreviousButton();
         setupAddToBasketButton();
-
         showPrescriptions();
-
-        selectedPrescriptions = new ArrayList<>(prescriptionMedications);
     }
 
     @Override
@@ -46,19 +42,9 @@ public class PrescriptionRedeemActivity extends AppCompatActivity implements Pre
         nfcAdapter.disableReaderMode(this);
     }
 
-    @Override
-    public void onItemClick(Prescription prescription) {
-        // Toggle the selection state of the clicked prescription
-        if (selectedPrescriptions.contains(prescription)) {
-            selectedPrescriptions.remove(prescription);
-        } else {
-            selectedPrescriptions.add(prescription);
-        }
-    }
-
     private void showPrescriptions() {
         // Set up RecyclerView and adapter
-        RecyclerView recyclerView = findViewById(R.id.prescriptionRecyclerView);
+        RecyclerView recyclerView = findViewById(R.id.prescriptions);
         PrescriptionAdapter prescriptionAdapter = new PrescriptionAdapter(prescriptionMedications, PrescriptionRedeemActivity.this);
         recyclerView.setAdapter(prescriptionAdapter);
 
@@ -67,13 +53,8 @@ public class PrescriptionRedeemActivity extends AppCompatActivity implements Pre
     }
 
 
-    private void setupPreviousButton() {
-        Button previousButton = findViewById(R.id.previous_button);
-        previousButton.setOnClickListener(v -> finishAndRemoveTask());
-    }
-
     private void setupAddToBasketButton() {
-        Button addToBasketButton = findViewById(R.id.continue_button);
+        Button addToBasketButton = findViewById(R.id.add_to_basket);
         addToBasketButton.setOnClickListener(v -> {
             Intent intent = new Intent(PrescriptionRedeemActivity.this, WebviewActivity.class);
             ArrayList<String> prescriptionUrls = selectedPrescriptions.stream()
@@ -82,5 +63,21 @@ public class PrescriptionRedeemActivity extends AppCompatActivity implements Pre
             intent.putStringArrayListExtra(WebviewActivity.EXTRA_PRESCRIPTION_URLS, prescriptionUrls);
             startActivity(intent);
         });
+    }
+
+    @Override
+    public void setSelect(Prescription prescription, boolean select) {
+        if (select) {
+            if (!selectedPrescriptions.contains(prescription)) {
+                selectedPrescriptions.add(prescription);
+            }
+        } else {
+            selectedPrescriptions.remove(prescription);
+        }
+    }
+
+    @Override
+    public boolean isSelected(Prescription prescription) {
+        return selectedPrescriptions.contains(prescription);
     }
 }
