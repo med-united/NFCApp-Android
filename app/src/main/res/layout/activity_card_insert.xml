@@ -40,9 +40,9 @@
     <ImageView
         android:id="@+id/imageView"
         android:layout_width="match_parent"
-        android:layout_height="400dp"
+        android:layout_height="250dp"
         android:contentDescription="@string/redeeming"
-        android:src="@drawable/kartenverbindung_framed" />
+        android:src="@drawable/read_nfc_card_position_2" />
 
     <Button
         android:id="@+id/continue_button"

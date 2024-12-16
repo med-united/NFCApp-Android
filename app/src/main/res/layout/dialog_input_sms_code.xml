@@ -4,6 +4,13 @@
     android:orientation="vertical"
     android:padding="10dp">
 
+    <ImageView
+        android:id="@+id/imageView"
+        android:layout_width="match_parent"
+        android:layout_height="250dp"
+        android:contentDescription="@string/redeeming"
+        android:src="@drawable/receive_sms" />
+
     <EditText
         android:id="@+id/sms_code"
         android:layout_width="match_parent"
@@ -26,7 +33,6 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:backgroundTint="@color/highlight"
         android:text="@string/ok" />
 
 </LinearLayout>

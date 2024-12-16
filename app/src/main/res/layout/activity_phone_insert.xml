@@ -36,12 +36,12 @@
         android:textAlignment="center"
         android:textAppearance="@style/TextAppearance.AppCompat.Subhead"/>
 
-    <!-- ImageView
+    <ImageView
         android:id="@+id/imageView"
         android:layout_width="match_parent"
-        android:layout_height="242dp"
-        android:layout_marginVertical="20dp"
-        android:src="@drawable/insert_phone" /-->
+        android:layout_height="250dp"
+        android:contentDescription="@string/redeeming"
+        android:src="@drawable/enter_phone_number" />
 
     <EditText
         android:id="@+id/phone_number"
@@ -62,7 +62,6 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="20dp"
-        android:backgroundTint="@color/highlight"
         android:padding="10dp"
         android:text="SMS Anfragen"
         android:textSize="18sp" />
