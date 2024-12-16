@@ -6,6 +6,8 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
 import android.telephony.TelephonyManager;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.Window;
 import android.widget.Button;
 import android.widget.EditText;
@@ -28,11 +30,9 @@ import health.medunited.nfcapp_android.R;
 import health.medunited.nfcapp_android.artemis.CardTerminalMessage;
 import health.medunited.nfcapp_android.artemis.ClientManager;
 
-public class PhoneInsertionActivity extends AppCompatActivity implements ActivityCompat.OnRequestPermissionsResultCallback {
+public class PhoneInsertionActivity extends AppCompatActivity {
     BottomSheetDialog dialogInputSmsCode;
     ClientManager clientManager;
-    private EditText phone_number;
-    private Button continueButton;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -40,8 +40,10 @@ public class PhoneInsertionActivity extends AppCompatActivity implements Activit
         supportRequestWindowFeature(Window.FEATURE_NO_TITLE);
         setContentView(R.layout.activity_phone_insert);
 
-        phone_number = findViewById(R.id.phone_number);
-        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.READ_SMS) != PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(this, Manifest.permission.READ_PHONE_NUMBERS) != PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(this, Manifest.permission.READ_PHONE_STATE) != PackageManager.PERMISSION_GRANTED) {
+        EditText phoneNumberInput = findViewById(R.id.phone_number);
+        if (ActivityCompat.checkSelfPermission(this, Manifest.permission.READ_SMS) != PackageManager.PERMISSION_GRANTED &&
+                ActivityCompat.checkSelfPermission(this, Manifest.permission.READ_PHONE_NUMBERS) != PackageManager.PERMISSION_GRANTED &&
+                ActivityCompat.checkSelfPermission(this, Manifest.permission.READ_PHONE_STATE) != PackageManager.PERMISSION_GRANTED) {
             // TODO: Consider calling
             //    ActivityCompat#requestPermissions
             // here to request the missing permissions, and then overriding
@@ -49,19 +51,39 @@ public class PhoneInsertionActivity extends AppCompatActivity implements Activit
             //                                          int[] grantResults)
             // to handle the case where the user grants the permission. See the documentation
             // for ActivityCompat#requestPermissions for more details.
-            ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.READ_SMS, Manifest.permission.READ_PHONE_STATE, Manifest.permission.READ_PHONE_NUMBERS}, 10);
+            ActivityCompat.requestPermissions(this, new String[]{
+                    Manifest.permission.READ_SMS,
+                    Manifest.permission.READ_PHONE_STATE,
+                    Manifest.permission.READ_PHONE_NUMBERS
+            }, 10);
         } else {
-            setPhoneNumber();
+            String phoneNumber = getPhoneNumber();
+            if (phoneNumber != null) {
+                phoneNumberInput.setText(phoneNumber);
+            }
         }
-
 
         clientManager = ClientManager.getInstance();
 
+        Button continueButton = findViewById(R.id.continue_button);
+        continueButton.setEnabled(false);
+        phoneNumberInput.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            }
 
-        continueButton = findViewById(R.id.continue_button);
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                continueButton.setEnabled(s.length() > 0);
+            }
+        });
         continueButton.setOnClickListener(v -> {
             // Get the entered digits
-            String phone_number_string = phone_number.getText().toString();
+            String phone_number_string = phoneNumberInput.getText().toString();
             try {
                 CardTerminalMessage smsCodeRequestMessage = new CardTerminalMessage();
                 smsCodeRequestMessage.setApdu(false);
@@ -70,7 +92,7 @@ public class PhoneInsertionActivity extends AppCompatActivity implements Activit
                 jsonObject.put("type", "requestSMSCode");
                 JSONObject payload = new JSONObject();
                 payload.put("senderId", "cardlink");
-                payload.put("textTemplate", "Bitte geben Sie in der CardLink App folgenden Code ein: {0}");
+                payload.put("textTemplate", "Bitte geben Sie in der Apotal App folgenden Code ein: {0}");
                 payload.put("phoneNumber", phone_number_string);
                 payload.put("textReassignmentTemplate", "Ihre Gesundheitskarte {0} wurde der Telefonnummer {1} neu zugeordnet. Wenn Sie diese Telefonnummer kennen, ist alles in Ordnung. Wenn Ihre Karte gestohlen wurde, lassen Sie diese bitte von Ihrer Versicherung sperren.");
                 jsonObject.put("payload", Base64.getEncoder().encodeToString(payload.toString().getBytes()));
@@ -90,32 +112,33 @@ public class PhoneInsertionActivity extends AppCompatActivity implements Activit
         dialogInputSmsCode = new BottomSheetDialog(this);
         dialogInputSmsCode.setContentView(R.layout.dialog_input_sms_code);
         dialogInputSmsCode.setCanceledOnTouchOutside(false);
-        Button buttonCancel = dialogInputSmsCode.findViewById(R.id.button_confirm);
-        assert buttonCancel != null;
+        Button confirmButton = dialogInputSmsCode.findViewById(R.id.button_confirm);
+        assert confirmButton != null;
         dialogInputSmsCode.show();
-        buttonCancel.setOnClickListener(v -> {
+        confirmButton.setEnabled(false);
 
-
-            TextView sms_code = dialogInputSmsCode.findViewById(R.id.sms_code);
-            if (sms_code.getText() == null || sms_code.getText().toString().equals("") || sms_code.getText().toString().length() != 6) {
-                sms_code.setError("Bitte 6 Ziffern eingeben.");
-                return;
+        TextView sms_code = dialogInputSmsCode.findViewById(R.id.sms_code);
+        assert sms_code != null;
+        sms_code.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
             }
+
+            @Override
+            public void onTextChanged(CharSequence s, int start, int before, int count) {
+            }
+
+            @Override
+            public void afterTextChanged(Editable s) {
+                confirmButton.setEnabled(s.length() == 6);
+            }
+        });
+
+        confirmButton.setOnClickListener(v -> {
             dialogInputSmsCode.dismiss();
             String smsCode = sms_code.getText().toString();
-
             try {
-                CardTerminalMessage smsCodeRequestMessage = new CardTerminalMessage();
-                smsCodeRequestMessage.setApdu(false);
-                JSONArray jsonArray = new JSONArray();
-                JSONObject jsonObject = new JSONObject();
-                jsonObject.put("type", "confirmSMSCode");
-                jsonObject.put("payload", Base64.getEncoder().encodeToString(("{\"smsCode\":\"" + smsCode + "\"}").getBytes()));
-                jsonArray.put(jsonObject);
-                jsonArray.put(clientManager.getCardSessionId());
-                smsCodeRequestMessage.setMessage(jsonArray.toString().getBytes(StandardCharsets.UTF_8));
-                clientManager.publish(smsCodeRequestMessage);
-
+                verifySmsCode(smsCode);
                 // Start the CanInsertionActivity
                 Intent intent = new Intent(PhoneInsertionActivity.this, CanInsertionActivity.class);
                 startActivity(intent);
@@ -127,20 +150,36 @@ public class PhoneInsertionActivity extends AppCompatActivity implements Activit
         });
     }
 
+    private void verifySmsCode(String smsCode) throws JSONException {
+        CardTerminalMessage smsCodeRequestMessage = new CardTerminalMessage();
+        smsCodeRequestMessage.setApdu(false);
+        JSONObject jsonObject = new JSONObject();
+        jsonObject.put("type", "confirmSMSCode");
+        jsonObject.put("payload", Base64.getEncoder().encodeToString(("{\"smsCode\":\"" + smsCode + "\"}").getBytes()));
+        JSONArray jsonArray = new JSONArray();
+        jsonArray.put(jsonObject);
+        jsonArray.put(clientManager.getCardSessionId());
+        smsCodeRequestMessage.setMessage(jsonArray.toString().getBytes(StandardCharsets.UTF_8));
+        clientManager.publish(smsCodeRequestMessage);
+    }
+
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
                                            @NonNull int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        setPhoneNumber();
+        String phoneNumber = getPhoneNumber();
+        if (phoneNumber != null) {
+            EditText phoneNumberInput = findViewById(R.id.phone_number);
+            phoneNumberInput.setText(phoneNumber);
+        }
     }
 
-    private void setPhoneNumber() {
+    private String getPhoneNumber() {
         if (ActivityCompat.checkSelfPermission(this, Manifest.permission.READ_SMS) != PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(this, Manifest.permission.READ_PHONE_NUMBERS) != PackageManager.PERMISSION_GRANTED && ActivityCompat.checkSelfPermission(this, Manifest.permission.READ_PHONE_STATE) != PackageManager.PERMISSION_GRANTED) {
-            return;
+            return null;
         }
         TelephonyManager tMgr = (TelephonyManager) this.getSystemService(Context.TELEPHONY_SERVICE);
-        String mPhoneNumber = tMgr.getLine1Number();
-        phone_number.setText(mPhoneNumber);
+        return tMgr.getLine1Number();
     }
 
 }
