@@ -12,8 +12,8 @@ android {
         minSdk 26 // Android 8.0 "O"
         targetSdk 33 // Android 13 "TIRAMISU"
 
-        versionCode 2
-        versionName "0.2"
+        versionCode 3
+        versionName "0.3"
         buildConfigField "boolean", "MOCK_PRESCRIPTIONS", "false"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
