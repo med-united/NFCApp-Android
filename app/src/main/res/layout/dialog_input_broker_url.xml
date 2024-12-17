@@ -1,6 +1,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:padding="10dp"
     android:orientation="vertical">
 
     <Spinner
@@ -21,6 +22,7 @@
         android:id="@+id/sms_code"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:layout_margin="10dp"
         android:ems="10"
         android:hint="@string/enter_broker_url"
         android:inputType="text"
@@ -29,8 +31,16 @@
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="8dp"
+        android:layout_margin="10dp"
         android:text="@string/info_type_broker_url" />
+
+
+    <Switch
+        android:id="@+id/useTestingEnvironment"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="10dp"
+        android:text="Testumgebung verwenden" />
 
     <Button
         android:id="@+id/button_confirm"

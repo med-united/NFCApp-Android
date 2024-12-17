@@ -38,9 +38,12 @@ public class ApotalWebViewClient extends WebViewClient {
                 .replace("%{encodedCSS}", encodedCSS);
     }
 
-    private final boolean testingEnvironment = true;
+    private boolean useTestingEnvironment = false;
     private boolean injectJavaScript = true;
     private List<String> prescriptionUrls = emptyList();
+    public ApotalWebViewClient(boolean useTestingEnvironment) {
+        this.useTestingEnvironment = useTestingEnvironment;
+    }
 
     private static String loadClassPathRessourceAsString(String path) {
         ClassLoader classLoader = ApotalWebViewClient.class.getClassLoader();
@@ -77,7 +80,7 @@ public class ApotalWebViewClient extends WebViewClient {
     }
 
     public String getBaseUrl() {
-        return "https://" + (testingEnvironment ? APOTAL_TESTING_HOST : APOTAL_PRODUCTION_HOST);
+        return "https://" + (useTestingEnvironment ? APOTAL_TESTING_HOST : APOTAL_PRODUCTION_HOST);
     }
 
     public String getShoppingCartUrl() {
@@ -107,7 +110,7 @@ public class ApotalWebViewClient extends WebViewClient {
     public void onPageStarted(WebView view, String url, Bitmap favicon) {
         super.onPageStarted(view, url, favicon);
         if (url != null && url.contains("/view/showcart") && injectJavaScript) {
-            var shopBaseUrl = testingEnvironment ? "https://apotal.platin.prokasshop.de" : "https://apotal.de";
+            var shopBaseUrl = useTestingEnvironment ? "https://apotal.platin.prokasshop.de" : "https://apotal.de";
             injectJs(view, CUSTOM_CSS_JS + "\n" + KRONSOFT_ENCRYPTOR_JS + "\n" + getAddToBasketJs(shopBaseUrl, prescriptionUrls));
             injectJavaScript = false;
         } else if (url != null) {

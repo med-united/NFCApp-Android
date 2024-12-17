@@ -12,6 +12,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import java.util.ArrayList;
 import java.util.List;
 
+import health.medunited.nfcapp_android.NFCApp;
 import health.medunited.nfcapp_android.R;
 import health.medunited.nfcapp_android.databinding.ActivityWebshopBinding;
 
@@ -30,13 +31,14 @@ public class WebviewActivity extends AppCompatActivity {
         binding = ActivityWebshopBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
+        boolean useTestEnvironment = ((NFCApp) getApplicationContext()).isUseTestEnvironment();
         ArrayList<String> prescriptionUrls = getIntent().getStringArrayListExtra(EXTRA_PRESCRIPTION_URLS);
-        setupWebView(prescriptionUrls != null ? prescriptionUrls : emptyList());
+        setupWebView(prescriptionUrls != null ? prescriptionUrls : emptyList(), useTestEnvironment);
     }
 
-    private void setupWebView(List<String> prescriptionUrls) {
+    private void setupWebView(List<String> prescriptionUrls, boolean useTestEnvironment) {
         WebView webview = findViewById(R.id.webview);
-        ApotalWebViewClient apotalWebViewClient = new ApotalWebViewClient();
+        ApotalWebViewClient apotalWebViewClient = new ApotalWebViewClient(useTestEnvironment);
         apotalWebViewClient.setPrescriptionUrls(prescriptionUrls);
         webview.setWebViewClient(apotalWebViewClient);
         WebSettings webSettings = webview.getSettings();

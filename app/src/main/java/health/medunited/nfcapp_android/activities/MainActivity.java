@@ -1,4 +1,4 @@
-package health.medunited.nfcapp_android;
+package health.medunited.nfcapp_android.activities;
 
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -15,6 +15,7 @@ import android.widget.AdapterView;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Spinner;
+import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -26,9 +27,10 @@ import org.slf4j.impl.HandroidLoggerAdapter;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
-import java.util.logging.Logger;
 
-import health.medunited.nfcapp_android.activities.PhoneInsertionActivity;
+import health.medunited.nfcapp_android.BuildConfig;
+import health.medunited.nfcapp_android.NFCApp;
+import health.medunited.nfcapp_android.R;
 import health.medunited.nfcapp_android.artemis.Broker;
 import health.medunited.nfcapp_android.artemis.ClientManager;
 import health.medunited.nfcapp_android.artemis.MqttClient;
@@ -38,8 +40,6 @@ import health.medunited.nfcapp_android.service.AbstractService;
 import health.medunited.nfcapp_android.service.ConnectionService;
 
 public class MainActivity extends AppCompatActivity {
-
-    private static final Logger log = Logger.getLogger(MainActivity.class.getName());
 
     static {
         HandroidLoggerAdapter.DEBUG = BuildConfig.DEBUG;
@@ -138,6 +138,7 @@ public class MainActivity extends AppCompatActivity {
                 // Handle case where nothing is selected (if needed)
             }
         });
+        Switch useTestEnvironment = dialogView.findViewById(R.id.useTestingEnvironment);
         Button confirmButton = dialogView.findViewById(R.id.button_confirm);
 
         AlertDialog dialog = dialogBuilder.create();
@@ -158,6 +159,8 @@ public class MainActivity extends AppCompatActivity {
             Map<String, String> map = new HashMap<>();
             map.put("broker", brokerComboSelect);
             map.put("protocol", protocolString);
+
+            ((NFCApp) getApplicationContext()).setUseTestEnvironment(useTestEnvironment.isChecked());
 
             callback.onConfirm(map);
             dialog.dismiss();
