@@ -24,14 +24,15 @@
                 android:text="" />
 
             <LinearLayout
-                android:layout_width="290dp"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
+                android:layout_weight="1"
                 android:padding="16dp">
 
                 <TextView
                     android:id="@+id/medicationName"
-                    android:layout_width="260dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="Januvia® 50 mg 28 Filmtabletten N1"
                     android:textAppearance="@style/TextAppearance.AppCompat.Medium"
@@ -39,7 +40,7 @@
 
                 <TextView
                     android:id="@+id/medicationDetail"
-                    android:layout_width="260dp"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:text="PZN: 00814665"
                     android:textAppearance="@style/TextAppearance.AppCompat.Small"

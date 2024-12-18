@@ -30,18 +30,25 @@
     <string name="cancel">Abbrechen</string>
     <string name="ok">OK</string>
     <string name="info_type_broker_url">Wenn Sie \"use-text-input\" wählen, können Sie eine URL wie z.B. \"ssl://localhost:8883\" verwendet. 1. SecuNet 2. RISE 3. KocoBox </string>
-    <string name="insert_phone_number">Telefonnummer eingeben</string>
-    <string name="insert_phone_number_text">Aus Sicherheitsgründen benötigen wir Ihre Telefonnummer um Ihnen ein Einmalpasswort für die Nutzung von Card Link zu zuschicken. Dieses ermöglicht die Nutzung von CardLink für 15 Minuten mit maximal 10 Gesundheitskarten.</string>
+    <string name="insert_phone_number">Verifizieren</string>
+    <string name="insert_phone_number_text">Bitte geben Sie Ihre <b>aktuelle mobile Telefonnummer</b> an, durch die Sie einen Code per SMS erhalten möchten.</string>
     <string name="telefonnummer_verifizieren">Telefonnummer verifizieren</string>
     <string name="six_digit_sms_code">6-stelliger SMS Code</string>
-    <string name="sms_description">Eine SMS mit einem 6-stelligen Code wurde an die von Ihnen eingegebene Nummer gesendet. Bitte geben Sie diesen Code oben ein und drücken auf Ok.</string>
+    <string name="sms_description">Geben Sie bitte den <b>per SMS erhaltenen Code</b> in das untenstehende Feld ein.</string>
+    <string name="confirm_sms_code">Weiter zu Zugangsnummer</string>
+
+    <string name="can_insert_description">Ihre <b>6-stellige Zugangsnummer</b> finden Sie in der rechten oberen Ecke Ihrer Gesundheitskarte.</string>
+    <string name="can_insert_continue_button">Weiter zu Karte lesen</string>
+    <string name="card_insert_description">Karte flach hinlegen und Handy <b>direkt</b> darauf platzieren.</string>
+    <string name="card_insert_continue_button">Jetzt Karte lesen</string>
 
     <string name="welcome_title">Jetzt E-Rezept einlösen und liefern lassen!</string>
     <string name="welcome_description"><![CDATA[
-        <p><b>So funktioniert\'s:</b></p>
+        <p><h2>So funktioniert\'s:</h2></p>
         <p><b>Telefonnummer verifizieren</b><br/>Bestätigen Sie Ihre aktuelle mobile Telefonnummer per SMS und Code.</p>
         <p><b>Zugangsnummer eingeben</b><br/>Geben Sie die 6-stellige Zugangsnummer (CAN) von Ihrer Gesundheitskarte ein.</p>
         <p><b>Gesundheitskarte scannen</b><br/>Halten Sie Ihre Gesundheitskarte für einige Sekunden an Ihr Handy.</p>
         <p><b>Medikament(e) bestellen</b><br/>Gespeicherte E-Rezepte mit Ihrer Karte direkt in der App einlösen.</p>
     ]]></string>
+    <string name="welcome_continue_button">Weiter</string>
 </resources>

@@ -202,7 +202,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void setupNextActivityButton() {
-        Button healthCardButton = findViewById(R.id.button2);
+        Button healthCardButton = findViewById(R.id.continue_button);
         healthCardButton.setOnClickListener(v -> {
             // Logic to navigate to the next screen
             Intent intent = new Intent(MainActivity.this, PhoneInsertionActivity.class);

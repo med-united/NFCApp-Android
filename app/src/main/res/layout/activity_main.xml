@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     android:gravity="center"
     android:orientation="vertical"
-    android:padding="10dp"
+    android:padding="40dp"
     tools:context=".activities.MainActivity">
 
     <ImageView
@@ -20,7 +20,7 @@
         android:id="@+id/title"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="100dp"
+        android:layout_marginTop="50dp"
         android:layout_marginBottom="20dp"
         android:fontFamily="sans-serif-black"
         android:text="@string/welcome_title"
@@ -33,22 +33,21 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginVertical="20dp"
-        android:layout_marginHorizontal="50dp"
+        android:layout_marginHorizontal="20dp"
         android:text="@string/welcome_description"
         android:textAlignment="textStart"
         android:textAppearance="@style/TextAppearance.AppCompat.Subhead" />
 
     <Button
-        android:id="@+id/button2"
+        android:id="@+id/continue_button"
         android:layout_width="wrap_content"
-        android:layout_height="64dp"
-        android:layout_marginStart="25dp"
-        android:layout_marginEnd="25dp"
-        android:layout_marginBottom="25dp"
+        android:layout_height="wrap_content"
+        android:layout_margin="20dp"
+        android:paddingHorizontal="20dp"
+        android:paddingVertical="10dp"
         android:layout_gravity="center"
-        android:backgroundTint="@color/highlight"
-        android:text="@string/telefonnummer_verifizieren"
-        android:textSize="16sp" />
+        android:text="@string/welcome_continue_button"
+        android:textSize="18sp" />
 
 </LinearLayout>
 

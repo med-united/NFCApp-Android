@@ -1,12 +1,14 @@
 package health.medunited.nfcapp_android.activities.webview;
 
 import static java.util.Collections.emptyList;
+import static health.medunited.nfcapp_android.activities.util.ActivityBehaviourUtils.defaultBackButtonBehaviour;
 
 import android.os.Bundle;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 
+import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
 
 import java.util.ArrayList;
@@ -26,6 +28,7 @@ public class WebviewActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);
 
         binding = ActivityWebshopBinding.inflate(getLayoutInflater());
@@ -34,17 +37,22 @@ public class WebviewActivity extends AppCompatActivity {
         boolean useTestEnvironment = ((NFCApp) getApplicationContext()).isUseTestEnvironment();
         ArrayList<String> prescriptionUrls = getIntent().getStringArrayListExtra(EXTRA_PRESCRIPTION_URLS);
         setupWebView(prescriptionUrls != null ? prescriptionUrls : emptyList(), useTestEnvironment);
+
+        defaultBackButtonBehaviour(this);
     }
 
     private void setupWebView(List<String> prescriptionUrls, boolean useTestEnvironment) {
         WebView webview = findViewById(R.id.webview);
+        webview.setWebChromeClient(new WebChromeClient());
+
+        WebSettings webSettings = webview.getSettings();
+        webSettings.setJavaScriptEnabled(true);
+        webview.addJavascriptInterface(new ToastWebAppInterface(this), "Android");
+
         ApotalWebViewClient apotalWebViewClient = new ApotalWebViewClient(useTestEnvironment);
         apotalWebViewClient.setPrescriptionUrls(prescriptionUrls);
         webview.setWebViewClient(apotalWebViewClient);
-        WebSettings webSettings = webview.getSettings();
-        webSettings.setJavaScriptEnabled(true);
-        webview.setWebChromeClient(new WebChromeClient());
-        webview.addJavascriptInterface(new ToastWebAppInterface(this), "Android");
+
         webview.loadUrl(apotalWebViewClient.getShoppingCartUrl());
     }
 }

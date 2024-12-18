@@ -11,16 +11,6 @@
         android:contentDescription="@string/redeeming"
         android:src="@drawable/receive_sms" />
 
-    <EditText
-        android:id="@+id/sms_code"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:ems="6"
-        android:hint="@string/six_digit_sms_code"
-        android:inputType="number"
-        android:maxLength="6"
-        android:textSize="24sp" />
-
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -28,11 +18,26 @@
         android:text="@string/sms_description"
         android:textAppearance="@style/TextAppearance.AppCompat.Subhead" />
 
+    <EditText
+        android:id="@+id/sms_code"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:gravity="center"
+        android:ems="6"
+        android:hint="@string/six_digit_sms_code"
+        android:inputType="number"
+        android:maxLength="6"
+        android:textSize="24sp" />
+
     <Button
         android:id="@+id/button_confirm"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
-        android:text="@string/ok" />
-
+        android:layout_margin="20dp"
+        android:paddingHorizontal="20dp"
+        android:paddingVertical="10dp"
+        android:text="@string/confirm_sms_code"
+        android:textSize="18sp" />
 </LinearLayout>

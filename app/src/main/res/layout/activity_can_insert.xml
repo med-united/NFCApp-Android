@@ -4,150 +4,175 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:padding="10dp"
     tools:context=".activities.CanInsertionActivity">
-
-    <ImageView
-        android:id="@+id/logo"
-        android:layout_width="wrap_content"
-        android:layout_height="50dp"
-        android:layout_marginTop="20dp"
-        android:importantForAccessibility="no"
-        app:srcCompat="@drawable/logo" />
-
-    <TextView
-        android:id="@+id/title"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
-        android:fontFamily="sans-serif-black"
-        android:text="@string/zugangsnummer_eingeben"
-        android:textAlignment="center"
-        android:textAppearance="@style/TextAppearance.AppCompat.Title"
-        android:textSize="28sp" />
-
-    <TextView
-        android:id="@+id/subtitle"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginHorizontal="20dp"
-        android:layout_marginVertical="20dp"
-        android:gravity="center"
-        android:text="@string/ihre_zugangsnummer_finden_sie_in_der_rechten_oberern_ecke_ihrer_gesundheitskarte"
-        android:textAlignment="center"
-        android:textAppearance="@style/TextAppearance.AppCompat.Subhead"
-        android:textSize="14sp" />
-
-    <ImageView
-        android:id="@+id/imageView"
-        android:layout_width="match_parent"
-        android:layout_height="300dp"
-        android:contentDescription="@string/redeeming"
-        android:src="@drawable/find_can_on_ehc" />
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="68dp"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="10dp"
+        android:layout_marginVertical="20dp"
         android:orientation="horizontal">
 
-        <Space
+        <Button
+            android:id="@+id/back_button"
+            style="@style/Widget.MaterialComponents.Button.TextButton.Dialog"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1" />
+            android:paddingStart="0dp"
+            android:paddingEnd="0dp"
+            android:text=""
+            app:icon="@drawable/ic_arrow_back"
+            app:iconSize="30dp"
+            app:iconTint="#6D6E6D" />
 
-        <EditText
-            android:id="@+id/digit1"
-            android:layout_width="48dp"
-            android:layout_height="55dp"
-            android:gravity="center"
-            android:inputType="number"
-            android:maxLength="1" />
-
-        <Space
+        <ImageView
+            android:id="@+id/logo"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_weight="1" />
-
-        <EditText
-            android:id="@+id/digit2"
-            android:layout_width="48dp"
-            android:layout_height="55dp"
-            android:gravity="center"
-            android:inputType="number"
-            android:importantForAutofill="no"
-            android:maxLength="1" />
-
-        <Space
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_weight="1" />
-
-        <EditText
-            android:id="@+id/digit3"
-            android:layout_width="48dp"
-            android:layout_height="55dp"
-            android:gravity="center"
-            android:inputType="number"
-            android:importantForAutofill="no"
-            android:maxLength="1" />
-
-        <Space
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_weight="1" />
-
-        <EditText
-            android:id="@+id/digit4"
-            android:layout_width="48dp"
-            android:layout_height="55dp"
-            android:gravity="center"
-            android:inputType="number"
-            android:importantForAutofill="no"
-            android:maxLength="1" />
-
-        <Space
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_weight="1" />
-
-        <EditText
-            android:id="@+id/digit5"
-            android:layout_width="48dp"
-            android:layout_height="55dp"
-            android:gravity="center"
-            android:inputType="number"
-            android:importantForAutofill="no"
-            android:maxLength="1" />
-
-        <Space
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_weight="1" />
-
-        <EditText
-            android:id="@+id/digit6"
-            android:layout_width="48dp"
-            android:layout_height="55dp"
-            android:gravity="center"
-            android:inputType="number"
-            android:importantForAutofill="no"
-            android:maxLength="1" />
-
-        <Space
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_weight="1" />
+            android:layout_height="50dp"
+            android:layout_marginEnd="75dp"
+            android:importantForAccessibility="no"
+            app:srcCompat="@drawable/logo" />
     </LinearLayout>
 
-    <Button
-        android:id="@+id/continue_button"
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="69dp"
-        android:layout_marginStart="24dp"
-        android:layout_marginEnd="24dp"
-        android:backgroundTint="#dadada"
-        android:paddingTop="10dp"
-        android:text="@string/weiter"
-        android:textSize="18sp" />
+        android:layout_height="match_parent"
+        android:layout_margin="40dp"
+        android:gravity="center"
+        android:orientation="vertical">
 
+        <TextView
+            android:id="@+id/title"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-black"
+            android:text="@string/zugangsnummer_eingeben"
+            android:textAlignment="center"
+            android:textAppearance="@style/TextAppearance.AppCompat.Title"
+            android:textSize="28sp" />
+
+        <ImageView
+            android:id="@+id/imageView"
+            android:layout_width="match_parent"
+            android:layout_height="250dp"
+            android:contentDescription="@string/redeeming"
+            android:src="@drawable/find_can_on_ehc" />
+
+        <TextView
+            android:id="@+id/subtitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_margin="20dp"
+            android:gravity="center"
+            android:text="@string/can_insert_description"
+            android:textAlignment="center"
+            android:textAppearance="@style/TextAppearance.AppCompat.Subhead"
+            android:textSize="14sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="68dp"
+            android:orientation="horizontal">
+
+            <Space
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_weight="1" />
+
+            <EditText
+                android:id="@+id/digit1"
+                android:layout_width="48dp"
+                android:layout_height="55dp"
+                android:gravity="center"
+                android:inputType="number"
+                android:maxLength="1" />
+
+            <Space
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_weight="1" />
+
+            <EditText
+                android:id="@+id/digit2"
+                android:layout_width="48dp"
+                android:layout_height="55dp"
+                android:gravity="center"
+                android:importantForAutofill="no"
+                android:inputType="number"
+                android:maxLength="1" />
+
+            <Space
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_weight="1" />
+
+            <EditText
+                android:id="@+id/digit3"
+                android:layout_width="48dp"
+                android:layout_height="55dp"
+                android:gravity="center"
+                android:importantForAutofill="no"
+                android:inputType="number"
+                android:maxLength="1" />
+
+            <Space
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_weight="1" />
+
+            <EditText
+                android:id="@+id/digit4"
+                android:layout_width="48dp"
+                android:layout_height="55dp"
+                android:gravity="center"
+                android:importantForAutofill="no"
+                android:inputType="number"
+                android:maxLength="1" />
+
+            <Space
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_weight="1" />
+
+            <EditText
+                android:id="@+id/digit5"
+                android:layout_width="48dp"
+                android:layout_height="55dp"
+                android:gravity="center"
+                android:importantForAutofill="no"
+                android:inputType="number"
+                android:maxLength="1" />
+
+            <Space
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_weight="1" />
+
+            <EditText
+                android:id="@+id/digit6"
+                android:layout_width="48dp"
+                android:layout_height="55dp"
+                android:gravity="center"
+                android:importantForAutofill="no"
+                android:inputType="number"
+                android:maxLength="1" />
+
+            <Space
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_weight="1" />
+        </LinearLayout>
+
+        <Button
+            android:id="@+id/continue_button"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_margin="20dp"
+            android:layout_gravity="center"
+            android:paddingHorizontal="20dp"
+            android:paddingVertical="10dp"
+            android:text="@string/can_insert_continue_button"
+            android:textSize="18sp" />
+
+    </LinearLayout>
 </LinearLayout>

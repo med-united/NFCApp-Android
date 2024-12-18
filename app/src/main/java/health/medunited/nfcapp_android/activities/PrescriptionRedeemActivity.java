@@ -1,5 +1,7 @@
 package health.medunited.nfcapp_android.activities;
 
+import static health.medunited.nfcapp_android.activities.util.ActivityBehaviourUtils.defaultBackButtonBehaviour;
+
 import android.content.Intent;
 import android.nfc.NfcAdapter;
 import android.os.Bundle;
@@ -33,6 +35,8 @@ public class PrescriptionRedeemActivity extends AppCompatActivity
         setContentView(R.layout.activity_prescription_redeem);
         setupAddToBasketButton();
         showPrescriptions();
+
+        defaultBackButtonBehaviour(this);
     }
 
     @Override

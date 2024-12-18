@@ -1,5 +1,7 @@
 package health.medunited.nfcapp_android.activities;
 
+import static health.medunited.nfcapp_android.activities.util.ActivityBehaviourUtils.defaultBackButtonBehaviour;
+
 import android.content.Context;
 import android.content.Intent;
 import android.nfc.NfcAdapter;
@@ -50,6 +52,8 @@ public class CanInsertionActivity extends AppCompatActivity {
             Intent intent = new Intent(CanInsertionActivity.this, CardInsertionActivity.class);
             startActivity(intent);
         });
+
+        defaultBackButtonBehaviour(this);
     }
 
     @Override

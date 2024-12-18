@@ -1,5 +1,7 @@
 package health.medunited.nfcapp_android.activities;
 
+import static health.medunited.nfcapp_android.activities.util.ActivityBehaviourUtils.defaultBackButtonBehaviour;
+
 import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
@@ -82,6 +84,8 @@ public class PhoneInsertionActivity extends AppCompatActivity {
                 throw new RuntimeException(ex);
             }
         });
+
+        defaultBackButtonBehaviour(this);
     }
 
     private void requestSmsCode(String phone_number_string) throws JSONException {
