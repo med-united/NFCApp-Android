@@ -28,6 +28,7 @@ import javax.xml.bind.DatatypeConverter;
 import de.gematik.ti.cardreader.provider.api.command.IResponseApdu;
 import de.gematik.ti.cardreader.provider.nfc.control.NfcCardChecker;
 import de.gematik.ti.cardreader.provider.nfc.entities.NfcCardReader;
+import health.medunited.nfcapp_android.NFCApp;
 import health.medunited.nfcapp_android.R;
 import health.medunited.nfcapp_android.activities.task.FetchPrescriptions;
 import health.medunited.nfcapp_android.artemis.CallbackHandler;
@@ -42,11 +43,9 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
     private static final Logger log = Logger.getLogger(CardInsertionActivity.class.getName());
     static int messageCount = 0;
     private NfcAdapter nfcAdapter;
-    private NfcCardChecker nfcCardChecker;
     private CardCommandHandler cardCommandHandler;
     private CardAbsentEventSubscriber cardAbsentEventSubscriber;
     private BottomSheetDialog bottomSheetDialog;
-    private Handler handler;
     private ClientManager clientManager;
 
     @Override
@@ -56,11 +55,13 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
         setContentView(R.layout.activity_card_insert);
         clientManager = ClientManager.getInstance();
         clientManager.subscribe(this);
-        handler = new Handler(Looper.getMainLooper());
+        Handler handler = new Handler(Looper.getMainLooper());
         initializeViews();
         initializeNfcAdapter();
         initializeCardReader();
-        cardCommandHandler = new CardCommandHandler(getCombinedDigits(), this);
+
+        String cardAccessNumber = ((NFCApp) getApplication()).getCardAccessNumber();
+        cardCommandHandler = new CardCommandHandler(cardAccessNumber, this);
         cardAbsentEventSubscriber = new CardAbsentEventSubscriber(this);
     }
 
@@ -148,7 +149,7 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
 
     private void initializeCardReader() {
         NfcCardReader nfcCardReader = new NfcCardReader(nfcAdapter, this);
-        nfcCardChecker = new NfcCardChecker(nfcCardReader);
+        NfcCardChecker nfcCardChecker = new NfcCardChecker(nfcCardReader);
     }
 
     private void initializeEventBus() {
@@ -161,20 +162,6 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
         EventBus eventBus = EventBus.getDefault();
         eventBus.unregister(cardCommandHandler);
         eventBus.unregister(cardAbsentEventSubscriber);
-    }
-
-    private String getCombinedDigits() {
-        Bundle enteredDigits = getIntent().getExtras();
-        if (enteredDigits == null) {
-            return null;
-        }
-        String digit1 = enteredDigits.getString("digit1");
-        String digit2 = enteredDigits.getString("digit2");
-        String digit3 = enteredDigits.getString("digit3");
-        String digit4 = enteredDigits.getString("digit4");
-        String digit5 = enteredDigits.getString("digit5");
-        String digit6 = enteredDigits.getString("digit6");
-        return digit1 + digit2 + digit3 + digit4 + digit5 + digit6;
     }
 
     private void subscribeToDeviceEvents() {

@@ -2,11 +2,9 @@ package health.medunited.nfcapp_android.activities;
 
 import android.content.Context;
 import android.content.Intent;
-import android.graphics.Color;
 import android.nfc.NfcAdapter;
 import android.os.Bundle;
 import android.text.Editable;
-import android.text.TextWatcher;
 import android.view.KeyEvent;
 import android.view.Window;
 import android.view.inputmethod.InputMethodManager;
@@ -15,10 +13,15 @@ import android.widget.EditText;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import java.util.ArrayList;
+import java.util.List;
+
+import health.medunited.nfcapp_android.NFCApp;
 import health.medunited.nfcapp_android.R;
+import health.medunited.nfcapp_android.activities.util.IgnoringTextWatcher;
 
 public class CanInsertionActivity extends AppCompatActivity {
-    private EditText digit1, digit2, digit3, digit4, digit5, digit6;
+    private final List<EditText> digits = new ArrayList<>();
     private Button continueButton;
 
     @Override
@@ -27,33 +30,24 @@ public class CanInsertionActivity extends AppCompatActivity {
         supportRequestWindowFeature(Window.FEATURE_NO_TITLE);
         setContentView(R.layout.activity_can_insert);
 
-        digit1 = findViewById(R.id.digit1);
-        digit2 = findViewById(R.id.digit2);
-        digit3 = findViewById(R.id.digit3);
-        digit4 = findViewById(R.id.digit4);
-        digit5 = findViewById(R.id.digit5);
-        digit6 = findViewById(R.id.digit6);
+        digits.clear();
+        digits.add(findViewById(R.id.digit1));
+        digits.add(findViewById(R.id.digit2));
+        digits.add(findViewById(R.id.digit3));
+        digits.add(findViewById(R.id.digit4));
+        digits.add(findViewById(R.id.digit5));
+        digits.add(findViewById(R.id.digit6));
 
         setupTextWatchers();
 
         continueButton = findViewById(R.id.continue_button);
         continueButton.setEnabled(false);
         continueButton.setOnClickListener(v -> {
-            // Get the entered digits
-            String digit1Value = digit1.getText().toString();
-            String digit2Value = digit2.getText().toString();
-            String digit3Value = digit3.getText().toString();
-            String digit4Value = digit4.getText().toString();
-            String digit5Value = digit5.getText().toString();
-            String digit6Value = digit6.getText().toString();
-            // Start the CardInsertionActivity
+            String cardAccessNumber = digits.stream()
+                    .map(digit -> digit.getText().toString())
+                    .reduce("", String::concat);
+            ((NFCApp) getApplication()).setCardAccessNumber(cardAccessNumber);
             Intent intent = new Intent(CanInsertionActivity.this, CardInsertionActivity.class);
-            intent.putExtra("digit1", digit1Value);
-            intent.putExtra("digit2", digit2Value);
-            intent.putExtra("digit3", digit3Value);
-            intent.putExtra("digit4", digit4Value);
-            intent.putExtra("digit5", digit5Value);
-            intent.putExtra("digit6", digit6Value);
             startActivity(intent);
         });
     }
@@ -66,106 +60,25 @@ public class CanInsertionActivity extends AppCompatActivity {
     }
 
     private void setupTextWatchers() {
-        digit1.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-            }
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-                if (s.length() == 1) {
-                    digit2.requestFocus();
+        for (int index = 0; index < 5; index++) {
+            EditText digit = digits.get(index);
+            EditText nextDigit = digits.get(index + 1);
+            digit.addTextChangedListener(new IgnoringTextWatcher() {
+                @Override
+                public void onTextChanged(CharSequence s, int start, int before, int count) {
+                    if (s.length() == 1) {
+                        nextDigit.requestFocus();
+                    }
                 }
-            }
 
-            @Override
-            public void afterTextChanged(Editable s) {
-                enableContinueButtonIfDigitsEntered();
-            }
-        });
-
-        digit2.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-            }
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-                if (s.length() == 1) {
-                    digit3.requestFocus();
+                @Override
+                public void afterTextChanged(Editable s) {
+                    enableContinueButtonIfDigitsEntered();
                 }
-            }
+            });
+        }
 
-            @Override
-            public void afterTextChanged(Editable s) {
-                enableContinueButtonIfDigitsEntered();
-            }
-        });
-
-        digit3.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-            }
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-                if (s.length() == 1) {
-                    digit4.requestFocus();
-                }
-            }
-
-            @Override
-            public void afterTextChanged(Editable s) {
-                enableContinueButtonIfDigitsEntered();
-            }
-        });
-
-        digit4.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-            }
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-                if (s.length() == 1) {
-                    digit5.requestFocus();
-                }
-            }
-
-            @Override
-            public void afterTextChanged(Editable s) {
-                enableContinueButtonIfDigitsEntered();
-            }
-        });
-
-        digit5.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-            }
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-                if (s.length() == 1) {
-                    digit6.requestFocus();
-                }
-            }
-
-            @Override
-            public void afterTextChanged(Editable s) {
-                enableContinueButtonIfDigitsEntered();
-            }
-        });
-
-        digit6.addTextChangedListener(new TextWatcher() {
-            @Override
-            public void beforeTextChanged(CharSequence s, int start, int count, int after) {
-            }
-
-            @Override
-            public void onTextChanged(CharSequence s, int start, int before, int count) {
-                // No implementation needed
-            }
-
+        digits.get(5).addTextChangedListener(new IgnoringTextWatcher() {
             @Override
             public void afterTextChanged(Editable s) {
                 enableContinueButtonIfDigitsEntered();
@@ -173,7 +86,7 @@ public class CanInsertionActivity extends AppCompatActivity {
                 if (s.length() == 1) {
                     // Hide the keyboard
                     InputMethodManager imm = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
-                    imm.hideSoftInputFromWindow(digit6.getWindowToken(), 0);
+                    imm.hideSoftInputFromWindow(digits.get(5).getWindowToken(), 0);
                 }
             }
         });
@@ -184,10 +97,9 @@ public class CanInsertionActivity extends AppCompatActivity {
         if (keyCode == KeyEvent.KEYCODE_DEL) {
             EditText focusedEditText = getFocusedEditText();
             if (focusedEditText != null) {
-                int previousDigitIndex = getPreviousDigitIndex(focusedEditText);
+                int previousDigitIndex = digits.indexOf(focusedEditText) - 1;
                 if (previousDigitIndex >= 0) {
-                    EditText previousDigitEditText = getDigitEditTextByIndex(previousDigitIndex);
-                    assert previousDigitEditText != null;
+                    EditText previousDigitEditText = digits.get(previousDigitIndex);
                     previousDigitEditText.requestFocus();
                     previousDigitEditText.setText("");
                 }
@@ -198,64 +110,19 @@ public class CanInsertionActivity extends AppCompatActivity {
     }
 
     private EditText getFocusedEditText() {
-        EditText[] digitEditTexts = {digit1, digit2, digit3, digit4, digit5, digit6};
-
-        for (EditText editText : digitEditTexts) {
+        for (EditText editText : digits) {
             if (editText.hasFocus()) {
                 return editText;
             }
         }
-
         return null;
     }
 
-    private int getPreviousDigitIndex(EditText editText) {
-        if (editText == digit2) {
-            return 1;
-        } else if (editText == digit3) {
-            return 2;
-        } else if (editText == digit4) {
-            return 3;
-        } else if (editText == digit5) {
-            return 4;
-        } else if (editText == digit6) {
-            return 5;
-        }
-        return -1;
-    }
-
-    private EditText getDigitEditTextByIndex(int index) {
-        switch (index) {
-            case 1:
-                return digit1;
-            case 2:
-                return digit2;
-            case 3:
-                return digit3;
-            case 4:
-                return digit4;
-            case 5:
-                return digit5;
-            case 6:
-                return digit6;
-            default:
-                return null;
-        }
-    }
-
     private void enableContinueButtonIfDigitsEntered() {
-        boolean digitsEntered = isDigitEntered(digit1) &&
-                isDigitEntered(digit2) &&
-                isDigitEntered(digit3) &&
-                isDigitEntered(digit4) &&
-                isDigitEntered(digit5) &&
-                isDigitEntered(digit6);
-
+        boolean digitsEntered = digits.stream()
+                .map(digit -> !digit.getText().toString().isBlank())
+                .reduce(true, (a, b) -> a && b);
         continueButton.setEnabled(digitsEntered);
-
-        if (digitsEntered) {
-            continueButton.setBackgroundColor(Color.parseColor("#e4322c"));
-        }
     }
 
     private boolean isDigitEntered(EditText editText) {
