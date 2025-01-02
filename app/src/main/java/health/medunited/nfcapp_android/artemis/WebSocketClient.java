@@ -109,20 +109,25 @@ public class WebSocketClient implements Client {
 
                     if (!(type.equals("sendAPDU") ||
                             type.equals("eRezeptTokensFromAVS") ||
-                            type.equals("eRezeptBundlesFromAVS"))) {
+                            type.equals("eRezeptBundlesFromAVS") ||
+                            type.equals("receiveTasklistError"))) {
                         return;
                     }
                     byte[] messagePayload;
 
                     String payload = firstMessage.getString("payload");
-                    String apduJson = new String(DatatypeConverter.parseBase64Binary(payload));
-                    JSONObject apduJsonObject = new JSONObject(apduJson);
-                    if (type.equals("eRezeptTokensFromAVS") || type.equals("eRezeptBundlesFromAVS")) {
-                        messagePayload = apduJsonObject.toString().getBytes();
-                    } else {
-                        String apdu = apduJsonObject.getString("apdu");
-                        messagePayload = DatatypeConverter.parseBase64Binary(apdu);
-                    }
+                    String payloadDecoded = new String(DatatypeConverter.parseBase64Binary(payload));
+                    JSONObject payloadJson = new JSONObject(payloadDecoded);
+                    messagePayload = switch (type) {
+                        case "eRezeptTokensFromAVS", "eRezeptBundlesFromAVS" ->
+                                payloadJson.toString().getBytes();
+                        case "receiveTasklistError" ->
+                                payloadJson.getString("errormessage").getBytes();
+                        default -> {
+                            String apdu = payloadJson.getString("apdu");
+                            yield DatatypeConverter.parseBase64Binary(apdu);
+                        }
+                    };
 
                     MqttMessage mqttMessage = new MqttMessage();
                     mqttMessage.setPayload(messagePayload);

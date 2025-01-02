@@ -114,8 +114,14 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
         } else if (type != null && type.equals("eRezeptBundlesFromAVS")) {
             Log.d("Card", "Message:" + type);
             runOnUiThread(() -> new FetchPrescriptions(this, type, payload).execute());
-
-
+        } else if (type != null && type.equals("receiveTasklistError")) {
+            Log.d("Card", "Message:" + type + ", payload:" + new String(payload));
+            // TODO show proper error message to user
+            // cases: "The certificate is not valid"
+            // - using a production environment 'PU' eHC on reference environment 'RU'
+            bottomSheetDialog.dismiss();
+            finishAndRemoveTask();
+            ClientManager.getInstance().sendCardRemovedEvent(DeviceUtils.getDeviceId(this));
         } else {
             IResponseApdu iResponseApdu = CardCommandHandler.sendCommand(payload);
             sendCardResponseEvent(deviceId, iResponseApdu);

@@ -5,8 +5,9 @@ import static health.medunited.nfcapp_android.activities.util.ActivityBehaviourU
 import android.content.Intent;
 import android.nfc.NfcAdapter;
 import android.os.Bundle;
+import android.view.View;
 import android.view.Window;
-import android.widget.Button;
+import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -27,6 +28,8 @@ public class PrescriptionRedeemActivity extends AppCompatActivity
     public static List<Prescription> prescriptionTokens = new ArrayList<>();
     public static List<Prescription> prescriptionMedications = new ArrayList<>();
     private final List<Prescription> selectedPrescriptions = new ArrayList<>();
+    private View addToBasketButton;
+
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -35,6 +38,11 @@ public class PrescriptionRedeemActivity extends AppCompatActivity
         setContentView(R.layout.activity_prescription_redeem);
         setupAddToBasketButton();
         showPrescriptions();
+
+        if (prescriptionTokens.isEmpty()) {
+            TextView subtitle = findViewById(R.id.subtitle);
+            subtitle.setText("Keine Rezepte auf der Karte gefunden.");
+        }
 
         defaultBackButtonBehaviour(this);
     }
@@ -58,7 +66,8 @@ public class PrescriptionRedeemActivity extends AppCompatActivity
 
 
     private void setupAddToBasketButton() {
-        Button addToBasketButton = findViewById(R.id.add_to_basket);
+        addToBasketButton = findViewById(R.id.add_to_basket);
+        addToBasketButton.setEnabled(!selectedPrescriptions.isEmpty());
         addToBasketButton.setOnClickListener(v -> {
             Intent intent = new Intent(PrescriptionRedeemActivity.this, WebviewActivity.class);
             ArrayList<String> prescriptionUrls = selectedPrescriptions.stream()
@@ -74,9 +83,11 @@ public class PrescriptionRedeemActivity extends AppCompatActivity
         if (select) {
             if (!selectedPrescriptions.contains(prescription)) {
                 selectedPrescriptions.add(prescription);
+                addToBasketButton.setEnabled(true);
             }
         } else {
             selectedPrescriptions.remove(prescription);
+            addToBasketButton.setEnabled(!selectedPrescriptions.isEmpty());
         }
     }
 
