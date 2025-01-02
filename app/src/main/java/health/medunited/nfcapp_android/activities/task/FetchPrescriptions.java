@@ -35,7 +35,7 @@ public class FetchPrescriptions extends AsyncTask<Void, Void, List<Prescription>
     protected List<Prescription> doInBackground(Void... voids) {
         List<Prescription> prescriptions;
         try {
-            Log.d("Prescriptions", new String(payload));
+            Log.v(FetchPrescriptions.class.getName(), new String(payload));
             if (Objects.equals(this.type, "eRezeptTokensFromAVS"))
                 prescriptions = readPrescriptionTokens(payload);
             else if (Objects.equals(this.type, "eRezeptBundlesFromAVS"))
@@ -52,9 +52,7 @@ public class FetchPrescriptions extends AsyncTask<Void, Void, List<Prescription>
     @Override
     protected void onPostExecute(List<Prescription> result) {
         super.onPostExecute(result);
-        if (result.isEmpty()) {
-            return;
-        }
+
         if (Objects.equals(this.type, "eRezeptTokensFromAVS")) {
             PrescriptionRedeemActivity.prescriptionTokens.clear();
             PrescriptionRedeemActivity.prescriptionTokens.addAll(result);

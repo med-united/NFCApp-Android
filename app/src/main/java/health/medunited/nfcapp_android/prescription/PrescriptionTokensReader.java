@@ -40,6 +40,7 @@ public class PrescriptionTokensReader {
         try {
             JSONObject jsonObject = new JSONObject(new String(payload));
             xmlString = jsonObject.getString("tokens");
+            Log.v(PrescriptionTokensReader.class.getName(), "Tasks: " + xmlString);
         } catch (JSONException e) {
             throw new RuntimeException(e);
         }

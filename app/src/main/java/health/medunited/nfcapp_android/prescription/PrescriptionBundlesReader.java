@@ -47,6 +47,7 @@ public class PrescriptionBundlesReader {
             JSONArray bundles = jsonObject.getJSONArray("bundles");
             for (int i = 0; i < bundles.length(); i += 1) {
                 String xmlString = bundles.getString(i);
+                Log.v(PrescriptionBundlesReader.class.getName(), "Bundles: " + xmlString);
                 prescriptions.addAll(readPrescriptionsFromFhirBundle(xmlString));
             }
         } catch (JSONException e) {
