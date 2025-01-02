@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Bundle xmlns="http://hl7.org/fhir">
+    <id value="68cff82b-aeb8-4048-b5d5-8e63c4d524d0" />
+    <type value="searchset" />
+    <timestamp value="2025-01-02T08:38:34.130+00:00" />
+    <total value="0" />
+    <link>
+        <relation value="first" />
+        <url value="https://erp-ref.zentral.erp.splitdns.ti-dienste.de/Task?pnw=H4sIAAAAAAAA%2fw2MSw6CMBQAr2I4AK%2b0GtGULvRVI0nrh4%2fRjUFU%2fEFIqICe3m5mMZkM3%2bjBHNUplbtotdaB47nEJc6gL99VEzh3Y%2bopQNe4xbXMzOPlXq5wy6BtLiXUVQet7R3B40hQQkfEI5T4zGeMg1VcCspBCr45ij3KXuHhq3BLFEqmfslQYd6rOEz3uMhNfQiXTGlKkompimf7wXMVPXA59mZp4Qcc7MRCiz%2bReGi5swAAAA%3d%3d&amp;_sort=authored-on&amp;_count=50&amp;__offset=0" />
+    </link>
+    <link>
+        <relation value="self" />
+        <url value="https://erp-ref.zentral.erp.splitdns.ti-dienste.de/Task?pnw=H4sIAAAAAAAA%2fw2MSw6CMBQAr2I4AK%2b0GtGULvRVI0nrh4%2fRjUFU%2fEFIqICe3m5mMZkM3%2bjBHNUplbtotdaB47nEJc6gL99VEzh3Y%2bopQNe4xbXMzOPlXq5wy6BtLiXUVQet7R3B40hQQkfEI5T4zGeMg1VcCspBCr45ij3KXuHhq3BLFEqmfslQYd6rOEz3uMhNfQiXTGlKkompimf7wXMVPXA59mZp4Qcc7MRCiz%2bReGi5swAAAA%3d%3d&amp;_sort=authored-on" />
+    </link>
+</Bundle>

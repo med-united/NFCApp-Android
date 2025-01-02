@@ -54,4 +54,20 @@ public class PrescriptionTokensReaderTest {
         assertEquals(LocalDate.parse("2023-06-12", DateTimeFormatter.ISO_DATE),
                 prescriptions.get(3).getAcceptDate());
     }
+
+    @Test
+    public void testLoadEmptyTaskXml() throws IOException, PrescriptionReaderException {
+        ClassLoader classLoader = getClass().getClassLoader();
+        assert classLoader != null;
+        InputStream inputStream = classLoader.getResourceAsStream(
+                "health/medunited/nfcapp_android/prescription/task_empty.xml");
+        String xml = CharStreams.toString(new InputStreamReader(inputStream));
+
+        PrescriptionTokensReader r = new PrescriptionTokensReader();
+        List<Prescription> prescriptions = r.readPrescriptionsFromFhirBundle(xml);
+
+        assertNotNull(prescriptions);
+        assertEquals(0, prescriptions.size());
+    }
+
 }
