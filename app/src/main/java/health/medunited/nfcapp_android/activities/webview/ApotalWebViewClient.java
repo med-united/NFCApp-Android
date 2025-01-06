@@ -38,7 +38,7 @@ public class ApotalWebViewClient extends WebViewClient {
                 .replace("%{encodedCSS}", encodedCSS);
     }
 
-    private boolean useTestingEnvironment = false;
+    private final boolean useTestingEnvironment;
     private boolean injectJavaScript = true;
     private List<String> prescriptionUrls = emptyList();
     public ApotalWebViewClient(boolean useTestingEnvironment) {
@@ -87,16 +87,14 @@ public class ApotalWebViewClient extends WebViewClient {
         return getBaseUrl() + "/view/showcart";
     }
 
+    public String getQuickCheckoutStepUrl() {
+        return getBaseUrl() + "/quickAnonSetCustomer";
+    }
+
     @Override
     public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
         String host = request.getUrl().getHost();
-        // This is your website, so don't override. Let your WebView load the
-        // page.
         return !APOTAL_PRODUCTION_HOST.equals(host) && !APOTAL_TESTING_HOST.equals(host);
-        // TODO Otherwise, the link isn't for a page on your site, so launch another
-        // Activity that handles URLs.
-        // Intent intent = new Intent(Intent.ACTION_VIEW, request.getUrl());
-        // startActivity(intent);
     }
 
     @Nullable
@@ -109,8 +107,9 @@ public class ApotalWebViewClient extends WebViewClient {
     @Override
     public void onPageStarted(WebView view, String url, Bitmap favicon) {
         super.onPageStarted(view, url, favicon);
-        if (url != null && url.contains("/view/showcart") && injectJavaScript) {
-            var shopBaseUrl = useTestingEnvironment ? "https://apotal.platin.prokasshop.de" : "https://apotal.de";
+        if (url != null && injectJavaScript) {
+            // inject only once
+            var shopBaseUrl = getBaseUrl();
             injectJs(view, CUSTOM_CSS_JS + "\n" + KRONSOFT_ENCRYPTOR_JS + "\n" + getAddToBasketJs(shopBaseUrl, prescriptionUrls));
             injectJavaScript = false;
         } else if (url != null) {

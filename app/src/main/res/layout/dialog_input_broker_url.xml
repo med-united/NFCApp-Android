@@ -19,10 +19,11 @@
         android:entries="@array/brokers" />
 
     <EditText
-        android:id="@+id/sms_code"
+        android:id="@+id/broker_url"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_margin="10dp"
+        android:autofillHints=""
         android:ems="10"
         android:hint="@string/enter_broker_url"
         android:inputType="text"
@@ -34,15 +35,40 @@
         android:layout_margin="10dp"
         android:text="@string/info_type_broker_url" />
 
-
-    <Switch
-        android:id="@+id/useTestingEnvironment"
+    <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_margin="10dp"
+        android:text="@string/info_type_broker_url" />
+
+    <androidx.appcompat.widget.SwitchCompat
+        android:id="@+id/testing_environment"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="10dp"
+        android:checked="true"
         android:text="Testumgebung verwenden" />
 
-    <Button
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="10dp"
+        android:text="Bei Auswahl der Testumgebung wird der Webshop von 'https://apotal.platin.prokasshop.de/' verwendet." />
+
+    <androidx.appcompat.widget.SwitchCompat
+        android:id="@+id/quick_checkout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="10dp"
+        android:text="Quick Checkout" />
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="10dp"
+        android:text="Bei Auswahl des Quick-Checkout wird eine reduzierte Version des Check-Outs angezeigt." />
+
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/button_confirm"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

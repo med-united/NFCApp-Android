@@ -15,17 +15,20 @@ import android.widget.AdapterView;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Spinner;
-import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.SwitchCompat;
+
+import com.google.android.material.button.MaterialButton;
 
 import org.slf4j.impl.HandroidLoggerAdapter;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.concurrent.CompletableFuture;
 
 import health.medunited.nfcapp_android.BuildConfig;
@@ -91,7 +94,7 @@ public class MainActivity extends AppCompatActivity {
 
         userInputFuture.thenAccept(map -> {
             String brokerUrl = map.get("broker");
-            if (brokerUrl.equals("localhost")) {
+            if (Objects.equals(brokerUrl, "localhost")) {
                 Broker.setBrokerUrl("ssl://localhost:8883");
             } else {
                 Broker.setBrokerUrl(brokerUrl);
@@ -101,7 +104,7 @@ public class MainActivity extends AppCompatActivity {
 
             progressDialog = showProgressDialog();
 
-            ClientManager.client = protocolString.equals("mqtt") ? new MqttClient() : new WebSocketClient();
+            ClientManager.client = Objects.equals(protocolString, "mqtt") ? new MqttClient() : new WebSocketClient();
             Intent intent = new Intent(this, ConnectionService.class);
             this.startService(intent);
 
@@ -120,7 +123,7 @@ public class MainActivity extends AppCompatActivity {
         dialogBuilder.setView(dialogView);
 
         Spinner edit_text_input = dialogView.findViewById(R.id.edit_text_input);
-        EditText custom_broker_url = dialogView.findViewById(R.id.sms_code);
+        EditText custom_broker_url = dialogView.findViewById(R.id.broker_url);
 
         edit_text_input.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override
@@ -138,8 +141,9 @@ public class MainActivity extends AppCompatActivity {
                 // Handle case where nothing is selected (if needed)
             }
         });
-        Switch useTestEnvironment = dialogView.findViewById(R.id.useTestingEnvironment);
-        Button confirmButton = dialogView.findViewById(R.id.button_confirm);
+        SwitchCompat testEnvironment = dialogView.findViewById(R.id.testing_environment);
+        SwitchCompat quickCheckout = dialogView.findViewById(R.id.quick_checkout);
+        MaterialButton confirmButton = dialogView.findViewById(R.id.button_confirm);
 
         AlertDialog dialog = dialogBuilder.create();
         dialog.setCancelable(false);
@@ -160,7 +164,9 @@ public class MainActivity extends AppCompatActivity {
             map.put("broker", brokerComboSelect);
             map.put("protocol", protocolString);
 
-            ((NFCApp) getApplicationContext()).setUseTestEnvironment(useTestEnvironment.isChecked());
+            ((NFCApp) getApplicationContext()).setTestEnvironment(testEnvironment.isChecked());
+
+            ((NFCApp) getApplicationContext()).setQuickCheckout(quickCheckout.isChecked());
 
             callback.onConfirm(map);
             dialog.dismiss();

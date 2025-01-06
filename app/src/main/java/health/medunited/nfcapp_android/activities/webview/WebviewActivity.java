@@ -34,14 +34,15 @@ public class WebviewActivity extends AppCompatActivity {
         binding = ActivityWebshopBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
-        boolean useTestEnvironment = ((NFCApp) getApplicationContext()).isUseTestEnvironment();
+        boolean useTestEnvironment = ((NFCApp) getApplicationContext()).isTestEnvironment();
+        boolean useQuickCheckout = ((NFCApp) getApplicationContext()).isQuickCheckout();
         ArrayList<String> prescriptionUrls = getIntent().getStringArrayListExtra(EXTRA_PRESCRIPTION_URLS);
-        setupWebView(prescriptionUrls != null ? prescriptionUrls : emptyList(), useTestEnvironment);
+        setupWebView(prescriptionUrls != null ? prescriptionUrls : emptyList(), useTestEnvironment, useQuickCheckout);
 
         defaultBackButtonBehaviour(this);
     }
 
-    private void setupWebView(List<String> prescriptionUrls, boolean useTestEnvironment) {
+    private void setupWebView(List<String> prescriptionUrls, boolean useTestEnvironment, boolean useQuickCheckout) {
         WebView webview = findViewById(R.id.webview);
         webview.setWebChromeClient(new WebChromeClient());
 
@@ -53,6 +54,9 @@ public class WebviewActivity extends AppCompatActivity {
         apotalWebViewClient.setPrescriptionUrls(prescriptionUrls);
         webview.setWebViewClient(apotalWebViewClient);
 
-        webview.loadUrl(apotalWebViewClient.getShoppingCartUrl());
+
+        webview.loadUrl(useQuickCheckout ?
+                apotalWebViewClient.getQuickCheckoutStepUrl() :
+                apotalWebViewClient.getShoppingCartUrl());
     }
 }

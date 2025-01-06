@@ -4,9 +4,18 @@ import android.app.Application;
 
 public class NFCApp extends Application {
 
-    private String phoneNumber;
-    private boolean useTestEnvironment;
     private String cardAccessNumber;
+    private String phoneNumber;
+    private boolean quickCheckout;
+    private boolean testEnvironment;
+
+    public String getCardAccessNumber() {
+        return this.cardAccessNumber;
+    }
+
+    public void setCardAccessNumber(String cardAccessNumber) {
+        this.cardAccessNumber = cardAccessNumber;
+    }
 
     public String getPhoneNumber() {
         return phoneNumber;
@@ -16,19 +25,19 @@ public class NFCApp extends Application {
         this.phoneNumber = phoneNumber;
     }
 
-    public boolean isUseTestEnvironment() {
-        return useTestEnvironment;
+    public boolean isQuickCheckout() {
+        return quickCheckout;
     }
 
-    public void setUseTestEnvironment(boolean useTestEnvironment) {
-        this.useTestEnvironment = useTestEnvironment;
+    public void setQuickCheckout(boolean quickCheckout) {
+        this.quickCheckout = quickCheckout;
     }
 
-    public String getCardAccessNumber() {
-        return this.cardAccessNumber;
+    public boolean isTestEnvironment() {
+        return testEnvironment;
     }
 
-    public void setCardAccessNumber(String cardAccessNumber) {
-        this.cardAccessNumber = cardAccessNumber;
+    public void setTestEnvironment(boolean testEnvironment) {
+        this.testEnvironment = testEnvironment;
     }
 }
