@@ -25,12 +25,10 @@ public class ApotalWebViewClient extends WebViewClient {
 
     public static final String APOTAL_PRODUCTION_HOST = "shop.apotal.de";
     public static final String APOTAL_TESTING_HOST = "apotal.platin.prokasshop.de";
-    private static final String KRONSOFT_ENCRYPTOR_JS;
     private static final String ADD_TO_BASKET_JS_TEMPLATE;
     private static final String CUSTOM_CSS_JS;
 
     static {
-        KRONSOFT_ENCRYPTOR_JS = loadClassPathRessourceAsString("health/medunited/nfcapp_android/activities/webview/kronsoft_encryptor.js");
         ADD_TO_BASKET_JS_TEMPLATE = loadClassPathRessourceAsString("health/medunited/nfcapp_android/activities/webview/addToBasket.js");
         String customCss = loadClassPathRessourceAsString("health/medunited/nfcapp_android/activities/webview/custom.css");
         String encodedCSS = Base64.encodeToString(customCss.getBytes(), Base64.NO_WRAP);
@@ -38,11 +36,13 @@ public class ApotalWebViewClient extends WebViewClient {
                 .replace("%{encodedCSS}", encodedCSS);
     }
 
-    private final boolean useTestingEnvironment;
+    private final boolean testingEnvironment;
+    private final boolean quickCheckout;
     private boolean injectJavaScript = true;
     private List<String> prescriptionUrls = emptyList();
-    public ApotalWebViewClient(boolean useTestingEnvironment) {
-        this.useTestingEnvironment = useTestingEnvironment;
+    public ApotalWebViewClient(boolean useTestingEnvironment, boolean quickCheckout) {
+        this.testingEnvironment = useTestingEnvironment;
+        this.quickCheckout = quickCheckout;
     }
 
     private static String loadClassPathRessourceAsString(String path) {
@@ -62,7 +62,7 @@ public class ApotalWebViewClient extends WebViewClient {
                 value -> Log.d("JavaScript", value));
     }
 
-    private static String getAddToBasketJs(String shopBaseUrl, List<String> prescriptionUrls) {
+    private String getAddToBasketJs(String shopBaseUrl, List<String> prescriptionUrls) {
         var jsonEncoded = new StringBuilder();
         jsonEncoded.append("[");
         var index = 0;
@@ -76,11 +76,16 @@ public class ApotalWebViewClient extends WebViewClient {
         jsonEncoded.append("]");
         return ADD_TO_BASKET_JS_TEMPLATE
                 .replace("%{shopBaseUrl}", shopBaseUrl)
-                .replace("%{prescriptionUrls}", jsonEncoded.toString());
+                .replace("%{prescriptionUrls}", jsonEncoded.toString())
+                .replace("%{shopReloadUrl}", this.quickCheckout ? getQuickCheckoutStepUrl() : getShoppingCartUrl());
     }
 
     public String getBaseUrl() {
-        return "https://" + (useTestingEnvironment ? APOTAL_TESTING_HOST : APOTAL_PRODUCTION_HOST);
+        return "https://" + (testingEnvironment ? APOTAL_TESTING_HOST : APOTAL_PRODUCTION_HOST);
+    }
+
+    public String getEmptyCartUrl() {
+        return getBaseUrl() + "/emptycart";
     }
 
     public String getShoppingCartUrl() {
@@ -110,16 +115,11 @@ public class ApotalWebViewClient extends WebViewClient {
         if (url != null && injectJavaScript) {
             // inject only once
             var shopBaseUrl = getBaseUrl();
-            injectJs(view, CUSTOM_CSS_JS + "\n" + KRONSOFT_ENCRYPTOR_JS + "\n" + getAddToBasketJs(shopBaseUrl, prescriptionUrls));
+            injectJs(view, CUSTOM_CSS_JS + "\n" + getAddToBasketJs(shopBaseUrl, prescriptionUrls));
             injectJavaScript = false;
         } else if (url != null) {
             injectJs(view, CUSTOM_CSS_JS);
         }
-    }
-
-    @Override
-    public void onPageFinished(WebView view, String url) {
-        super.onPageFinished(view, url);
     }
 
     public void setPrescriptionUrls(List<String> prescriptionUrls) {

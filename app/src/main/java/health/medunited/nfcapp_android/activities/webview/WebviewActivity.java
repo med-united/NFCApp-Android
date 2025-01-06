@@ -42,7 +42,7 @@ public class WebviewActivity extends AppCompatActivity {
         defaultBackButtonBehaviour(this);
     }
 
-    private void setupWebView(List<String> prescriptionUrls, boolean useTestEnvironment, boolean useQuickCheckout) {
+    private void setupWebView(List<String> prescriptionUrls, boolean testEnvironment, boolean quickCheckout) {
         WebView webview = findViewById(R.id.webview);
         webview.setWebChromeClient(new WebChromeClient());
 
@@ -50,13 +50,10 @@ public class WebviewActivity extends AppCompatActivity {
         webSettings.setJavaScriptEnabled(true);
         webview.addJavascriptInterface(new ToastWebAppInterface(this), "Android");
 
-        ApotalWebViewClient apotalWebViewClient = new ApotalWebViewClient(useTestEnvironment);
+        ApotalWebViewClient apotalWebViewClient = new ApotalWebViewClient(testEnvironment, quickCheckout);
         apotalWebViewClient.setPrescriptionUrls(prescriptionUrls);
         webview.setWebViewClient(apotalWebViewClient);
 
-
-        webview.loadUrl(useQuickCheckout ?
-                apotalWebViewClient.getQuickCheckoutStepUrl() :
-                apotalWebViewClient.getShoppingCartUrl());
+        webview.loadUrl(apotalWebViewClient.getEmptyCartUrl());
     }
 }
