@@ -198,7 +198,7 @@ public class MainActivity extends AppCompatActivity {
         nfcAdapter.disableReaderMode(this);
 
         IntentFilter filter = new IntentFilter(AbstractService.CONNECTION_STATUS_ACTION);
-        registerReceiver(connectionStatusReceiver, filter);
+        registerReceiver(connectionStatusReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
     }
 
 

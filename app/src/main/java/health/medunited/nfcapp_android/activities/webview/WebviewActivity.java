@@ -3,6 +3,7 @@ package health.medunited.nfcapp_android.activities.webview;
 import static java.util.Collections.emptyList;
 import static health.medunited.nfcapp_android.activities.util.ActivityBehaviourUtils.defaultBackButtonBehaviour;
 
+import android.annotation.SuppressLint;
 import android.os.Bundle;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
@@ -24,14 +25,13 @@ import health.medunited.nfcapp_android.databinding.ActivityWebshopBinding;
  */
 public class WebviewActivity extends AppCompatActivity {
     public static final String EXTRA_PRESCRIPTION_URLS = "health.medunited.nfcapp_android.EXTRA_PRESCRIPTION_URLS";
-    private ActivityWebshopBinding binding;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);
 
-        binding = ActivityWebshopBinding.inflate(getLayoutInflater());
+        ActivityWebshopBinding binding = ActivityWebshopBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
         boolean useTestEnvironment = ((NFCApp) getApplicationContext()).isTestEnvironment();
@@ -42,6 +42,7 @@ public class WebviewActivity extends AppCompatActivity {
         defaultBackButtonBehaviour(this);
     }
 
+    @SuppressLint("SetJavaScriptEnabled")
     private void setupWebView(List<String> prescriptionUrls, boolean testEnvironment, boolean quickCheckout) {
         WebView webview = findViewById(R.id.webview);
         webview.setWebChromeClient(new WebChromeClient());
