@@ -31,6 +31,7 @@ import de.gematik.ti.cardreader.provider.api.command.IResponseApdu;
 import de.gematik.ti.cardreader.provider.nfc.control.NfcCardChecker;
 import de.gematik.ti.cardreader.provider.nfc.entities.NfcCardReader;
 import health.medunited.nfcapp_android.NFCApp;
+import health.medunited.nfcapp_android.NFCAppEventBusIndex;
 import health.medunited.nfcapp_android.R;
 import health.medunited.nfcapp_android.activities.task.FetchPrescriptions;
 import health.medunited.nfcapp_android.artemis.CallbackHandler;
@@ -54,6 +55,9 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
         super.onCreate(savedInstanceState);
         supportRequestWindowFeature(Window.FEATURE_NO_TITLE);
         setContentView(R.layout.activity_card_insert);
+
+        NFCAppEventBusIndex eventBusIndex = new NFCAppEventBusIndex();
+        EventBus.builder().addIndex(eventBusIndex).installDefaultEventBus();
 
         Handler handler = new Handler(Looper.getMainLooper());
         initializeViews();

@@ -14,7 +14,14 @@ android {
 
         versionCode 4
         versionName "0.4"
+
         buildConfigField "boolean", "MOCK_PRESCRIPTIONS", "false"
+
+        javaCompileOptions {
+            annotationProcessorOptions {
+                arguments = [ eventBusIndex : 'health.medunited.nfcapp_android.NFCAppEventBusIndex' ]
+            }
+        }
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -56,6 +63,10 @@ dependencies {
     implementation 'com.gitlab.mvysny.slf4j:slf4j-handroid:2.0.4'
     implementation files('libs/asn1-runtime.jar')
     implementation 'com.github.codemonstur:simplexml:3.2.0'
+
+    def eventbus_version = '3.1.1'
+    implementation "org.greenrobot:eventbus:$eventbus_version"
+    annotationProcessor "org.greenrobot:eventbus-annotation-processor:$eventbus_version"
 
     testImplementation 'junit:junit:4.13.2'
     testImplementation 'org.mockito:mockito-core:4.11.0'
