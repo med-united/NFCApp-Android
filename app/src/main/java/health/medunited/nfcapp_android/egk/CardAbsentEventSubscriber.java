@@ -1,14 +1,13 @@
 package health.medunited.nfcapp_android.egk;
 
-import org.eclipse.paho.client.mqttv3.MqttException;
 import org.greenrobot.eventbus.Subscribe;
 
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import de.gematik.ti.cardreader.provider.api.events.card.CardAbsentEvent;
-import health.medunited.nfcapp_android.artemis.ClientManager;
 import health.medunited.nfcapp_android.activities.CardInsertionActivity;
+import health.medunited.nfcapp_android.artemis.ClientManager;
 import health.medunited.nfcapp_android.util.DeviceUtils;
 
 public class CardAbsentEventSubscriber {
@@ -26,7 +25,8 @@ public class CardAbsentEventSubscriber {
         context.setStatusText("Kann Karte nicht an Server senden");
         try {
             ClientManager clientManager = ClientManager.getInstance();
-            clientManager.sendCardRemovedEvent(DeviceUtils.getDeviceId(context));
+            String deviceId = DeviceUtils.getDeviceId(context);
+            clientManager.sendCardRemovedEvent(deviceId);
         } catch (Exception e) {
             log.log(Level.SEVERE, "Error communicating with the server", e);
         }

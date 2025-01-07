@@ -35,7 +35,6 @@ import health.medunited.nfcapp_android.artemis.ClientManager;
 
 public class PhoneInsertionActivity extends AppCompatActivity {
     BottomSheetDialog dialogInputSmsCode;
-    ClientManager clientManager;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -63,8 +62,6 @@ public class PhoneInsertionActivity extends AppCompatActivity {
                 }
             }
         }
-
-        clientManager = ClientManager.getInstance();
 
         Button continueButton = findViewById(R.id.continue_button);
         continueButton.setEnabled(phoneNumberInput.length() > 0);
@@ -101,6 +98,7 @@ public class PhoneInsertionActivity extends AppCompatActivity {
         payload.put("textReassignmentTemplate", "Ihre Gesundheitskarte {0} wurde der Telefonnummer {1} neu zugeordnet. Wenn Sie diese Telefonnummer kennen, ist alles in Ordnung. Wenn Ihre Karte gestohlen wurde, lassen Sie diese bitte von Ihrer Versicherung sperren.");
         jsonObject.put("payload", Base64.getEncoder().encodeToString(payload.toString().getBytes()));
         jsonArray.put(jsonObject);
+        ClientManager clientManager = ClientManager.getInstance();
         jsonArray.put(clientManager.getCardSessionId());
         smsCodeRequestMessage.setMessage(jsonArray.toString().getBytes(StandardCharsets.UTF_8));
         clientManager.publish(smsCodeRequestMessage);
@@ -154,6 +152,7 @@ public class PhoneInsertionActivity extends AppCompatActivity {
         jsonObject.put("payload", Base64.getEncoder().encodeToString(("{\"smsCode\":\"" + smsCode + "\"}").getBytes()));
         JSONArray jsonArray = new JSONArray();
         jsonArray.put(jsonObject);
+        ClientManager clientManager = ClientManager.getInstance();
         jsonArray.put(clientManager.getCardSessionId());
         smsCodeRequestMessage.setMessage(jsonArray.toString().getBytes(StandardCharsets.UTF_8));
         clientManager.publish(smsCodeRequestMessage);

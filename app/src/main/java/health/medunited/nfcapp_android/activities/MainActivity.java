@@ -1,5 +1,8 @@
 package health.medunited.nfcapp_android.activities;
 
+import static health.medunited.nfcapp_android.artemis.ClientManager.ClientProtocol.MQTT;
+import static health.medunited.nfcapp_android.artemis.ClientManager.ClientProtocol.WEBSOCKET;
+
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -36,8 +39,6 @@ import health.medunited.nfcapp_android.NFCApp;
 import health.medunited.nfcapp_android.R;
 import health.medunited.nfcapp_android.artemis.Broker;
 import health.medunited.nfcapp_android.artemis.ClientManager;
-import health.medunited.nfcapp_android.artemis.MqttClient;
-import health.medunited.nfcapp_android.artemis.WebSocketClient;
 import health.medunited.nfcapp_android.exception.GlobalExceptionHandler;
 import health.medunited.nfcapp_android.service.AbstractService;
 import health.medunited.nfcapp_android.service.ConnectionService;
@@ -104,7 +105,7 @@ public class MainActivity extends AppCompatActivity {
 
             progressDialog = showProgressDialog();
 
-            ClientManager.client = Objects.equals(protocolString, "mqtt") ? new MqttClient() : new WebSocketClient();
+            ClientManager.init(Objects.equals(protocolString, "mqtt") ? MQTT : WEBSOCKET);
             Intent intent = new Intent(this, ConnectionService.class);
             this.startService(intent);
 

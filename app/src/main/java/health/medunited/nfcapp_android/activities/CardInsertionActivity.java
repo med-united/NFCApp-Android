@@ -48,15 +48,13 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
     private CardCommandHandler cardCommandHandler;
     private CardAbsentEventSubscriber cardAbsentEventSubscriber;
     private BottomSheetDialog bottomSheetDialog;
-    private ClientManager clientManager;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         supportRequestWindowFeature(Window.FEATURE_NO_TITLE);
         setContentView(R.layout.activity_card_insert);
-        clientManager = ClientManager.getInstance();
-        clientManager.subscribe(this);
+
         Handler handler = new Handler(Looper.getMainLooper());
         initializeViews();
         initializeNfcAdapter();
@@ -133,7 +131,7 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
         CardTerminalMessage deviceMessage = new CardTerminalMessage();
         deviceMessage.setDeviceId(deviceId);
         deviceMessage.setMessage(constructCardRemovedMessage());
-        clientManager.publish(deviceMessage);
+        ClientManager.getInstance().publish(deviceMessage);
     }
 
     private byte[] constructCardRemovedMessage() {
@@ -146,7 +144,7 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
         CardTerminalMessage cardTerminalMessage = new CardTerminalMessage();
         cardTerminalMessage.setDeviceId(deviceId);
         cardTerminalMessage.setMessage(response.getBytes());
-        clientManager.publish(cardTerminalMessage);
+        ClientManager.getInstance().publish(cardTerminalMessage);
     }
 
     private void initializeViews() {
@@ -175,14 +173,14 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
     }
 
     private void subscribeToDeviceEvents() {
-        clientManager.subscribe(this);
+        ClientManager.getInstance().subscribe(this);
         String text = "Für Nachrichten angemeldet";
         setStatusText(text);
     }
 
     private void publishDeviceFUMessage() {
         try {
-            clientManager.sendFUMessage(DeviceUtils.getDeviceId(this));
+            ClientManager.getInstance().sendFUMessage(DeviceUtils.getDeviceId(this));
             String text = "Neues Gerät angemeldet";
             setStatusText(text);
         } catch (Exception e) {

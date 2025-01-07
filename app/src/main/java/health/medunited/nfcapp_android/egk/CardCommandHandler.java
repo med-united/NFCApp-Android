@@ -1,11 +1,7 @@
 package health.medunited.nfcapp_android.egk;
 
-import android.icu.text.MessagePattern;
 import android.util.Log;
 
-import androidx.annotation.NonNull;
-
-import org.eclipse.paho.client.mqttv3.MqttException;
 import org.greenrobot.eventbus.Subscribe;
 import org.json.JSONObject;
 
@@ -15,12 +11,9 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.UUID;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
-
-import javax.xml.bind.DatatypeConverter;
 
 import de.gematik.ti.cardreader.provider.api.card.CardException;
 import de.gematik.ti.cardreader.provider.api.card.ICard;
@@ -45,18 +38,193 @@ public class CardCommandHandler {
     private static final Logger log = Logger.getLogger(CardCommandHandler.class.getName());
 
     private static final String TAG = "PaceKey";
-
-    private static HealthCard healthCard;
-
-    private final String canNumber;
-
-    private static CardInsertionActivity cardInsertionActivity;
-
+    private static final char[] encodeMap = initEncodeMap();
+    private static final char[] hexCode = "0123456789ABCDEF".toCharArray();
     static Map<String, List<APDUTiming>> apduTimings = new HashMap<>();
+    private static HealthCard healthCard;
+    private static CardInsertionActivity cardInsertionActivity;
+    private final String canNumber;
 
     public CardCommandHandler(String canNumber, CardInsertionActivity cardInsertionActivity) {
         this.canNumber = canNumber;
         CardCommandHandler.cardInsertionActivity = cardInsertionActivity;
+    }
+
+    private static int hexToBin(char ch) {
+        if ('0' <= ch && ch <= '9') {
+            return ch - '0';
+        }
+        if ('A' <= ch && ch <= 'F') {
+            return ch - 'A' + 10;
+        }
+        if ('a' <= ch && ch <= 'f') {
+            return ch - 'a' + 10;
+        }
+        return -1;
+    }
+
+    public static String printBase64Binary(byte[] input) {
+        return _printBase64Binary(input);
+    }
+
+    public static String _printBase64Binary(byte[] input) {
+        return _printBase64Binary(input, 0, input.length);
+    }
+
+    public static String _printBase64Binary(byte[] input, int offset, int len) {
+        char[] buf = new char[((len + 2) / 3) * 4];
+        int ptr = _printBase64Binary(input, offset, len, buf, 0);
+        assert ptr == buf.length;
+        return new String(buf);
+    }
+
+    /**
+     * Encodes a byte array into a char array by doing base64 encoding.
+     * <p>
+     * The caller must supply a big enough buffer.
+     *
+     * @return the value of {@code ptr+((len+2)/3)*4}, which is the new offset
+     * in the output buffer where the further bytes should be placed.
+     */
+    public static int _printBase64Binary(byte[] input, int offset, int len, char[] buf, int ptr) {
+        // encode elements until only 1 or 2 elements are left to encode
+        int remaining = len;
+        int i;
+        for (i = offset; remaining >= 3; remaining -= 3, i += 3) {
+            buf[ptr++] = encode(input[i] >> 2);
+            buf[ptr++] = encode(
+                    ((input[i] & 0x3) << 4)
+                            | ((input[i + 1] >> 4) & 0xF));
+            buf[ptr++] = encode(
+                    ((input[i + 1] & 0xF) << 2)
+                            | ((input[i + 2] >> 6) & 0x3));
+            buf[ptr++] = encode(input[i + 2] & 0x3F);
+        }
+        // encode when exactly 1 element (left) to encode
+        if (remaining == 1) {
+            buf[ptr++] = encode(input[i] >> 2);
+            buf[ptr++] = encode(((input[i]) & 0x3) << 4);
+            buf[ptr++] = '=';
+            buf[ptr++] = '=';
+        }
+        // encode when exactly 2 elements (left) to encode
+        if (remaining == 2) {
+            buf[ptr++] = encode(input[i] >> 2);
+            buf[ptr++] = encode(((input[i] & 0x3) << 4)
+                    | ((input[i + 1] >> 4) & 0xF));
+            buf[ptr++] = encode((input[i + 1] & 0xF) << 2);
+            buf[ptr++] = '=';
+        }
+        return ptr;
+    }
+
+    private static char[] initEncodeMap() {
+        char[] map = new char[64];
+        int i;
+        for (i = 0; i < 26; i++) {
+            map[i] = (char) ('A' + i);
+        }
+        for (i = 26; i < 52; i++) {
+            map[i] = (char) ('a' + (i - 26));
+        }
+        for (i = 52; i < 62; i++) {
+            map[i] = (char) ('0' + (i - 52));
+        }
+        map[62] = '+';
+        map[63] = '/';
+
+        return map;
+    }
+
+    public static char encode(int i) {
+        return encodeMap[i & 0x3F];
+    }
+
+    public static String printHexBinary(byte[] data) {
+        StringBuilder r = new StringBuilder(data.length * 2);
+        for (byte b : data) {
+            r.append(hexCode[(b >> 4) & 0xF]);
+            r.append(hexCode[(b & 0xF)]);
+        }
+        return r.toString();
+    }
+
+    public static IResponseApdu sendCommand(byte[] sicctWithApduMessage) {
+        try {
+            if (healthCard == null) {
+                Log.w(TAG, "healthCard is null");
+                cardInsertionActivity.runOnUiThread(() -> {
+                    cardInsertionActivity.setStatusText("Karte wurde entfernt");
+                });
+                return new ResponseApdu(new byte[]{0x62, 0x00});
+            }
+
+
+            CommandApdu command = unwrapCommandApdu(sicctWithApduMessage);
+
+            IResponseApdu response = sendCommand(command);
+
+            if (response.getSW1() != 0x90 && response.getSW2() != 0x00) {
+                Log.w("Smartcard", "Could not execute command " + printHexBinary(sicctWithApduMessage));
+            }
+
+            return response;
+
+        } catch (Exception e) {
+            // Handle card connection or APDU transmission errors
+            Log.e(TAG, "Could not communicate with card", e);
+            cardInsertionActivity.runOnUiThread(() -> {
+                cardInsertionActivity.setStatusText("Fehler bei Karte lesen");
+            });
+            return new ResponseApdu(new byte[]{0x62, 0x00});
+        }
+    }
+
+    private static IResponseApdu sendCommand(String s, byte[] command) throws CardException {
+        CommandApdu commandApdu = unwrapCommandApdu(command);
+        IResponseApdu responseApdu = sendCommand(commandApdu);
+        return responseApdu;
+    }
+
+    private static IResponseApdu sendCommand(CommandApdu command) throws CardException {
+        // Open a basic channel
+        ICardChannel channel = healthCard.getCurrentCardChannel();
+        byte CLA = (byte) command.getCla();
+        byte INS = (byte) command.getIns();
+        byte P1 = (byte) command.getP1();
+        byte P2 = (byte) command.getP2();
+
+        String apduPrefix = printHexBinary(new byte[]{
+                CLA, INS, P1, P2
+        });
+        APDUTiming apduTiming = new APDUTiming(apduPrefix);
+
+        apduTimings.computeIfAbsent(apduPrefix, key -> new ArrayList<>()).add(apduTiming);
+
+        // Transmit the command and receive the response
+        IResponseApdu response = channel.transmit(command);
+        apduTiming.stop();
+        return response;
+    }
+
+    public static String outputTimings() {
+        return apduTimings.entrySet().stream()
+                .flatMap(e -> e.getValue().stream())
+                .map(APDUTiming::toString).collect(Collectors.joining("\n"));
+    }
+
+    private static CommandApdu unwrapCommandApdu(byte[] apduMessage) {
+        CommandApdu commandApdu;
+        byte[] apduData = Message.getAPDUData(apduMessage);
+        if (apduData != null && apduData.length > 0) {
+            Integer ne = (apduMessage[0] == (byte) 0x00 && apduMessage[1] == (byte) 0x88 && (apduMessage.length - 6) == Message.getAPDULength(apduMessage)) ? (int) apduMessage[apduMessage.length - 1] : null;
+            commandApdu = new CommandApdu(apduMessage[0] & 0xFF, apduMessage[1] & 0xFF, apduMessage[2] & 0xFF, apduMessage[3] & 0xFF, apduData, ne);
+        } else if (apduMessage.length == 4) {
+            commandApdu = new CommandApdu(apduMessage[0] & 0xFF, apduMessage[1] & 0xFF, apduMessage[2] & 0xFF, apduMessage[3] & 0xFF);
+        } else {
+            commandApdu = new CommandApdu(apduMessage[0] & 0xFF, apduMessage[1] & 0xFF, apduMessage[2] & 0xFF, apduMessage[3] & 0xFF, apduMessage.length == 5 ? Message.expectedLength(apduMessage) : AbstractApdu.EXPECTED_LENGTH_WILDCARD_EXTENDED);
+        }
+        return commandApdu;
     }
 
     @Subscribe
@@ -172,188 +340,6 @@ public class CardCommandHandler {
         }
 
         return out;
-    }
-
-    private static int hexToBin(char ch) {
-        if ('0' <= ch && ch <= '9') {
-            return ch - '0';
-        }
-        if ('A' <= ch && ch <= 'F') {
-            return ch - 'A' + 10;
-        }
-        if ('a' <= ch && ch <= 'f') {
-            return ch - 'a' + 10;
-        }
-        return -1;
-    }
-
-    public static String printBase64Binary(byte[] input) {
-        return _printBase64Binary(input);
-    }
-
-    public static String _printBase64Binary(byte[] input) {
-        return _printBase64Binary(input, 0, input.length);
-    }
-
-    public static String _printBase64Binary(byte[] input, int offset, int len) {
-        char[] buf = new char[((len + 2) / 3) * 4];
-        int ptr = _printBase64Binary(input, offset, len, buf, 0);
-        assert ptr == buf.length;
-        return new String(buf);
-    }
-
-    /**
-     * Encodes a byte array into a char array by doing base64 encoding.
-     *
-     * The caller must supply a big enough buffer.
-     *
-     * @return
-     *      the value of {@code ptr+((len+2)/3)*4}, which is the new offset
-     *      in the output buffer where the further bytes should be placed.
-     */
-    public static int _printBase64Binary(byte[] input, int offset, int len, char[] buf, int ptr) {
-        // encode elements until only 1 or 2 elements are left to encode
-        int remaining = len;
-        int i;
-        for (i = offset;remaining >= 3; remaining -= 3, i += 3) {
-            buf[ptr++] = encode(input[i] >> 2);
-            buf[ptr++] = encode(
-                    ((input[i] & 0x3) << 4)
-                            | ((input[i + 1] >> 4) & 0xF));
-            buf[ptr++] = encode(
-                    ((input[i + 1] & 0xF) << 2)
-                            | ((input[i + 2] >> 6) & 0x3));
-            buf[ptr++] = encode(input[i + 2] & 0x3F);
-        }
-        // encode when exactly 1 element (left) to encode
-        if (remaining == 1) {
-            buf[ptr++] = encode(input[i] >> 2);
-            buf[ptr++] = encode(((input[i]) & 0x3) << 4);
-            buf[ptr++] = '=';
-            buf[ptr++] = '=';
-        }
-        // encode when exactly 2 elements (left) to encode
-        if (remaining == 2) {
-            buf[ptr++] = encode(input[i] >> 2);
-            buf[ptr++] = encode(((input[i] & 0x3) << 4)
-                    | ((input[i + 1] >> 4) & 0xF));
-            buf[ptr++] = encode((input[i + 1] & 0xF) << 2);
-            buf[ptr++] = '=';
-        }
-        return ptr;
-    }
-
-    private static final char[] encodeMap = initEncodeMap();
-
-    private static char[] initEncodeMap() {
-        char[] map = new char[64];
-        int i;
-        for (i = 0; i < 26; i++) {
-            map[i] = (char) ('A' + i);
-        }
-        for (i = 26; i < 52; i++) {
-            map[i] = (char) ('a' + (i - 26));
-        }
-        for (i = 52; i < 62; i++) {
-            map[i] = (char) ('0' + (i - 52));
-        }
-        map[62] = '+';
-        map[63] = '/';
-
-        return map;
-    }
-
-    public static char encode(int i) {
-        return encodeMap[i & 0x3F];
-    }
-
-    private static final char[] hexCode = "0123456789ABCDEF".toCharArray();
-
-    public static String printHexBinary(byte[] data) {
-        StringBuilder r = new StringBuilder(data.length * 2);
-        for (byte b : data) {
-            r.append(hexCode[(b >> 4) & 0xF]);
-            r.append(hexCode[(b & 0xF)]);
-        }
-        return r.toString();
-    }
-
-    public static IResponseApdu sendCommand(byte[] sicctWithApduMessage) {
-        try {
-            if (healthCard == null) {
-                Log.w(TAG, "healthCard is null");
-                cardInsertionActivity.runOnUiThread(() -> {
-                    cardInsertionActivity.setStatusText("Karte wurde entfernt");
-                });
-                return new ResponseApdu(new byte[]{0x62, 0x00});
-            }
-
-
-            CommandApdu command = unwrapCommandApdu(sicctWithApduMessage);
-
-            IResponseApdu response = sendCommand(command);
-
-            if(response.getSW1() != 0x90 && response.getSW2() != 0x00) {
-                Log.w("Smartcard", "Could not execute command "+printHexBinary(sicctWithApduMessage));
-            }
-
-            return response;
-
-        } catch (Exception e) {
-            // Handle card connection or APDU transmission errors
-            Log.e(TAG, "Could not communicate with card", e);
-            cardInsertionActivity.runOnUiThread(() -> {
-                cardInsertionActivity.setStatusText("Fehler bei Karte lesen");
-            });
-            return new ResponseApdu(new byte[]{0x62, 0x00});
-        }
-    }
-
-    private static IResponseApdu sendCommand(String s, byte[] command) throws CardException {
-        CommandApdu commandApdu = unwrapCommandApdu(command);
-        IResponseApdu responseApdu = sendCommand(commandApdu);
-        return responseApdu;
-    }
-
-    private static IResponseApdu sendCommand(CommandApdu command) throws CardException {
-        // Open a basic channel
-        ICardChannel channel = healthCard.getCurrentCardChannel();
-        byte CLA = (byte) command.getCla();
-        byte INS = (byte) command.getIns();
-        byte P1 = (byte) command.getP1();
-        byte P2 = (byte) command.getP2();
-
-        String apduPrefix = printHexBinary(new byte[]{
-                CLA, INS, P1, P2
-        });
-        APDUTiming apduTiming = new APDUTiming(apduPrefix);
-
-        apduTimings.computeIfAbsent(apduPrefix, key -> new ArrayList<>()).add(apduTiming);
-
-        // Transmit the command and receive the response
-        IResponseApdu response = channel.transmit(command);
-        apduTiming.stop();
-        return response;
-    }
-
-    public static String outputTimings() {
-        return apduTimings.entrySet().stream()
-                .flatMap(e -> e.getValue().stream())
-                .map(APDUTiming::toString).collect(Collectors.joining("\n"));
-    }
-
-    private static CommandApdu unwrapCommandApdu(byte[] apduMessage) {
-        CommandApdu commandApdu;
-        byte[] apduData = Message.getAPDUData(apduMessage);
-        if (apduData != null && apduData.length > 0) {
-            Integer ne = (apduMessage[0] == (byte) 0x00 && apduMessage[1] == (byte) 0x88 && (apduMessage.length - 6) == Message.getAPDULength(apduMessage)) ? (int) apduMessage[apduMessage.length - 1] : null;
-            commandApdu = new CommandApdu(apduMessage[0] & 0xFF, apduMessage[1] & 0xFF, apduMessage[2] & 0xFF, apduMessage[3] & 0xFF, apduData, ne);
-        } else if(apduMessage.length == 4) {
-            commandApdu = new CommandApdu(apduMessage[0] & 0xFF, apduMessage[1] & 0xFF, apduMessage[2] & 0xFF, apduMessage[3] & 0xFF);
-        } else {
-            commandApdu = new CommandApdu(apduMessage[0] & 0xFF, apduMessage[1] & 0xFF, apduMessage[2] & 0xFF, apduMessage[3] & 0xFF, apduMessage.length == 5 ? Message.expectedLength(apduMessage) : AbstractApdu.EXPECTED_LENGTH_WILDCARD_EXTENDED);
-        }
-        return commandApdu;
     }
 
 }
