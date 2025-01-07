@@ -2,6 +2,8 @@ package health.medunited.nfcapp_android.egk;
 
 import android.util.Log;
 
+import androidx.annotation.Keep;
+
 import org.greenrobot.eventbus.Subscribe;
 import org.json.JSONObject;
 
@@ -228,6 +230,7 @@ public class CardCommandHandler {
     }
 
     @Subscribe
+    @Keep
     public void onPaceKeyEvent(RequestPaceKeyEvent event) {
 
         ICard card = event.getCard();
