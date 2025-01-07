@@ -2,12 +2,20 @@ package health.medunited.nfcapp_android;
 
 import android.app.Application;
 
-public class NFCApp extends Application {
+import org.greenrobot.eventbus.EventBus;
 
+public class NFCApp extends Application {
     private String cardAccessNumber;
     private String phoneNumber;
     private boolean quickCheckout;
     private boolean testEnvironment;
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        NFCAppEventBusIndex eventBusIndex = new NFCAppEventBusIndex();
+        EventBus.builder().addIndex(eventBusIndex).installDefaultEventBus();
+    }
 
     public String getCardAccessNumber() {
         return this.cardAccessNumber;
