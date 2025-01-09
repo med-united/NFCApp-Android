@@ -11,6 +11,8 @@ import android.nfc.NfcAdapter;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.Html;
+import android.text.method.ScrollingMovementMethod;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.Window;
@@ -67,7 +69,7 @@ public class MainActivity extends AppCompatActivity {
                     Toast.makeText(MainActivity.this, "Verbindung fehlgeschlagen", Toast.LENGTH_SHORT).show();
                     if (progressDialog != null && progressDialog.isShowing()) {
                         progressDialog.dismiss();
-                        initializeAndStartService();
+                        showDialogToInsertBrokerUrl();
                     }
                 }
             }
@@ -76,48 +78,24 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        Log.d(this.getClass().toString(),"onCreate");
         super.onCreate(savedInstanceState);
         supportRequestWindowFeature(Window.FEATURE_NO_TITLE);
         Thread.setDefaultUncaughtExceptionHandler(new GlobalExceptionHandler());
 
         setContentView(R.layout.activity_main);
 
-        ((TextView) findViewById(R.id.subtitle)).setText(
+        TextView text = (TextView) findViewById(R.id.subtitle);
+        text.setText(
                 Html.fromHtml(getString(R.string.welcome_description), 0));
+        text.setMovementMethod(new ScrollingMovementMethod());
 
-        initializeAndStartService();
+        showDialogToInsertBrokerUrl();
+        setupNextActivityButton();
     }
 
-    private void initializeAndStartService() {
-
-        CompletableFuture<Map<String, String>> userInputFuture = new CompletableFuture<>();
-        showDialogToInsertBrokerUrl(userInputFuture::complete);
-
-        userInputFuture.thenAccept(map -> {
-            String brokerUrl = map.get("broker");
-            if (Objects.equals(brokerUrl, "localhost")) {
-                Broker.setBrokerUrl("ssl://localhost:8883");
-            } else {
-                Broker.setBrokerUrl(brokerUrl);
-            }
-
-            String protocolString = map.get("protocol");
-
-            progressDialog = showProgressDialog();
-
-            ClientManager.init(Objects.equals(protocolString, "mqtt") ? MQTT : WEBSOCKET);
-            Intent intent = new Intent(this, ConnectionService.class);
-            this.startService(intent);
-
-            setupNextActivityButton();
-        }).exceptionally(e -> {
-            // Handle exception if the dialog was canceled
-            finish(); // Close the app
-            return null;
-        });
-    }
-
-    private void showDialogToInsertBrokerUrl(DialogCallback callback) {
+    private void showDialogToInsertBrokerUrl() {
+        Log.d(this.getClass().toString(),"showDialog");
         AlertDialog.Builder dialogBuilder = new AlertDialog.Builder(this);
         LayoutInflater inflater = this.getLayoutInflater();
         View dialogView = inflater.inflate(R.layout.dialog_input_broker_url, null);
@@ -169,11 +147,28 @@ public class MainActivity extends AppCompatActivity {
 
             ((NFCApp) getApplicationContext()).setQuickCheckout(quickCheckout.isChecked());
 
-            callback.onConfirm(map);
+            onBrockerDialogConfirm(map);
             dialog.dismiss();
         });
 
         dialog.show();
+    }
+
+    public void onBrockerDialogConfirm(Map<String, String> userInput) {
+        String brokerUrl = userInput.get("broker");
+        if (Objects.equals(brokerUrl, "localhost")) {
+            Broker.setBrokerUrl("ssl://localhost:8883");
+        } else {
+            Broker.setBrokerUrl(brokerUrl);
+        }
+
+        String protocolString = userInput.get("protocol");
+
+        progressDialog = showProgressDialog();
+
+        ClientManager.init(Objects.equals(protocolString, "mqtt") ? MQTT : WEBSOCKET);
+        Intent intent = new Intent(this, ConnectionService.class);
+        startService(intent);
     }
 
     private AlertDialog showProgressDialog() {
@@ -189,6 +184,7 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onResume() {
+        Log.d(this.getClass().toString(),"onResume");
         super.onResume();
         NfcAdapter nfcAdapter = NfcAdapter.getDefaultAdapter(this);
 
@@ -205,12 +201,19 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
+        Log.d(this.getClass().toString(),"onDestroy");
         super.onDestroy();
     }
 
+    @Override
+    protected void onPause() {
+        Log.d(this.getClass().toString(),"onPause");
+        super.onPause();
+    }
+
     private void setupNextActivityButton() {
-        Button healthCardButton = findViewById(R.id.continue_button);
-        healthCardButton.setOnClickListener(v -> {
+        Button next = findViewById(R.id.continue_button);
+        next.setOnClickListener(v -> {
             // Logic to navigate to the next screen
             Intent intent = new Intent(MainActivity.this, PhoneInsertionActivity.class);
             startActivity(intent);
@@ -226,10 +229,6 @@ public class MainActivity extends AppCompatActivity {
                 })
                 .setCancelable(false)
                 .show();
-    }
-
-    public interface DialogCallback {
-        void onConfirm(Map<String, String> userInput);
     }
 }
 
