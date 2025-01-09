@@ -6,21 +6,20 @@ public class ClientManager {
     private static ClientManager instance;
     private final Client client;
 
-    public ClientManager(Client client) {
+    private ClientManager(Client client) {
         this.client = client;
     }
 
     public static void init(ClientProtocol protocol) {
-        // be aware of that this is not save for multi-threading
-        if (instance == null) {
-            Client client = switch (protocol) {
-                case MQTT -> new MqttClient();
-                case WEBSOCKET -> new WebSocketClient();
-            };
-            instance = new ClientManager(client);
-        } else {
-            throw new RuntimeException("Singleton can't be initialized multiple times.");
+        if (instance != null) {
+            // to some cleanup
+            instance.disconnect();
         }
+        Client client = switch (protocol) {
+            case MQTT -> new MqttClient();
+            case WEBSOCKET -> new WebSocketClient();
+        };
+        instance = new ClientManager(client);
     }
 
     public static ClientManager getInstance() {
