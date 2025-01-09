@@ -5,6 +5,7 @@ import static health.medunited.nfcapp_android.activities.util.ActivityBehaviourU
 
 import android.annotation.SuppressLint;
 import android.os.Bundle;
+import android.view.Window;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -31,6 +32,7 @@ public class WebviewActivity extends AppCompatActivity {
         EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);
 
+        supportRequestWindowFeature(Window.FEATURE_NO_TITLE);
         ActivityWebshopBinding binding = ActivityWebshopBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
 
