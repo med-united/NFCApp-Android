@@ -2,21 +2,15 @@ package health.medunited.nfcapp_android.activities;
 
 import static health.medunited.nfcapp_android.activities.util.ActivityBehaviourUtils.defaultBackButtonBehaviour;
 
-import android.Manifest;
-import android.content.Context;
 import android.content.Intent;
-import android.content.pm.PackageManager;
 import android.os.Bundle;
-import android.telephony.TelephonyManager;
 import android.text.Editable;
 import android.view.Window;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
 
-import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.app.ActivityCompat;
 
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 
@@ -47,6 +41,7 @@ public class PhoneInsertionActivity extends AppCompatActivity {
         if (phoneNumber != null) {
             phoneNumberInput.setText(phoneNumber);
         } else {
+            /*
             if (ActivityCompat.checkSelfPermission(this, Manifest.permission.READ_SMS) != PackageManager.PERMISSION_GRANTED &&
                     ActivityCompat.checkSelfPermission(this, Manifest.permission.READ_PHONE_NUMBERS) != PackageManager.PERMISSION_GRANTED &&
                     ActivityCompat.checkSelfPermission(this, Manifest.permission.READ_PHONE_STATE) != PackageManager.PERMISSION_GRANTED) {
@@ -61,6 +56,7 @@ public class PhoneInsertionActivity extends AppCompatActivity {
                     phoneNumberInput.setText(phoneNumber);
                 }
             }
+            */
         }
 
         Button continueButton = findViewById(R.id.continue_button);
@@ -158,6 +154,7 @@ public class PhoneInsertionActivity extends AppCompatActivity {
         clientManager.publish(smsCodeRequestMessage);
     }
 
+    /*
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
                                            @NonNull int[] grantResults) {
@@ -168,7 +165,9 @@ public class PhoneInsertionActivity extends AppCompatActivity {
             phoneNumberInput.setText(phoneNumber);
         }
     }
+     */
 
+    /*
     private String getPhoneNumber() {
         if (ActivityCompat.checkSelfPermission(this, Manifest.permission.READ_SMS) != PackageManager.PERMISSION_GRANTED
                 && ActivityCompat.checkSelfPermission(this, Manifest.permission.READ_PHONE_NUMBERS) != PackageManager.PERMISSION_GRANTED
@@ -178,4 +177,5 @@ public class PhoneInsertionActivity extends AppCompatActivity {
         TelephonyManager tMgr = (TelephonyManager) this.getSystemService(Context.TELEPHONY_SERVICE);
         return tMgr.getLine1Number();
     }
+     */
 }
