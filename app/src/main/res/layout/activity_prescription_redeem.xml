@@ -14,8 +14,8 @@
         android:layout_marginHorizontal="10dp">
 
         <Button
+            style="@style/Widget.Material3.Button.TextButton.Icon"
             android:id="@+id/back_button"
-            style="@style/Widget.MaterialComponents.Button.TextButton.Dialog"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:paddingStart="0dp"
@@ -69,6 +69,7 @@
             tools:listitem="@layout/item_prescription_card" />
 
         <Button
+            style="@style/Widget.Material3.Button.IconButton.Filled"
             android:id="@+id/add_to_basket"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -78,7 +79,7 @@
             android:paddingHorizontal="20dp"
             android:paddingVertical="10dp"
             android:text="@string/zum_warenkorb_hinzuf_gen"
-            android:textSize="16sp" />
+            android:textSize="20sp" />
 
     </LinearLayout>
 </LinearLayout>

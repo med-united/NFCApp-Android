@@ -8,12 +8,13 @@ import android.nfc.NfcAdapter;
 import android.os.Bundle;
 import android.text.Editable;
 import android.view.KeyEvent;
-import android.view.Window;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.EditText;
 
 import androidx.appcompat.app.AppCompatActivity;
+
+import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,16 +30,15 @@ public class CanInsertionActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        supportRequestWindowFeature(Window.FEATURE_NO_TITLE);
         setContentView(R.layout.activity_can_insert);
 
         digits.clear();
-        digits.add(findViewById(R.id.digit1));
-        digits.add(findViewById(R.id.digit2));
-        digits.add(findViewById(R.id.digit3));
-        digits.add(findViewById(R.id.digit4));
-        digits.add(findViewById(R.id.digit5));
-        digits.add(findViewById(R.id.digit6));
+        digits.add(((TextInputLayout) findViewById(R.id.digit1)).getEditText());
+        digits.add(((TextInputLayout) findViewById(R.id.digit2)).getEditText());
+        digits.add(((TextInputLayout) findViewById(R.id.digit3)).getEditText());
+        digits.add(((TextInputLayout) findViewById(R.id.digit4)).getEditText());
+        digits.add(((TextInputLayout) findViewById(R.id.digit5)).getEditText());
+        digits.add(((TextInputLayout) findViewById(R.id.digit6)).getEditText());
 
         setupTextWatchers();
 
@@ -127,10 +127,5 @@ public class CanInsertionActivity extends AppCompatActivity {
                 .map(digit -> !digit.getText().toString().isBlank())
                 .reduce(true, (a, b) -> a && b);
         continueButton.setEnabled(digitsEntered);
-    }
-
-    private boolean isDigitEntered(EditText editText) {
-        String digit = editText.getText().toString().trim();
-        return !digit.isEmpty();
     }
 }

@@ -1,3 +1,4 @@
+
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -14,8 +15,8 @@
         android:orientation="horizontal">
 
         <Button
+            style="@style/Widget.Material3.Button.TextButton.Icon"
             android:id="@+id/back_button"
-            style="@style/Widget.MaterialComponents.Button.TextButton.Dialog"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:paddingStart="0dp"
@@ -67,21 +68,27 @@
             android:textAlignment="textStart"
             android:textAppearance="@style/TextAppearance.AppCompat.Subhead" />
 
-        <EditText
+        <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/phone_number"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
             android:layout_marginTop="20dp"
-            android:autofillHints="phone"
-            android:ems="10"
             android:gravity="center"
-            android:hint="Telefonnummer"
-            android:inputType="phone"
-            android:text=""
-            android:textSize="24sp" />
+            android:hint="Telefonnummer">
+            <com.google.android.material.textfield.TextInputEditText
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="phone"
+                android:autofillHints="phone"
+                android:text=""
+                android:ems="10"
+                android:maxLines="1"
+                android:textSize="20sp"/>
+        </com.google.android.material.textfield.TextInputLayout>
 
         <Button
+            style="@style/Widget.Material3.Button.IconButton.Filled"
             android:id="@+id/continue_button"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -90,6 +97,6 @@
             android:paddingHorizontal="20dp"
             android:paddingVertical="10dp"
             android:text="SMS Anfragen"
-            android:textSize="18sp" />
+            android:textSize="20sp" />
     </LinearLayout>
 </LinearLayout>

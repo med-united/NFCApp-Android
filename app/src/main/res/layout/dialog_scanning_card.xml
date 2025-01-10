@@ -43,15 +43,17 @@
         style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:max="27" />
+        android:max="20" />
 
     <Button
+        style="@style/Widget.Material3.Button.IconButton.Filled"
         android:id="@+id/button_cancel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal"
-        style="@style/Widget.MaterialComponents.Button.TextButton.Dialog"
         android:layout_margin="20dp"
+        android:paddingHorizontal="20dp"
+        android:paddingVertical="10dp"
         android:text="@string/abbrechen"
-        android:textSize="14sp" />
+        android:textSize="20sp" />
 </LinearLayout>

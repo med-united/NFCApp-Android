@@ -15,7 +15,6 @@ import android.text.method.ScrollingMovementMethod;
 import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.view.Window;
 import android.widget.AdapterView;
 import android.widget.Button;
 import android.widget.EditText;
@@ -34,7 +33,6 @@ import org.slf4j.impl.HandroidLoggerAdapter;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.CompletableFuture;
 
 import health.medunited.nfcapp_android.BuildConfig;
 import health.medunited.nfcapp_android.NFCApp;
@@ -78,14 +76,13 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        Log.d(this.getClass().toString(),"onCreate");
+        Log.d(this.getClass().toString(), "onCreate");
         super.onCreate(savedInstanceState);
-        supportRequestWindowFeature(Window.FEATURE_NO_TITLE);
         Thread.setDefaultUncaughtExceptionHandler(new GlobalExceptionHandler());
 
         setContentView(R.layout.activity_main);
 
-        TextView text = (TextView) findViewById(R.id.subtitle);
+        TextView text = findViewById(R.id.subtitle);
         text.setText(
                 Html.fromHtml(getString(R.string.welcome_description), 0));
         text.setMovementMethod(new ScrollingMovementMethod());
@@ -95,7 +92,7 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void showDialogToInsertBrokerUrl() {
-        Log.d(this.getClass().toString(),"showDialog");
+        Log.d(this.getClass().toString(), "showDialog");
         AlertDialog.Builder dialogBuilder = new AlertDialog.Builder(this);
         LayoutInflater inflater = this.getLayoutInflater();
         View dialogView = inflater.inflate(R.layout.dialog_input_broker_url, null);
@@ -184,7 +181,7 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onResume() {
-        Log.d(this.getClass().toString(),"onResume");
+        Log.d(this.getClass().toString(), "onResume");
         super.onResume();
         NfcAdapter nfcAdapter = NfcAdapter.getDefaultAdapter(this);
 
@@ -201,13 +198,13 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
-        Log.d(this.getClass().toString(),"onDestroy");
+        Log.d(this.getClass().toString(), "onDestroy");
         super.onDestroy();
     }
 
     @Override
     protected void onPause() {
-        Log.d(this.getClass().toString(),"onPause");
+        Log.d(this.getClass().toString(), "onPause");
         super.onPause();
     }
 

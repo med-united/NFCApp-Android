@@ -5,7 +5,6 @@ import static health.medunited.nfcapp_android.activities.util.ActivityBehaviourU
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
-import android.view.Window;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
@@ -13,6 +12,7 @@ import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.bottomsheet.BottomSheetDialog;
+import com.google.android.material.textfield.TextInputLayout;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -33,10 +33,10 @@ public class PhoneInsertionActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        supportRequestWindowFeature(Window.FEATURE_NO_TITLE);
         setContentView(R.layout.activity_phone_insert);
 
-        EditText phoneNumberInput = findViewById(R.id.phone_number);
+        EditText phoneNumberInput = ((TextInputLayout) findViewById(R.id.phone_number)).getEditText();
+        assert phoneNumberInput != null;
         String phoneNumber = ((NFCApp) getApplication()).getPhoneNumber();
         if (phoneNumber != null) {
             phoneNumberInput.setText(phoneNumber);
@@ -109,7 +109,7 @@ public class PhoneInsertionActivity extends AppCompatActivity {
         dialogInputSmsCode.show();
         confirmButton.setEnabled(false);
 
-        TextView sms_code = dialogInputSmsCode.findViewById(R.id.sms_code);
+        TextView sms_code = ((TextInputLayout) dialogInputSmsCode.findViewById(R.id.sms_code)).getEditText();
         assert sms_code != null;
         sms_code.addTextChangedListener(new IgnoringTextWatcher() {
             @Override
@@ -125,7 +125,8 @@ public class PhoneInsertionActivity extends AppCompatActivity {
                 verifySmsCode(smsCode);
 
                 // save valid phone number future runs
-                EditText phoneNumberInput = findViewById(R.id.phone_number);
+                EditText phoneNumberInput = ((TextInputLayout) findViewById(R.id.phone_number)).getEditText();
+                assert phoneNumberInput != null;
                 String phoneNumberString = phoneNumberInput.getText().toString();
                 ((NFCApp) getApplication()).setPhoneNumber(phoneNumberString);
 

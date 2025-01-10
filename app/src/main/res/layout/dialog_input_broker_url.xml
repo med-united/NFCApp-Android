@@ -69,11 +69,13 @@
         android:text="Bei Auswahl des Quick-Checkout wird eine reduzierte Version des Check-Outs angezeigt." />
 
     <com.google.android.material.button.MaterialButton
+        style="@style/Widget.Material3.Button.IconButton.Filled"
         android:id="@+id/button_confirm"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
         android:paddingHorizontal="20dp"
         android:paddingVertical="10dp"
-        android:text="@string/ok" />
+        android:text="@string/ok"
+        android:textSize="18sp" />
 </LinearLayout>

@@ -14,8 +14,8 @@
         android:orientation="horizontal">
 
         <Button
+            style="@style/Widget.Material3.Button.TextButton.Icon"
             android:id="@+id/back_button"
-            style="@style/Widget.MaterialComponents.Button.TextButton.Dialog"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:paddingStart="0dp"
@@ -71,99 +71,121 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="68dp"
+            android:layout_height="wrap_content"
             android:orientation="horizontal">
 
-            <Space
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_weight="1" />
-
-            <EditText
+            <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/digit1"
                 android:layout_width="48dp"
-                android:layout_height="55dp"
-                android:gravity="center"
-                android:inputType="number"
-                android:maxLength="1" />
+                android:layout_height="wrap_content"
+                android:gravity="center">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="number"
+                    android:maxLength="1"
+                    android:importantForAutofill="no"
+                    android:textSize="20sp" />
+            </com.google.android.material.textfield.TextInputLayout>
 
             <Space
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_weight="1" />
 
-            <EditText
+            <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/digit2"
                 android:layout_width="48dp"
-                android:layout_height="55dp"
-                android:gravity="center"
-                android:importantForAutofill="no"
-                android:inputType="number"
-                android:maxLength="1" />
+                android:layout_height="wrap_content"
+                android:gravity="center">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="number"
+                    android:maxLength="1"
+                    android:importantForAutofill="no"
+                    android:textSize="20sp" />
+            </com.google.android.material.textfield.TextInputLayout>
 
             <Space
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_weight="1" />
 
-            <EditText
+            <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/digit3"
                 android:layout_width="48dp"
-                android:layout_height="55dp"
-                android:gravity="center"
-                android:importantForAutofill="no"
-                android:inputType="number"
-                android:maxLength="1" />
+                android:layout_height="wrap_content"
+                android:gravity="center">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="number"
+                    android:maxLength="1"
+                    android:importantForAutofill="no"
+                    android:textSize="20sp" />
+            </com.google.android.material.textfield.TextInputLayout>
 
             <Space
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_weight="1" />
 
-            <EditText
+            <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/digit4"
                 android:layout_width="48dp"
-                android:layout_height="55dp"
-                android:gravity="center"
-                android:importantForAutofill="no"
-                android:inputType="number"
-                android:maxLength="1" />
+                android:layout_height="wrap_content"
+                android:gravity="center">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="number"
+                    android:maxLength="1"
+                    android:importantForAutofill="no"
+                    android:textSize="20sp" />
+            </com.google.android.material.textfield.TextInputLayout>
 
             <Space
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_weight="1" />
 
-            <EditText
+            <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/digit5"
                 android:layout_width="48dp"
-                android:layout_height="55dp"
-                android:gravity="center"
-                android:importantForAutofill="no"
-                android:inputType="number"
-                android:maxLength="1" />
+                android:layout_height="wrap_content"
+                android:gravity="center">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="number"
+                    android:maxLength="1"
+                    android:importantForAutofill="no"
+                    android:textSize="20sp" />
+            </com.google.android.material.textfield.TextInputLayout>
 
             <Space
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_weight="1" />
 
-            <EditText
+            <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/digit6"
                 android:layout_width="48dp"
-                android:layout_height="55dp"
-                android:gravity="center"
-                android:importantForAutofill="no"
-                android:inputType="number"
-                android:maxLength="1" />
-
-            <Space
-                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1" />
+                android:gravity="center">
+                <com.google.android.material.textfield.TextInputEditText
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="number"
+                    android:maxLength="1"
+                    android:importantForAutofill="no"
+                    android:textSize="20sp" />
+            </com.google.android.material.textfield.TextInputLayout>
         </LinearLayout>
 
         <Button
+            style="@style/Widget.Material3.Button.IconButton.Filled"
             android:id="@+id/continue_button"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -172,7 +194,7 @@
             android:paddingHorizontal="20dp"
             android:paddingVertical="10dp"
             android:text="@string/can_insert_continue_button"
-            android:textSize="18sp" />
+            android:textSize="20sp" />
 
     </LinearLayout>
 </LinearLayout>

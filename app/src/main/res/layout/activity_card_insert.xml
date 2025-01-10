@@ -14,8 +14,8 @@
         android:orientation="horizontal">
 
         <Button
+            style="@style/Widget.Material3.Button.TextButton.Icon"
             android:id="@+id/back_button"
-            style="@style/Widget.MaterialComponents.Button.TextButton.Dialog"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:paddingStart="0dp"
@@ -69,6 +69,7 @@
             android:textAppearance="@style/TextAppearance.AppCompat.Subhead" />
 
         <Button
+            style="@style/Widget.Material3.Button.IconButton.Filled"
             android:id="@+id/continue_button"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -77,6 +78,6 @@
             android:paddingHorizontal="20dp"
             android:paddingVertical="10dp"
             android:text="@string/card_insert_continue_button"
-            android:textSize="18sp" />
+            android:textSize="20sp" />
     </LinearLayout>
 </LinearLayout>
