@@ -11,6 +11,7 @@ import org.json.JSONObject;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.security.cert.X509Certificate;
+import java.util.Set;
 import java.util.UUID;
 
 import javax.net.ssl.SSLContext;
@@ -24,6 +25,10 @@ import health.medunited.nfcapp_android.egk.CardCommandHandler;
 public class WebSocketClient implements Client {
 
     private final String cardSessionId = UUID.randomUUID().toString();
+    private static final Set<String> PROCESSABLE_TYPES_OF_MESSAGES = Set.of(
+            "sendAPDU",
+            "eRezeptTokensFromAVS", "eRezeptBundlesFromAVS",
+            "receiveTasklistError", "genericErrorMessage");
     dev.gustavoavila.websocketclient.WebSocketClient webSocketClient;
     private CallbackHandler callback;
     private String correlationId;
@@ -106,15 +111,11 @@ public class WebSocketClient implements Client {
                         }
                     }
                     String type = firstMessage.getString("type");
-
-                    if (!(type.equals("sendAPDU") ||
-                            type.equals("eRezeptTokensFromAVS") ||
-                            type.equals("eRezeptBundlesFromAVS") ||
-                            type.equals("receiveTasklistError"))) {
+                    if (!PROCESSABLE_TYPES_OF_MESSAGES.contains(type)) {
                         return;
                     }
-                    byte[] messagePayload;
 
+                    byte[] messagePayload;
                     String payload = firstMessage.getString("payload");
                     String payloadDecoded = new String(DatatypeConverter.parseBase64Binary(payload));
                     JSONObject payloadJson = new JSONObject(payloadDecoded);
@@ -123,6 +124,8 @@ public class WebSocketClient implements Client {
                                 payloadJson.toString().getBytes();
                         case "receiveTasklistError" ->
                                 payloadJson.getString("errormessage").getBytes();
+                        case "genericErrorMessage" ->
+                                payloadJson.getString("error").getBytes();
                         default -> {
                             String apdu = payloadJson.getString("apdu");
                             yield DatatypeConverter.parseBase64Binary(apdu);

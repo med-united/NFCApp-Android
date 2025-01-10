@@ -105,26 +105,36 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
 
         byte[] payload = message.getPayload();
 
-        if (type != null && type.equals("eRezeptTokensFromAVS")) {
-            Log.d("Card", "Message:" + type);
-            runOnUiThread(() -> new FetchPrescriptions(this, type, payload).execute());
-            messageCount = 0;
-        } else if (type != null && type.equals("eRezeptBundlesFromAVS")) {
-            Log.d("Card", "Message:" + type);
-            runOnUiThread(() -> new FetchPrescriptions(this, type, payload).execute());
-        } else if (type != null && type.equals("receiveTasklistError")) {
-            Log.d("Card", "Message:" + type + ", payload:" + new String(payload));
-            // TODO show proper error message to user
-            // cases: "The certificate is not valid"
-            // - using a production environment 'PU' eHC on reference environment 'RU'
-            bottomSheetDialog.dismiss();
-            finishAndRemoveTask();
-            ClientManager.getInstance().sendCardRemovedEvent(DeviceUtils.getDeviceId(this));
-        } else {
-            IResponseApdu iResponseApdu = CardCommandHandler.sendCommand(payload);
-            sendCardResponseEvent(deviceId, iResponseApdu);
+        switch (type) {
+            case "eRezeptTokensFromAVS":
+                Log.d("Card", "Message:" + type);
+                runOnUiThread(() -> new FetchPrescriptions(this, type, payload).execute());
+                messageCount = 0; // supposed to be the first one
+                break;
+            case "eRezeptBundlesFromAVS":
+                Log.d("Card", "Message:" + type);
+                runOnUiThread(() -> new FetchPrescriptions(this, type, payload).execute());
+                break;
+            case "receiveTasklistError":
+                Log.e("Card", "Message:" + type + ", payload:" + new String(payload));
+                // cases: "The certificate is not valid"
+                // - using a production environment 'PU' eHC on reference environment 'RU'
+                // cases: Infrastructure issues - Error on https://erp-ref.zentral.erp.splitdns.ti-dienste.de ...
+                setStatusText("Störung beim Lesen der Daten vom Server.");
+                ClientManager.getInstance().sendCardRemovedEvent(DeviceUtils.getDeviceId(this));
+                break;
+            case "genericErrorMessage":
+                Log.e("Card", "Message:" + type + ", payload:" + new String(payload));
+                // cases: 610|WARNING|Operation RegisterEGK not allowed in AnonymousState.
+                // - If you
+                // previously started a card session by sending a confirm SMS code request, wait for the session to time out and retry the operation by passing a different session id if you want to use the same phone number.
+                setStatusText("Es ist ein Fehler aufgetreten. Bitte nochmals versuchen");
+                ClientManager.getInstance().sendCardRemovedEvent(DeviceUtils.getDeviceId(this));
+                break;
+            default:
+                IResponseApdu iResponseApdu = CardCommandHandler.sendCommand(payload);
+                sendCardResponseEvent(deviceId, iResponseApdu);
         }
-
     }
 
     public void sendCardRemovedEvent(String deviceId) throws MqttException {
