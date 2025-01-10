@@ -184,13 +184,12 @@ public class MainActivity extends AppCompatActivity {
         Log.d(this.getClass().toString(), "onResume");
         super.onResume();
         NfcAdapter nfcAdapter = NfcAdapter.getDefaultAdapter(this);
-
-        if (!nfcAdapter.isEnabled()) {
+        if (nfcAdapter == null || !nfcAdapter.isEnabled()) {
             showNfcNotEnabledDialog();
         }
-
-        nfcAdapter.disableReaderMode(this);
-
+        if (nfcAdapter != null) {
+            nfcAdapter.disableReaderMode(this);
+        }
         IntentFilter filter = new IntentFilter(AbstractService.CONNECTION_STATUS_ACTION);
         registerReceiver(connectionStatusReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
     }
