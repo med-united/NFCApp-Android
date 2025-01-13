@@ -85,7 +85,7 @@ public class PrescriptionAdapter extends RecyclerView.Adapter<PrescriptionAdapte
 
             DateTimeFormatter formatter = DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM);
             LocalDate expiryDate = prescription.getExpiryDate();
-            if (expiryDate != null && !LocalDate.now().isAfter(expiryDate)) {
+            if (expiryDate != null && LocalDate.now().isAfter(expiryDate)) {
                 listener.setSelect(prescription, false);
                 checkmark.setVisibility(View.INVISIBLE);
                 hint.setText("Verordnung seit " + expiryDate.format(formatter) + " nicht mehr einlösbar.");
@@ -94,7 +94,7 @@ public class PrescriptionAdapter extends RecyclerView.Adapter<PrescriptionAdapte
                 listener.setSelect(prescription, true);
                 LocalDate acceptDate = prescription.getAcceptDate();
                 if (acceptDate != null && LocalDate.now().isAfter(acceptDate)) {
-                    hint.setText("Verordnung voraussichtlich seit " + expiryDate.format(formatter) + " nicht mehr von der Krankenkasse akzeptiert.");
+                    hint.setText("Verordnung möglicherweise seit " + acceptDate.format(formatter) + " nicht mehr von der Krankenkasse akzeptiert.");
                     hint.setVisibility(View.VISIBLE);
                 } else {
                     hint.setVisibility(View.INVISIBLE);
