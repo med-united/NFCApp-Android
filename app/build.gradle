@@ -65,7 +65,7 @@ dependencies {
     implementation files('libs/asn1-runtime.jar')
     implementation 'com.github.codemonstur:simplexml:3.2.0'
 
-    def eventbus_version = '3.1.1'
+    def eventbus_version = '3.3.1'
     implementation "org.greenrobot:eventbus:$eventbus_version"
     annotationProcessor "org.greenrobot:eventbus-annotation-processor:$eventbus_version"
 
