@@ -4,6 +4,7 @@ import static health.medunited.nfcapp_android.activities.util.ActivityBehaviourU
 
 import android.content.Intent;
 import android.nfc.NfcAdapter;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -247,6 +248,9 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
         bottomSheetDialog.dismiss();
         Intent intent = new Intent(this, PrescriptionRedeemActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            intent.setPackage(PrescriptionRedeemActivity.class.getPackageName());
+        }
         startActivity(intent);
     }
 }

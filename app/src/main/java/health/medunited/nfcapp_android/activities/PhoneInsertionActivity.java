@@ -3,6 +3,7 @@ package health.medunited.nfcapp_android.activities;
 import static health.medunited.nfcapp_android.activities.util.ActivityBehaviourUtils.defaultBackButtonBehaviour;
 
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.Editable;
 import android.widget.Button;
@@ -132,6 +133,9 @@ public class PhoneInsertionActivity extends AppCompatActivity {
 
                 // Start the CanInsertionActivity
                 Intent intent = new Intent(PhoneInsertionActivity.this, CanInsertionActivity.class);
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                    intent.setPackage(CanInsertionActivity.class.getPackageName());
+                }
                 startActivity(intent);
             } catch (JSONException ex) {
                 throw new RuntimeException(ex);

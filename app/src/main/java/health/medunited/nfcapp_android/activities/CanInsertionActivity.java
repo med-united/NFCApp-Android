@@ -4,6 +4,7 @@ import static health.medunited.nfcapp_android.activities.util.ActivityBehaviourU
 
 import android.content.Intent;
 import android.nfc.NfcAdapter;
+import android.os.Build;
 import android.os.Bundle;
 import android.text.Editable;
 import android.view.KeyEvent;
@@ -41,6 +42,9 @@ public class CanInsertionActivity extends AppCompatActivity {
             String cardAccessNumber = digitsInput.getText();
             ((NFCApp) getApplication()).setCardAccessNumber(cardAccessNumber);
             Intent intent = new Intent(CanInsertionActivity.this, CardInsertionActivity.class);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                intent.setPackage(CardInsertionActivity.class.getPackageName());
+            }
             startActivity(intent);
         });
 

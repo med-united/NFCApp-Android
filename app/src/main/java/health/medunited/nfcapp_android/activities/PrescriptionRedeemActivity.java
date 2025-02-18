@@ -4,6 +4,7 @@ import static health.medunited.nfcapp_android.activities.util.ActivityBehaviourU
 
 import android.content.Intent;
 import android.nfc.NfcAdapter;
+import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.TextView;
@@ -68,6 +69,9 @@ public class PrescriptionRedeemActivity extends AppCompatActivity
         addToBasketButton.setEnabled(!selectedPrescriptions.isEmpty());
         addToBasketButton.setOnClickListener(v -> {
             Intent intent = new Intent(PrescriptionRedeemActivity.this, WebviewActivity.class);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                intent.setPackage(WebviewActivity.class.getPackageName());
+            }
             ArrayList<String> prescriptionUrls = selectedPrescriptions.stream()
                     .map(Prescription::getTaskUrl)
                     .collect(Collectors.toCollection(ArrayList<String>::new));

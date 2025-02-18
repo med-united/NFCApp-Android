@@ -212,6 +212,9 @@ public class MainActivity extends AppCompatActivity {
         next.setOnClickListener(v -> {
             // Logic to navigate to the next screen
             Intent intent = new Intent(MainActivity.this, PhoneInsertionActivity.class);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                intent.setPackage(PhoneInsertionActivity.class.getPackageName());
+            }
             startActivity(intent);
         });
     }
