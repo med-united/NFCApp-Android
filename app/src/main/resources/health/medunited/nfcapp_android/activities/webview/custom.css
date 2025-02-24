@@ -1,4 +1,9 @@
-#content input, #content button, #content a.links, #content a.buttonLinks, #content label {
+#content input,
+#content button,
+#content select,
+#content a.links,
+#content a.buttonLinks,
+#content label {
   zoom: 150% !important;
 }
 
@@ -11,12 +16,38 @@
   zoom: 130% !important;
 }
 
-#quickAddToCart, div.buttonsDown, #sbtnCheckout1, #stepsToBuyHistory {
+.currentView_quickAnonCustSetting #header > * :not(.logo),
+.currentView_quickAnonCheckoutPayment #header > * :not(.logo),
+.currentView_quickAnonCheckoutSubmit #header > * :not(.logo),
+.currentView_ordercomplete #header > * :not(.logo),
+#quickAddToCart,
+#sbtnCheckout1,
+#stepsToBuyHistory,
+#productPromoGutschineDisplay,
+#cartSlider,
+#customSkyBanner, #customSkyBannerLeft,
+aside#aside-dr,
+aside#aside-st div.flexibleLeftContent,
+div.buttonsDown,
+footer#footer div.text,
+#quickCheckoutStepThree dl.paymentType:nth-child(5),
+#quickCheckoutStepThree dl.paymentType:nth-child(6)
+{
   display: none;
   visibility: hidden !important;
 }
 
-.tableShoppingListItems h3, .tableShoppingListItems dd, .tableShoppingListItems dt {
+.currentView_quickAnonCustSetting #header::before,
+.currentView_quickAnonCheckoutPayment #header::before,
+.currentView_quickAnonCheckoutSubmit #header::before,
+.currentView_ordercomplete #header::before
+{
+  background-color: white;
+}
+
+.tableShoppingListItems h3,
+.tableShoppingListItems dd,
+.tableShoppingListItems dt {
   font-size: 130% !important;
 }
 
