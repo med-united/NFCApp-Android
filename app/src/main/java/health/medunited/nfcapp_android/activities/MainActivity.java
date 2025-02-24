@@ -58,13 +58,17 @@ public class MainActivity extends AppCompatActivity {
             if (AbstractService.CONNECTION_STATUS_ACTION.equals(intent.getAction())) {
                 boolean isConnected = intent.getBooleanExtra(AbstractService.CONNECTION_STATUS_EXTRA, false);
                 if (isConnected) {
-                    Toast.makeText(MainActivity.this, "Verbindung erfolgreich", Toast.LENGTH_SHORT).show();
+                    if (BuildConfig.BUILD_TYPE == "debug") {
+                        Toast.makeText(MainActivity.this, "Verbindung erfolgreich", Toast.LENGTH_SHORT).show();
+                    }
                     // Connection success, dismiss the progress dialog
                     if (progressDialog != null && progressDialog.isShowing()) {
                         progressDialog.dismiss();
                     }
                 } else {
-                    Toast.makeText(MainActivity.this, "Verbindung fehlgeschlagen", Toast.LENGTH_SHORT).show();
+                    if (BuildConfig.BUILD_TYPE == "debug") {
+                        Toast.makeText(MainActivity.this, "Verbindung fehlgeschlagen", Toast.LENGTH_SHORT).show();
+                    }
                     if (progressDialog != null && progressDialog.isShowing()) {
                         progressDialog.dismiss();
                         showDialogToInsertBrokerUrl();
