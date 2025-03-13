@@ -70,7 +70,7 @@ public class PrescriptionRedeemActivity extends AppCompatActivity
         addToBasketButton.setOnClickListener(v -> {
             Intent intent = new Intent(PrescriptionRedeemActivity.this, WebviewActivity.class);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                intent.setPackage(WebviewActivity.class.getPackageName());
+                intent.setPackage(getApplicationContext().getPackageName());
             }
             ArrayList<String> prescriptionUrls = selectedPrescriptions.stream()
                     .map(Prescription::getTaskUrl)

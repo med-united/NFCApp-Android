@@ -134,7 +134,7 @@ public class PhoneInsertionActivity extends AppCompatActivity {
                 // Start the CanInsertionActivity
                 Intent intent = new Intent(PhoneInsertionActivity.this, CanInsertionActivity.class);
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                    intent.setPackage(CanInsertionActivity.class.getPackageName());
+                    intent.setPackage(getApplicationContext().getPackageName());
                 }
                 startActivity(intent);
             } catch (JSONException ex) {

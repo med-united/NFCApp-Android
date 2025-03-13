@@ -249,7 +249,7 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
         Intent intent = new Intent(this, PrescriptionRedeemActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            intent.setPackage(PrescriptionRedeemActivity.class.getPackageName());
+            intent.setPackage(getApplicationContext().getPackageName());
         }
         startActivity(intent);
     }

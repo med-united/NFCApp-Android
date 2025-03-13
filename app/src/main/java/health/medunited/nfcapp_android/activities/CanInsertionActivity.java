@@ -43,7 +43,7 @@ public class CanInsertionActivity extends AppCompatActivity {
             ((NFCApp) getApplication()).setCardAccessNumber(cardAccessNumber);
             Intent intent = new Intent(CanInsertionActivity.this, CardInsertionActivity.class);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                intent.setPackage(CardInsertionActivity.class.getPackageName());
+                intent.setPackage(getApplicationContext().getPackageName());
             }
             startActivity(intent);
         });

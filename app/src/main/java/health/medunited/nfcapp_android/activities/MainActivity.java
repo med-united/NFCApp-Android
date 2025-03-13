@@ -145,7 +145,6 @@ public class MainActivity extends AppCompatActivity {
             map.put("protocol", protocolString);
 
             ((NFCApp) getApplicationContext()).setTestEnvironment(testEnvironment.isChecked());
-
             ((NFCApp) getApplicationContext()).setQuickCheckout(quickCheckout.isChecked());
 
             onBrockerDialogConfirm(map);
@@ -168,7 +167,9 @@ public class MainActivity extends AppCompatActivity {
         progressDialog = showProgressDialog();
 
         ClientManager.init(Objects.equals(protocolString, "mqtt") ? MQTT : WEBSOCKET);
+        // TODO change the way intent is executed
         Intent intent = new Intent(this, ConnectionService.class);
+        intent.setPackage(getApplicationContext().getPackageName());
         startService(intent);
     }
 
@@ -195,7 +196,11 @@ public class MainActivity extends AppCompatActivity {
             nfcAdapter.disableReaderMode(this);
         }
         IntentFilter filter = new IntentFilter(AbstractService.CONNECTION_STATUS_ACTION);
-        registerReceiver(connectionStatusReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(connectionStatusReceiver, filter, Context.RECEIVER_EXPORTED);
+        } else {
+            registerReceiver(connectionStatusReceiver, filter);
+        }
     }
 
 
@@ -217,7 +222,7 @@ public class MainActivity extends AppCompatActivity {
             // Logic to navigate to the next screen
             Intent intent = new Intent(MainActivity.this, PhoneInsertionActivity.class);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                intent.setPackage(PhoneInsertionActivity.class.getPackageName());
+                intent.setPackage(getApplicationContext().getPackageName());
             }
             startActivity(intent);
         });
