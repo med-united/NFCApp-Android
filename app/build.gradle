@@ -4,13 +4,13 @@ plugins {
 
 android {
     namespace 'health.medunited.nfcapp_android'
-    compileSdk 34
+    compileSdk 35
 
     defaultConfig {
         applicationId 'apotal.nfcapp_android'
         // https://developer.android.com/guide/topics/manifest/uses-sdk-element#ApiLevels
         minSdk 26 // Android 8.0 "O"
-        targetSdk 34 // Android 14 "UPSIDE_DOWN_CAKE"
+        targetSdk 35 // Android 14 "UPSIDE_DOWN_CAKE"
 
         versionCode 7
         versionName "0.7"
