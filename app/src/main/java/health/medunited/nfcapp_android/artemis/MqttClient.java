@@ -24,23 +24,24 @@ import javax.net.ssl.SSLSocketFactory;
 import javax.xml.bind.DatatypeConverter;
 
 import health.medunited.nfcapp_android.R;
-import health.medunited.nfcapp_android.util.DeviceUtils;
 
 public class MqttClient implements Client {
     private static final Logger log = Logger.getLogger(MqttClient.class.getName());
 
     static ObjectMapper objectMapper = new ObjectMapper();
-
+    private final String deviceId;
     private org.eclipse.paho.client.mqttv3.MqttClient client;
+
+    public MqttClient(String deviceId) {
+        this.deviceId = deviceId;
+    }
 
     @Override
     public void connect(Context context, ConnectionListener connectionListener) {
-// Early return if client is already connected
+        // Early return if client is already connected
         if (client != null && client.isConnected()) {
             return;
         }
-        String deviceId = DeviceUtils.getDeviceId(context);
-
         try {
             client = new org.eclipse.paho.client.mqttv3.MqttClient(Broker.getBrokerUrl(), deviceId, new MemoryPersistence());
 
@@ -153,8 +154,8 @@ public class MqttClient implements Client {
     private void publish(String topic, MqttMessage message, boolean retry) throws MqttException {
         try {
             client.publish(topic, message);
-        } catch(MqttException e) {
-            if(e.getReasonCode() == 32104 && retry) {
+        } catch (MqttException e) {
+            if (e.getReasonCode() == 32104 && retry) {
                 client.connect();
                 publish(topic, message, false);
             }
@@ -162,7 +163,7 @@ public class MqttClient implements Client {
         }
     }
 
-    public void sendFUMessage(String deviceId)  {
+    public void sendFUMessage(String deviceId) {
         CardTerminalMessage deviceMessage = new CardTerminalMessage();
         deviceMessage.setDeviceId(deviceId);
         deviceMessage.setMessage(constructFUMessage());

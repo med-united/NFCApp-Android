@@ -166,7 +166,8 @@ public class MainActivity extends AppCompatActivity {
 
         progressDialog = showProgressDialog();
 
-        ClientManager.init(Objects.equals(protocolString, "mqtt") ? MQTT : WEBSOCKET);
+        String deviceId = ((NFCApp) getApplication()).getAndroidId();
+        ClientManager.init(Objects.equals(protocolString, "mqtt") ? MQTT : WEBSOCKET, deviceId);
         // TODO change the way intent is executed
         Intent intent = new Intent(this, ConnectionService.class);
         intent.setPackage(getApplicationContext().getPackageName());
@@ -233,7 +234,7 @@ public class MainActivity extends AppCompatActivity {
         builder.setMessage("NFC ist auf diesem Gerät nicht aktiviert. Möchten Sie es aktivieren, um die App verwenden zu können?")
                 .setPositiveButton("Ja", (dialog, which) -> startActivity(new Intent(android.provider.Settings.ACTION_NFC_SETTINGS)))
                 .setNegativeButton("Nein", (dialog, which) -> {
-                    finish(); // Close the application
+                    // finish(); // Close the application
                 })
                 .setCancelable(false)
                 .show();

@@ -1,5 +1,7 @@
 package health.medunited.nfcapp_android.activities;
 
+import static android.view.View.GONE;
+import static android.view.View.VISIBLE;
 import static health.medunited.nfcapp_android.activities.util.ActivityBehaviourUtils.defaultBackButtonBehaviour;
 
 import android.content.Intent;
@@ -30,6 +32,7 @@ import javax.xml.bind.DatatypeConverter;
 import de.gematik.ti.cardreader.provider.api.command.IResponseApdu;
 import de.gematik.ti.cardreader.provider.nfc.control.NfcCardChecker;
 import de.gematik.ti.cardreader.provider.nfc.entities.NfcCardReader;
+import health.medunited.nfcapp_android.BuildConfig;
 import health.medunited.nfcapp_android.NFCApp;
 import health.medunited.nfcapp_android.R;
 import health.medunited.nfcapp_android.activities.task.FetchPrescriptions;
@@ -37,10 +40,10 @@ import health.medunited.nfcapp_android.artemis.CallbackHandler;
 import health.medunited.nfcapp_android.artemis.CardTerminalMessage;
 import health.medunited.nfcapp_android.artemis.ClientManager;
 import health.medunited.nfcapp_android.egk.CardAbsentEventSubscriber;
+import health.medunited.nfcapp_android.egk.CardActivityListener;
 import health.medunited.nfcapp_android.egk.CardCommandHandler;
-import health.medunited.nfcapp_android.util.DeviceUtils;
 
-public class CardInsertionActivity extends AppCompatActivity implements CallbackHandler {
+public class CardInsertionActivity extends AppCompatActivity implements CallbackHandler, CardActivityListener {
 
     private static final Logger log = Logger.getLogger(CardInsertionActivity.class.getName());
     static int messageCount = 0;
@@ -48,6 +51,8 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
     private CardCommandHandler cardCommandHandler;
     private CardAbsentEventSubscriber cardAbsentEventSubscriber;
     private BottomSheetDialog bottomSheetDialog;
+
+    private String deviceId;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -60,8 +65,9 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
         initializeCardReader();
 
         String cardAccessNumber = ((NFCApp) getApplication()).getCardAccessNumber();
-        cardCommandHandler = new CardCommandHandler(cardAccessNumber, this);
-        cardAbsentEventSubscriber = new CardAbsentEventSubscriber(this);
+        deviceId = ((NFCApp) getApplication()).getAndroidId();
+        cardCommandHandler = new CardCommandHandler(cardAccessNumber, deviceId, this);
+        cardAbsentEventSubscriber = new CardAbsentEventSubscriber(this, deviceId);
 
         defaultBackButtonBehaviour(this);
     }
@@ -82,7 +88,7 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
     public void onConnectionLost() {
         setStatusText("Fehler mit Serververbindung");
         try {
-            sendCardRemovedEvent(DeviceUtils.getDeviceId(this));
+            sendCardRemovedEvent(deviceId);
         } catch (MqttException e) {
             e.printStackTrace();
         }
@@ -90,7 +96,7 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
 
     @Override
     public void onMessageArrived(String topic, String type, MqttMessage message) {
-        handleCardResponseMessage(DeviceUtils.getDeviceId(this), type, message);
+        handleCardResponseMessage(deviceId, type, message);
     }
 
     @Override
@@ -120,7 +126,7 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
                 // - using a production environment 'PU' eHC on reference environment 'RU'
                 // cases: Infrastructure issues - Error on https://erp-ref.zentral.erp.splitdns.ti-dienste.de ...
                 setStatusText("Störung beim Lesen der Daten vom Server.");
-                ClientManager.getInstance().sendCardRemovedEvent(DeviceUtils.getDeviceId(this));
+                ClientManager.getInstance().sendCardRemovedEvent(deviceId);
                 break;
             case "genericErrorMessage":
                 Log.e("Card", "Message:" + type + ", payload:" + new String(payload));
@@ -128,7 +134,7 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
                 // - If you
                 // previously started a card session by sending a confirm SMS code request, wait for the session to time out and retry the operation by passing a different session id if you want to use the same phone number.
                 setStatusText("Es ist ein Fehler aufgetreten. Bitte nochmals versuchen");
-                ClientManager.getInstance().sendCardRemovedEvent(DeviceUtils.getDeviceId(this));
+                ClientManager.getInstance().sendCardRemovedEvent(deviceId);
                 break;
             default:
                 IResponseApdu iResponseApdu = CardCommandHandler.sendCommand(payload);
@@ -189,7 +195,7 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
 
     private void publishDeviceFUMessage() {
         try {
-            ClientManager.getInstance().sendFUMessage(DeviceUtils.getDeviceId(this));
+            ClientManager.getInstance().sendFUMessage(deviceId);
             String text = "Neues Gerät angemeldet";
             setStatusText(text);
         } catch (Exception e) {
@@ -231,7 +237,7 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
         buttonCancel.setOnClickListener(v -> {
             bottomSheetDialog.dismiss();
             finishAndRemoveTask();
-            ClientManager.getInstance().sendCardRemovedEvent(DeviceUtils.getDeviceId(this));
+            ClientManager.getInstance().sendCardRemovedEvent(deviceId);
         });
     }
 
@@ -252,5 +258,37 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
             intent.setPackage(getApplicationContext().getPackageName());
         }
         startActivity(intent);
+    }
+
+    @Override
+    public void onError(String message) {
+        if (BuildConfig.BUILD_TYPE == "debug") {
+            runOnUiThread(() -> {
+                setStatusText(message);
+            });
+        }
+        if (bottomSheetDialog != null) {
+            Button buttonCancel = bottomSheetDialog.findViewById(R.id.button_cancel);
+            assert buttonCancel != null;
+            buttonCancel.setVisibility(GONE);
+
+            Button buttonRepeat = bottomSheetDialog.findViewById(R.id.button_repeat);
+            assert buttonRepeat != null;
+            buttonRepeat.setVisibility(VISIBLE);
+            buttonRepeat.setOnClickListener(v -> {
+                bottomSheetDialog.dismiss();
+                finishAndRemoveTask();
+                ClientManager.getInstance().sendCardRemovedEvent(deviceId);
+            });
+        }
+    }
+
+    @Override
+    public void onProgress(String message) {
+        if (BuildConfig.BUILD_TYPE == "debug") {
+            runOnUiThread(() -> {
+                setStatusText(message);
+            });
+        }
     }
 }

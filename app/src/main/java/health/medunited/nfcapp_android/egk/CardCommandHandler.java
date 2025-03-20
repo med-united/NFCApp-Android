@@ -30,10 +30,8 @@ import de.gematik.ti.healthcardaccess.exceptions.runtime.BasicChannelException;
 import de.gematik.ti.healthcardaccess.operation.Subscriber;
 import de.gematik.ti.openhealthcard.events.request.RequestPaceKeyEvent;
 import de.gematik.ti.openhealthcard.events.response.entities.PaceKey;
-import health.medunited.nfcapp_android.activities.CardInsertionActivity;
 import health.medunited.nfcapp_android.artemis.ClientManager;
 import health.medunited.nfcapp_android.codec.Message;
-import health.medunited.nfcapp_android.util.DeviceUtils;
 
 public class CardCommandHandler {
 
@@ -44,12 +42,17 @@ public class CardCommandHandler {
     private static final char[] hexCode = "0123456789ABCDEF".toCharArray();
     static Map<String, List<APDUTiming>> apduTimings = new HashMap<>();
     private static HealthCard healthCard;
-    private static CardInsertionActivity cardInsertionActivity;
+
+    // TODO this must not be static!!!
+    private static CardActivityListener listener;
     private final String canNumber;
 
-    public CardCommandHandler(String canNumber, CardInsertionActivity cardInsertionActivity) {
+    private final String deviceId;
+
+    public CardCommandHandler(String canNumber, String deviceId, CardActivityListener listener) {
         this.canNumber = canNumber;
-        CardCommandHandler.cardInsertionActivity = cardInsertionActivity;
+        this.deviceId = deviceId;
+        CardCommandHandler.listener = listener;
     }
 
     private static int hexToBin(char ch) {
@@ -155,9 +158,8 @@ public class CardCommandHandler {
         try {
             if (healthCard == null) {
                 Log.w(TAG, "healthCard is null");
-                cardInsertionActivity.runOnUiThread(() -> {
-                    cardInsertionActivity.setStatusText("Karte wurde entfernt");
-                });
+                // TODO onReset?
+                listener.onProgress("Karte wurde entfernt");
                 return new ResponseApdu(new byte[]{0x62, 0x00});
             }
 
@@ -175,9 +177,7 @@ public class CardCommandHandler {
         } catch (Exception e) {
             // Handle card connection or APDU transmission errors
             Log.e(TAG, "Could not communicate with card", e);
-            cardInsertionActivity.runOnUiThread(() -> {
-                cardInsertionActivity.setStatusText("Fehler bei Karte lesen");
-            });
+            listener.onError("Fehler bei Karte lesen");
             return new ResponseApdu(new byte[]{0x62, 0x00});
         }
     }
@@ -236,16 +236,12 @@ public class CardCommandHandler {
         ICard card = event.getCard();
         try {
             healthCard = new HealthCard(card);
-
-            cardInsertionActivity.setStatusText("Karte gefunden");
-
+            listener.onProgress("Karte gefunden");
             new TrustedChannelPaceKeyExchange(healthCard, canNumber).negotiatePaceKey().subscribe(
                     new Subscriber<PaceKey>() {
                         @Override
                         public void onSuccess(final PaceKey paceKey) {
-                            CardCommandHandler.cardInsertionActivity.runOnUiThread(() -> {
-                                CardCommandHandler.cardInsertionActivity.setStatusText("Verschlüsselung aktiviert");
-                            });
+                            CardCommandHandler.listener.onProgress("Verschlüsselung aktiviert");
                             event.getResponseListener()
                                     .handlePaceKey(paceKey);
                             try {
@@ -292,10 +288,10 @@ public class CardCommandHandler {
 
                                 Log.d("registerEgk", json);
 
-                                clientManager.sendCardInsertedMessage(DeviceUtils.getDeviceId(cardInsertionActivity), json);
+                                clientManager.sendCardInsertedMessage(deviceId, json);
                             } catch (Exception e) {
                                 log.log(Level.SEVERE, "Error communicating with the server: ", e);
-                                cardInsertionActivity.setStatusText("Kann Karte nicht an Server senden");
+                                listener.onError("Kann Karte nicht an Server senden");
                             }
                         }
 
@@ -303,21 +299,15 @@ public class CardCommandHandler {
                         public void onError(final Throwable t) throws RuntimeException {
                             Log.e(TAG, "PaceKey negotiation failed! " + t.getMessage());
                             if (Objects.requireNonNull(t.getMessage()).contains("AUTHENTICATION_FAILURE")) {
-                                CardCommandHandler.cardInsertionActivity.runOnUiThread(() -> {
-                                    CardCommandHandler.cardInsertionActivity.setStatusText("Falsche PIN");
-                                });
+                                CardCommandHandler.listener.onError("Falsche PIN");
                             } else {
-                                CardCommandHandler.cardInsertionActivity.runOnUiThread(() -> {
-                                    CardCommandHandler.cardInsertionActivity.setStatusText("Verschlüsselung fehlgeschlagen");
-                                });
+                                CardCommandHandler.listener.onError("Verschlüsselung fehlgeschlagen");
                             }
                         }
                     });
         } catch (BasicChannelException bce) {
             Log.e(TAG, "Card can't be read", bce);
-            CardCommandHandler.cardInsertionActivity.runOnUiThread(() -> {
-                CardCommandHandler.cardInsertionActivity.setStatusText("Karte nicht lesbar");
-            });
+            CardCommandHandler.listener.onError("Karte nicht lesbar");
         }
     }
 
@@ -346,4 +336,3 @@ public class CardCommandHandler {
     }
 
 }
-

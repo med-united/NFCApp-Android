@@ -38,6 +38,7 @@
             </intent-filter>
         </activity>
         <activity android:name=".activities.PhoneInsertionActivity" />
+        <activity android:name=".activities.SmsCodeInsertionActivity" />
         <activity android:name=".activities.CanInsertionActivity" />
         <activity android:name=".activities.CardInsertionActivity" />
         <activity android:name=".activities.PrescriptionRedeemActivity" />

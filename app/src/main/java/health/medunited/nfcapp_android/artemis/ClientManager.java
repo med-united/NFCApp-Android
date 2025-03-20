@@ -10,13 +10,13 @@ public class ClientManager {
         this.client = client;
     }
 
-    public static void init(ClientProtocol protocol) {
+    public static void init(ClientProtocol protocol, String deviceId) {
         if (instance != null) {
             // to some cleanup
             instance.disconnect();
         }
         Client client = switch (protocol) {
-            case MQTT -> new MqttClient();
+            case MQTT -> new MqttClient(deviceId);
             case WEBSOCKET -> new WebSocketClient();
         };
         instance = new ClientManager(client);

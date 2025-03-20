@@ -1,6 +1,10 @@
 package health.medunited.nfcapp_android;
 
+import android.annotation.SuppressLint;
 import android.app.Application;
+import android.content.Context;
+import android.provider.Settings;
+import android.util.Log;
 
 import org.greenrobot.eventbus.EventBus;
 
@@ -10,11 +14,24 @@ public class NFCApp extends Application {
     private boolean quickCheckout;
     private boolean testEnvironment;
 
+    private String androidId;
+
+    @SuppressLint("HardwareIds")
     @Override
     public void onCreate() {
         super.onCreate();
         NFCAppEventBusIndex eventBusIndex = new NFCAppEventBusIndex();
         EventBus.builder().addIndex(eventBusIndex).installDefaultEventBus();
+        androidId = Settings.Secure.getString(this.getContentResolver(), Settings.Secure.ANDROID_ID);
+        Log.d("App", "andoidId:" + androidId);
+    }
+
+    /**
+     * A 64-bit number (expressed as a hexadecimal string), unique to each combination of
+     * app-signing key, user, and device.
+     */
+    public String getAndroidId() {
+        return androidId;
     }
 
     public String getCardAccessNumber() {

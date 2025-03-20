@@ -48,13 +48,29 @@
 
     <Button
         style="@style/Widget.Material3.Button.IconButton.Filled"
+        android:visibility="gone"
+        android:id="@+id/button_repeat"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginTop="20dp"
+        android:layout_marginBottom="20dp"
+        android:paddingHorizontal="20dp"
+        android:paddingVertical="10dp"
+        android:text="Wiederholen"
+        android:textSize="20sp" />
+
+    <Button
+        style="@style/Widget.Material3.Button.IconButton.Outlined"
         android:id="@+id/button_cancel"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="center_horizontal"
-        android:layout_margin="20dp"
+        android:layout_marginTop="20dp"
+        android:layout_marginBottom="20dp"
         android:paddingHorizontal="20dp"
         android:paddingVertical="10dp"
         android:text="@string/abbrechen"
         android:textSize="20sp" />
+
 </LinearLayout>
