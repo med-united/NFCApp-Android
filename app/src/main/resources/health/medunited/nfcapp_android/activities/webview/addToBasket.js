@@ -1,3 +1,7 @@
+// set cookie consent to minimum required
+document.cookie = "ENABLE_TRACKERS_COMFORT=false; expires=Session; path=/";
+document.cookie = "ENABLE_TRACKERS=false; expires=Session; path=/";
+
 if (document.readyState === "loading") {
   // Loading hasn't finished yet
   document.addEventListener("DOMContentLoaded", injectKronsoftEncryptJS);
