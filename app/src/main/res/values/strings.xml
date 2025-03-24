@@ -39,7 +39,7 @@
 
     <string name="can_insert_description">Ihre <b>6-stellige Zugangsnummer</b> finden Sie in der rechten oberen Ecke Ihrer Gesundheitskarte.</string>
     <string name="can_insert_continue_button">Weiter zu Karte lesen</string>
-    <string name="card_insert_description">Karte flach hinlegen und Handy <b>direkt</b> darauf platzieren.</string>
+    <string name="card_insert_description">Bitte halten Sie Ihre Gesundheitskarte ruhig und lange genug an Ihr Handy. Variieren Sie die Position der Karte, sollte der Vorgang nach einigen Sekunden nicht starten.</string>
     <string name="card_insert_continue_button">Jetzt Karte lesen</string>
 
     <string name="welcome_title">Jetzt E-Rezept einlösen und liefern lassen!</string>

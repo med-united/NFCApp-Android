@@ -159,7 +159,7 @@ public class CardCommandHandler {
             if (healthCard == null) {
                 Log.w(TAG, "healthCard is null");
                 // TODO onReset?
-                listener.onProgress("Karte wurde entfernt");
+                listener.onProgress(CardActivityListener.ProgressMessage.CARD_REMOVED);
                 return new ResponseApdu(new byte[]{0x62, 0x00});
             }
 
@@ -177,7 +177,7 @@ public class CardCommandHandler {
         } catch (Exception e) {
             // Handle card connection or APDU transmission errors
             Log.e(TAG, "Could not communicate with card", e);
-            listener.onError("Fehler bei Karte lesen");
+            listener.onError(CardActivityListener.ErrorMessage.ERROR_READ_CARD);
             return new ResponseApdu(new byte[]{0x62, 0x00});
         }
     }
@@ -236,12 +236,12 @@ public class CardCommandHandler {
         ICard card = event.getCard();
         try {
             healthCard = new HealthCard(card);
-            listener.onProgress("Karte gefunden");
+            listener.onProgress(CardActivityListener.ProgressMessage.CARD_FOUND);
             new TrustedChannelPaceKeyExchange(healthCard, canNumber).negotiatePaceKey().subscribe(
                     new Subscriber<PaceKey>() {
                         @Override
                         public void onSuccess(final PaceKey paceKey) {
-                            CardCommandHandler.listener.onProgress("Verschlüsselung aktiviert");
+                            CardCommandHandler.listener.onProgress(CardActivityListener.ProgressMessage.ENCRYPTION_ACTIVATED);
                             event.getResponseListener()
                                     .handlePaceKey(paceKey);
                             try {
@@ -291,7 +291,7 @@ public class CardCommandHandler {
                                 clientManager.sendCardInsertedMessage(deviceId, json);
                             } catch (Exception e) {
                                 log.log(Level.SEVERE, "Error communicating with the server: ", e);
-                                listener.onError("Kann Karte nicht an Server senden");
+                                listener.onError(CardActivityListener.ErrorMessage.ERROR_SEND_CARD);
                             }
                         }
 
@@ -299,15 +299,15 @@ public class CardCommandHandler {
                         public void onError(final Throwable t) throws RuntimeException {
                             Log.e(TAG, "PaceKey negotiation failed! " + t.getMessage());
                             if (Objects.requireNonNull(t.getMessage()).contains("AUTHENTICATION_FAILURE")) {
-                                CardCommandHandler.listener.onError("Falsche PIN");
+                                CardCommandHandler.listener.onError(CardActivityListener.ErrorMessage.WRONG_PIN);
                             } else {
-                                CardCommandHandler.listener.onError("Verschlüsselung fehlgeschlagen");
+                                CardCommandHandler.listener.onError(CardActivityListener.ErrorMessage.ERROR_ENCRYPTION);
                             }
                         }
                     });
         } catch (BasicChannelException bce) {
             Log.e(TAG, "Card can't be read", bce);
-            CardCommandHandler.listener.onError("Karte nicht lesbar");
+            CardCommandHandler.listener.onError(CardActivityListener.ErrorMessage.CARD_NOT_READABLE);
         }
     }
 

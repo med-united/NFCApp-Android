@@ -1,6 +1,5 @@
 package health.medunited.nfcapp_android.activities;
 
-import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
 import static health.medunited.nfcapp_android.activities.util.ActivityBehaviourUtils.defaultBackButtonBehaviour;
 
@@ -17,10 +16,7 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.google.android.material.bottomsheet.BottomSheetDialog;
-
 import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
-import org.eclipse.paho.client.mqttv3.MqttException;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
 import org.greenrobot.eventbus.EventBus;
 
@@ -50,9 +46,14 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
     private NfcAdapter nfcAdapter;
     private CardCommandHandler cardCommandHandler;
     private CardAbsentEventSubscriber cardAbsentEventSubscriber;
-    private BottomSheetDialog bottomSheetDialog;
-
     private String deviceId;
+
+    private static void sendCardMessage(String deviceId, byte[] payload) {
+        CardTerminalMessage cardTerminalMessage = new CardTerminalMessage();
+        cardTerminalMessage.setDeviceId(deviceId);
+        cardTerminalMessage.setMessage(payload);
+        ClientManager.getInstance().publish(cardTerminalMessage);
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -60,7 +61,6 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
         setContentView(R.layout.activity_card_insert);
 
         Handler handler = new Handler(Looper.getMainLooper());
-        initializeViews();
         initializeNfcAdapter();
         initializeCardReader();
 
@@ -70,6 +70,9 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
         cardAbsentEventSubscriber = new CardAbsentEventSubscriber(this, deviceId);
 
         defaultBackButtonBehaviour(this);
+
+        subscribeToDeviceEvents();
+        publishDeviceFUMessage();
     }
 
     @Override
@@ -87,24 +90,12 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
     @Override
     public void onConnectionLost() {
         setStatusText("Fehler mit Serververbindung");
-        try {
-            sendCardRemovedEvent(deviceId);
-        } catch (MqttException e) {
-            e.printStackTrace();
-        }
+        byte[] cardRemoveMessage = DatatypeConverter.parseHexBinary("500000000E000000000485020000");
+        sendCardMessage(deviceId, cardRemoveMessage);
     }
 
     @Override
     public void onMessageArrived(String topic, String type, MqttMessage message) {
-        handleCardResponseMessage(deviceId, type, message);
-    }
-
-    @Override
-    public void onDeliveryComplete(IMqttDeliveryToken token) {
-        // Handle delivery complete
-    }
-
-    private void handleCardResponseMessage(String deviceId, String type, MqttMessage message) {
         messageCount++;
         setMessageCount(messageCount);
 
@@ -138,32 +129,19 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
                 break;
             default:
                 IResponseApdu iResponseApdu = CardCommandHandler.sendCommand(payload);
-                sendCardResponseEvent(deviceId, iResponseApdu);
+                sendCardMessage(deviceId, iResponseApdu.getBytes());
         }
     }
 
-    public void sendCardRemovedEvent(String deviceId) throws MqttException {
-        CardTerminalMessage deviceMessage = new CardTerminalMessage();
-        deviceMessage.setDeviceId(deviceId);
-        deviceMessage.setMessage(constructCardRemovedMessage());
-        ClientManager.getInstance().publish(deviceMessage);
+    @Override
+    public void finishAndRemoveTask() {
+        ClientManager.getInstance().sendCardRemovedEvent(deviceId);
+        super.finishAndRemoveTask();
     }
 
-    private byte[] constructCardRemovedMessage() {
-        // 50 indicates an event in SICCT
-        // 85 at the 11th position indicates Karte entfernt
-        return DatatypeConverter.parseHexBinary("500000000E000000000485020000");
-    }
-
-    private void sendCardResponseEvent(String deviceId, IResponseApdu response) {
-        CardTerminalMessage cardTerminalMessage = new CardTerminalMessage();
-        cardTerminalMessage.setDeviceId(deviceId);
-        cardTerminalMessage.setMessage(response.getBytes());
-        ClientManager.getInstance().publish(cardTerminalMessage);
-    }
-
-    private void initializeViews() {
-        setupConnectCardButton();
+    @Override
+    public void onDeliveryComplete(IMqttDeliveryToken token) {
+        // Handle delivery complete
     }
 
     private void initializeNfcAdapter() {
@@ -206,89 +184,48 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
     }
 
     public void setStatusText(String text) {
-        if (bottomSheetDialog != null) {
-            TextView textView = bottomSheetDialog.findViewById(R.id.statusText);
-            if (textView != null) {
-                textView.setText(text);
-            } else {
-                Log.w("VIEW", "TextView not available in bottomSheetDialog");
-            }
-        } else {
-            Log.w("VIEW", "bottomSheetDialog not available");
-        }
-    }
-
-    private void setupConnectCardButton() {
-        Button connectCardButton = findViewById(R.id.continue_button);
-        connectCardButton.setOnClickListener(v -> {
-            subscribeToDeviceEvents();
-            publishDeviceFUMessage();
-            showScanningDialog();
-        });
-    }
-
-    private void showScanningDialog() {
-        bottomSheetDialog = new BottomSheetDialog(this);
-        bottomSheetDialog.setContentView(R.layout.dialog_scanning_card);
-        bottomSheetDialog.setCanceledOnTouchOutside(false);
-        Button buttonCancel = bottomSheetDialog.findViewById(R.id.button_cancel);
-        assert buttonCancel != null;
-        bottomSheetDialog.show();
-        buttonCancel.setOnClickListener(v -> {
-            bottomSheetDialog.dismiss();
-            finishAndRemoveTask();
-            ClientManager.getInstance().sendCardRemovedEvent(deviceId);
-        });
+        TextView textView = findViewById(R.id.statusText);
+        textView.setText(text);
     }
 
     public void setMessageCount(int progress) {
-        ProgressBar progressBar = bottomSheetDialog.findViewById(R.id.progressBar);
-        if (progressBar != null) {
-            progressBar.setProgress(progress, true);
-        } else {
-            Log.w("VIEW", "ProgressBar not available in bottomSheetDialog");
-        }
+        ProgressBar progressBar = findViewById(R.id.progressBar);
+        progressBar.setProgress(progress * 100 / Math.max(4, progress + 2), true);
     }
 
     public void navigateToNextActivity() {
-        bottomSheetDialog.dismiss();
         Intent intent = new Intent(this, PrescriptionRedeemActivity.class);
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             intent.setPackage(getApplicationContext().getPackageName());
         }
         startActivity(intent);
+        finishAndRemoveTask();
     }
 
     @Override
-    public void onError(String message) {
-        if (BuildConfig.BUILD_TYPE == "debug") {
-            runOnUiThread(() -> {
-                setStatusText(message);
-            });
-        }
-        if (bottomSheetDialog != null) {
-            Button buttonCancel = bottomSheetDialog.findViewById(R.id.button_cancel);
-            assert buttonCancel != null;
-            buttonCancel.setVisibility(GONE);
-
-            Button buttonRepeat = bottomSheetDialog.findViewById(R.id.button_repeat);
+    public void onError(ErrorMessage message) {
+        runOnUiThread(() -> {
+            if (BuildConfig.BUILD_TYPE == "debug"
+                    || message == ErrorMessage.WRONG_PIN
+                    || message == ErrorMessage.CARD_NOT_READABLE) {
+                setStatusText(message.toString());
+            }
+            Button buttonRepeat = findViewById(R.id.button_repeat);
             assert buttonRepeat != null;
             buttonRepeat.setVisibility(VISIBLE);
             buttonRepeat.setOnClickListener(v -> {
-                bottomSheetDialog.dismiss();
                 finishAndRemoveTask();
-                ClientManager.getInstance().sendCardRemovedEvent(deviceId);
             });
-        }
+        });
     }
 
     @Override
-    public void onProgress(String message) {
-        if (BuildConfig.BUILD_TYPE == "debug") {
-            runOnUiThread(() -> {
-                setStatusText(message);
-            });
-        }
+    public void onProgress(ProgressMessage message) {
+        runOnUiThread(() -> {
+            if (BuildConfig.BUILD_TYPE == "debug") {
+                setStatusText(message.toString());
+            }
+        });
     }
 }
