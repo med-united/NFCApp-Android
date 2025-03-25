@@ -1,6 +1,7 @@
 // set cookie consent to minimum required
 document.cookie = "ENABLE_TRACKERS_COMFORT=false; expires=Session; path=/";
 document.cookie = "ENABLE_TRACKERS=false; expires=Session; path=/";
+document.cookie = "cookieAgreement=false; expires=Tue, 01 Apr 2030 12:00:00 GMT; path=/";
 
 if (document.readyState === "loading") {
   // Loading hasn't finished yet
