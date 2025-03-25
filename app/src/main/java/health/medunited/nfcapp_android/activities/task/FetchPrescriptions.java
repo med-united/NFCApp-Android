@@ -16,6 +16,7 @@ import java.util.Objects;
 
 import health.medunited.nfcapp_android.activities.CardInsertionActivity;
 import health.medunited.nfcapp_android.activities.PrescriptionRedeemActivity;
+import health.medunited.nfcapp_android.egk.CardActivityListener;
 import health.medunited.nfcapp_android.prescription.Prescription;
 import health.medunited.nfcapp_android.prescription.PrescriptionReaderException;
 
@@ -85,6 +86,6 @@ public class FetchPrescriptions extends AsyncTask<Void, Void, List<Prescription>
 
     private void handlePrescriptionLoadingError(Exception e) {
         Log.e("PRESCRIPTION", "Could not load prescriptions", e);
-        contextRef.get().setStatusText("Es ist ein Fehler beim Abrufen der Rezepte aufgetreten.");
+        contextRef.get().onError(CardActivityListener.ErrorMessage.READ_PRESCRIPTIONS_FAILED);
     }
 }

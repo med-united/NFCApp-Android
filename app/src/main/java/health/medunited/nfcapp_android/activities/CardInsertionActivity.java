@@ -89,7 +89,7 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
 
     @Override
     public void onConnectionLost() {
-        setStatusText("Fehler mit Serververbindung");
+        onError(ErrorMessage.ERROR_SERVER_CONNECTION);
         byte[] cardRemoveMessage = DatatypeConverter.parseHexBinary("500000000E000000000485020000");
         sendCardMessage(deviceId, cardRemoveMessage);
     }
@@ -116,7 +116,7 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
                 // cases: "The certificate is not valid"
                 // - using a production environment 'PU' eHC on reference environment 'RU'
                 // cases: Infrastructure issues - Error on https://erp-ref.zentral.erp.splitdns.ti-dienste.de ...
-                setStatusText("Störung beim Lesen der Daten vom Server.");
+                onError(ErrorMessage.RECEIVE_TASK_LIST_ERROR);
                 ClientManager.getInstance().sendCardRemovedEvent(deviceId);
                 break;
             case "genericErrorMessage":
@@ -124,7 +124,7 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
                 // cases: 610|WARNING|Operation RegisterEGK not allowed in AnonymousState.
                 // - If you
                 // previously started a card session by sending a confirm SMS code request, wait for the session to time out and retry the operation by passing a different session id if you want to use the same phone number.
-                setStatusText("Es ist ein Fehler aufgetreten. Bitte nochmals versuchen");
+                onError(ErrorMessage.GENERIC_ERROR);
                 ClientManager.getInstance().sendCardRemovedEvent(deviceId);
                 break;
             default:
@@ -167,19 +167,16 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
 
     private void subscribeToDeviceEvents() {
         ClientManager.getInstance().subscribe(this);
-        String text = "Für Nachrichten angemeldet";
-        setStatusText(text);
+        onProgress(ProgressMessage.SUBSCRIBED);
     }
 
     private void publishDeviceFUMessage() {
         try {
             ClientManager.getInstance().sendFUMessage(deviceId);
-            String text = "Neues Gerät angemeldet";
-            setStatusText(text);
+            onProgress(ProgressMessage.DEVICE_REGISTERED);
         } catch (Exception e) {
             log.log(Level.SEVERE, "Error communicating with the server: ", e);
-            String text = "Fehler bei Gerät anmelden";
-            setStatusText(text);
+            onError(ErrorMessage.FAILED_TO_REGISTER_DEVICE);
         }
     }
 
