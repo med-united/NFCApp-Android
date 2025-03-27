@@ -30,9 +30,11 @@ public class MqttClient implements Client {
 
     static ObjectMapper objectMapper = new ObjectMapper();
     private final String deviceId;
+    private final String brokerUrl;
     private org.eclipse.paho.client.mqttv3.MqttClient client;
 
-    public MqttClient(String deviceId) {
+    public MqttClient(String brokerUrl, String deviceId) {
+        this.brokerUrl = brokerUrl;
         this.deviceId = deviceId;
     }
 
@@ -43,7 +45,7 @@ public class MqttClient implements Client {
             return;
         }
         try {
-            client = new org.eclipse.paho.client.mqttv3.MqttClient(Broker.getBrokerUrl(), deviceId, new MemoryPersistence());
+            client = new org.eclipse.paho.client.mqttv3.MqttClient(brokerUrl, deviceId, new MemoryPersistence());
 
             // Create MQTT connection options
             MqttConnectOptions options = new MqttConnectOptions();

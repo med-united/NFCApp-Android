@@ -33,6 +33,12 @@ public class WebSocketClient implements Client {
     private CallbackHandler callback;
     private String correlationId;
 
+    private final URI brokerUrl;
+
+    public WebSocketClient(String brokerUrl) throws URISyntaxException {
+        this.brokerUrl = new URI(brokerUrl);
+    }
+
     public static SSLSocketFactory getNaiveSSLSocketFactory() {
         try {
             // Erstelle einen TrustManager, der alle Zertifikate akzeptiert
@@ -66,16 +72,8 @@ public class WebSocketClient implements Client {
 
     @Override
     public void connect(Context context, ConnectionListener connectionListener) {
-        URI uri;
-
-        try {
-            uri = new URI(Broker.getBrokerUrl());
-        } catch (URISyntaxException e) {
-            e.printStackTrace();
-            return;
-        }
         // 192.168.181.154
-        webSocketClient = new dev.gustavoavila.websocketclient.WebSocketClient(uri) {
+        webSocketClient = new dev.gustavoavila.websocketclient.WebSocketClient(brokerUrl) {
             @Override
             public void onOpen() {
                 if (connectionListener != null) {

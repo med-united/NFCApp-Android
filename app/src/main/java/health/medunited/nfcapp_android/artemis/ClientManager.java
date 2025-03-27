@@ -2,6 +2,8 @@ package health.medunited.nfcapp_android.artemis;
 
 import android.content.Context;
 
+import java.net.URISyntaxException;
+
 public class ClientManager {
     private static ClientManager instance;
     private final Client client;
@@ -10,14 +12,14 @@ public class ClientManager {
         this.client = client;
     }
 
-    public static void init(ClientProtocol protocol, String deviceId) {
+    public static void init(ClientProtocol protocol, String brokerUrl, String deviceId) throws URISyntaxException {
         if (instance != null) {
             // to some cleanup
             instance.disconnect();
         }
         Client client = switch (protocol) {
-            case MQTT -> new MqttClient(deviceId);
-            case WEBSOCKET -> new WebSocketClient();
+            case MQTT -> new MqttClient(brokerUrl, deviceId);
+            case WEBSOCKET -> new WebSocketClient(brokerUrl);
         };
         instance = new ClientManager(client);
     }

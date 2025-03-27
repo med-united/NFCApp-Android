@@ -27,6 +27,7 @@ import com.google.android.material.button.MaterialButton;
 
 import org.slf4j.impl.HandroidLoggerAdapter;
 
+import java.net.URISyntaxException;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -34,7 +35,6 @@ import java.util.Objects;
 import health.medunited.nfcapp_android.BuildConfig;
 import health.medunited.nfcapp_android.NFCApp;
 import health.medunited.nfcapp_android.R;
-import health.medunited.nfcapp_android.artemis.Broker;
 import health.medunited.nfcapp_android.artemis.ClientManager;
 import health.medunited.nfcapp_android.exception.GlobalExceptionHandler;
 import health.medunited.nfcapp_android.service.AbstractService;
@@ -68,7 +68,9 @@ public class MainActivity extends AppCompatActivity {
                     }
                     if (progressDialog != null && progressDialog.isShowing()) {
                         progressDialog.dismiss();
-                        showDialogToInsertBrokerUrl();
+                        if (BuildConfig.BUILD_TYPE == "debug") {
+                            showDialogToInsertBrokerUrl();
+                        }
                     }
                 }
             }
@@ -85,7 +87,19 @@ public class MainActivity extends AppCompatActivity {
 
         // TODO layout.setMovementMethod(new ScrollingMovementMethod());
 
-        showDialogToInsertBrokerUrl();
+        if (BuildConfig.BUILD_TYPE == "debug") {
+            showDialogToInsertBrokerUrl();
+        } else {
+            String deviceId = ((NFCApp) getApplication()).getAndroidId();
+            try {
+                ClientManager.init(WEBSOCKET, "wss://cardlink-production.service-health.de:8444/websocket/3-09.2.158700.16.024", deviceId);
+            } catch (URISyntaxException e) {
+                throw new RuntimeException(e);
+            }
+            Intent intent = new Intent(this, ConnectionService.class);
+            intent.setPackage(getApplicationContext().getPackageName());
+            startService(intent);
+        }
         setupNextActivityButton();
     }
 
@@ -139,19 +153,21 @@ public class MainActivity extends AppCompatActivity {
 
             ((NFCApp) getApplicationContext()).setTestEnvironment(testEnvironment.isChecked());
 
-            onBrockerDialogConfirm(map);
-            dialog.dismiss();
+            try {
+                onBrockerDialogConfirm(map);
+                dialog.dismiss();
+            } catch (URISyntaxException e) {
+                Log.e(this.getLocalClassName(), Objects.requireNonNull(e.getMessage()));
+            }
         });
 
         dialog.show();
     }
 
-    public void onBrockerDialogConfirm(Map<String, String> userInput) {
+    public void onBrockerDialogConfirm(Map<String, String> userInput) throws URISyntaxException {
         String brokerUrl = userInput.get("broker");
         if (Objects.equals(brokerUrl, "localhost")) {
-            Broker.setBrokerUrl("ssl://localhost:8883");
-        } else {
-            Broker.setBrokerUrl(brokerUrl);
+            brokerUrl = "ssl://localhost:8883";
         }
 
         String protocolString = userInput.get("protocol");
@@ -159,8 +175,7 @@ public class MainActivity extends AppCompatActivity {
         progressDialog = showProgressDialog();
 
         String deviceId = ((NFCApp) getApplication()).getAndroidId();
-        ClientManager.init(Objects.equals(protocolString, "mqtt") ? MQTT : WEBSOCKET, deviceId);
-        // TODO change the way intent is executed
+        ClientManager.init(Objects.equals(protocolString, "mqtt") ? MQTT : WEBSOCKET, brokerUrl, deviceId);
         Intent intent = new Intent(this, ConnectionService.class);
         intent.setPackage(getApplicationContext().getPackageName());
         startService(intent);
@@ -232,8 +247,3 @@ public class MainActivity extends AppCompatActivity {
                 .show();
     }
 }
-
-
-
-
-
