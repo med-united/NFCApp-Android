@@ -45,6 +45,10 @@ footer#footer div.text,
   background-color: white;
 }
 
+.currentView_ordercomplete .emarsys-newsletter {
+  width: 100%;
+}
+
 .tableShoppingListItems h3,
 .tableShoppingListItems dd,
 .tableShoppingListItems dt {
