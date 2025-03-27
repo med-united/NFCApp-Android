@@ -1,5 +1,6 @@
 package health.medunited.nfcapp_android.activities;
 
+import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
 import static health.medunited.nfcapp_android.activities.util.ActivityBehaviourUtils.defaultBackButtonBehaviour;
 
@@ -28,7 +29,6 @@ import javax.xml.bind.DatatypeConverter;
 import de.gematik.ti.cardreader.provider.api.command.IResponseApdu;
 import de.gematik.ti.cardreader.provider.nfc.control.NfcCardChecker;
 import de.gematik.ti.cardreader.provider.nfc.entities.NfcCardReader;
-import health.medunited.nfcapp_android.BuildConfig;
 import health.medunited.nfcapp_android.NFCApp;
 import health.medunited.nfcapp_android.R;
 import health.medunited.nfcapp_android.activities.task.FetchPrescriptions;
@@ -59,6 +59,8 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_card_insert);
+
+        messageCount = 0;
 
         Handler handler = new Handler(Looper.getMainLooper());
         initializeNfcAdapter();
@@ -105,7 +107,6 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
             case "eRezeptTokensFromAVS":
                 Log.d("Card", "Message:" + type);
                 runOnUiThread(() -> new FetchPrescriptions(this, type, payload).execute());
-                messageCount = 0; // supposed to be the first one
                 break;
             case "eRezeptBundlesFromAVS":
                 Log.d("Card", "Message:" + type);
@@ -187,7 +188,8 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
 
     public void setMessageCount(int progress) {
         ProgressBar progressBar = findViewById(R.id.progressBar);
-        progressBar.setProgress(progress * 100 / Math.max(4, progress + 2), true);
+        progressBar.setVisibility(VISIBLE);
+        progressBar.setProgress(progress * 100 / Math.max(5, progress + 2), true);
     }
 
     public void navigateToNextActivity() {
@@ -203,11 +205,18 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
     @Override
     public void onError(ErrorMessage message) {
         runOnUiThread(() -> {
-            if (BuildConfig.BUILD_TYPE == "debug"
-                    || message == ErrorMessage.WRONG_PIN
-                    || message == ErrorMessage.CARD_NOT_READABLE) {
-                setStatusText(message.toString());
+            switch (message) {
+                case WRONG_PIN:
+                    setStatusText("Falsche Zugangsnummer. Bitte prüfen.");
+                    break;
+                case CARD_NOT_READABLE:
+                    setStatusText("Karte nicht lesbar. Bitte andere Karte verwenden.");
+                    break;
+                default:
+                    setStatusText("Wiederholung notwendig.");
             }
+            TextView textView = findViewById(R.id.description);
+            textView.setVisibility(GONE);
             Button buttonRepeat = findViewById(R.id.button_repeat);
             assert buttonRepeat != null;
             buttonRepeat.setVisibility(VISIBLE);
@@ -220,8 +229,12 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
     @Override
     public void onProgress(ProgressMessage message) {
         runOnUiThread(() -> {
-            if (BuildConfig.BUILD_TYPE == "debug") {
-                setStatusText(message.toString());
+            if (message == ProgressMessage.CARD_FOUND) {
+                messageCount++;
+                setMessageCount(messageCount);
+                setStatusText("Karte verbunden. E-Rezepte werden übertragen.");
+                TextView textView = findViewById(R.id.description);
+                textView.setText("Bitte halten Sie Ihre Gesundheitskarte und Ihr Handy in Position.");
             }
         });
     }
