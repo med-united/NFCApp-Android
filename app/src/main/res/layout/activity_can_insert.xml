@@ -38,7 +38,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_margin="40dp"
+        android:layout_marginHorizontal="40dp"
         android:gravity="center"
         android:orientation="vertical">
 
@@ -63,7 +63,6 @@
             android:id="@+id/subtitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_margin="20dp"
             android:gravity="center"
             android:text="@string/can_insert_description"
             android:textAlignment="center"
@@ -73,11 +72,13 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:gravity="left"
             android:orientation="horizontal">
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/digit1"
-                android:layout_width="48dp"
+                android:layout_width="42dp"
                 android:layout_height="wrap_content"
                 android:gravity="center">
                 <com.google.android.material.textfield.TextInputEditText
@@ -92,11 +93,11 @@
             <Space
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1" />
+                android:layout_weight="0.5" />
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/digit2"
-                android:layout_width="48dp"
+                android:layout_width="42dp"
                 android:layout_height="wrap_content"
                 android:gravity="center">
                 <com.google.android.material.textfield.TextInputEditText
@@ -111,11 +112,11 @@
             <Space
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1" />
+                android:layout_weight="0.5" />
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/digit3"
-                android:layout_width="48dp"
+                android:layout_width="42dp"
                 android:layout_height="wrap_content"
                 android:gravity="center">
                 <com.google.android.material.textfield.TextInputEditText
@@ -130,11 +131,11 @@
             <Space
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1" />
+                android:layout_weight="0.5" />
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/digit4"
-                android:layout_width="48dp"
+                android:layout_width="42dp"
                 android:layout_height="wrap_content"
                 android:gravity="center">
                 <com.google.android.material.textfield.TextInputEditText
@@ -149,11 +150,11 @@
             <Space
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1" />
+                android:layout_weight="0.5" />
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/digit5"
-                android:layout_width="48dp"
+                android:layout_width="42dp"
                 android:layout_height="wrap_content"
                 android:gravity="center">
                 <com.google.android.material.textfield.TextInputEditText
@@ -168,11 +169,11 @@
             <Space
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_weight="1" />
+                android:layout_weight="0.5" />
 
             <com.google.android.material.textfield.TextInputLayout
                 android:id="@+id/digit6"
-                android:layout_width="48dp"
+                android:layout_width="42dp"
                 android:layout_height="wrap_content"
                 android:gravity="center">
                 <com.google.android.material.textfield.TextInputEditText
@@ -190,9 +191,9 @@
             android:id="@+id/continue_button"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_margin="20dp"
+            android:layout_marginTop="20dp"
             android:layout_gravity="center"
-            android:paddingHorizontal="20dp"
+            android:paddingHorizontal="15dp"
             android:paddingVertical="10dp"
             android:text="@string/can_insert_continue_button"
             android:textSize="20sp" />
