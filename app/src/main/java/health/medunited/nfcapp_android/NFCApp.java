@@ -11,7 +11,6 @@ import org.greenrobot.eventbus.EventBus;
 public class NFCApp extends Application {
     private String cardAccessNumber;
     private String phoneNumber;
-    private boolean quickCheckout;
     private boolean testEnvironment;
 
     private String androidId;
@@ -48,14 +47,6 @@ public class NFCApp extends Application {
 
     public void setPhoneNumber(String phoneNumber) {
         this.phoneNumber = phoneNumber;
-    }
-
-    public boolean isQuickCheckout() {
-        return quickCheckout;
-    }
-
-    public void setQuickCheckout(boolean quickCheckout) {
-        this.quickCheckout = quickCheckout;
     }
 
     public boolean isTestEnvironment() {

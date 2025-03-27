@@ -116,7 +116,6 @@ public class MainActivity extends AppCompatActivity {
             }
         });
         SwitchCompat testEnvironment = dialogView.findViewById(R.id.testing_environment);
-        SwitchCompat quickCheckout = dialogView.findViewById(R.id.quick_checkout);
         MaterialButton confirmButton = dialogView.findViewById(R.id.button_confirm);
 
         AlertDialog dialog = dialogBuilder.create();
@@ -139,7 +138,6 @@ public class MainActivity extends AppCompatActivity {
             map.put("protocol", protocolString);
 
             ((NFCApp) getApplicationContext()).setTestEnvironment(testEnvironment.isChecked());
-            ((NFCApp) getApplicationContext()).setQuickCheckout(quickCheckout.isChecked());
 
             onBrockerDialogConfirm(map);
             dialog.dismiss();

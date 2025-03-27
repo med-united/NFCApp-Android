@@ -37,12 +37,10 @@ public class ApotalWebViewClient extends WebViewClient {
     }
 
     private final boolean testingEnvironment;
-    private final boolean quickCheckout;
     private boolean injectJavaScript = true;
     private List<String> prescriptionUrls = emptyList();
-    public ApotalWebViewClient(boolean useTestingEnvironment, boolean quickCheckout) {
+    public ApotalWebViewClient(boolean useTestingEnvironment) {
         this.testingEnvironment = useTestingEnvironment;
-        this.quickCheckout = quickCheckout;
     }
 
     private static String loadClassPathRessourceAsString(String path) {
@@ -77,7 +75,7 @@ public class ApotalWebViewClient extends WebViewClient {
         return ADD_TO_BASKET_JS_TEMPLATE
                 .replace("%{shopBaseUrl}", shopBaseUrl)
                 .replace("%{prescriptionUrls}", jsonEncoded.toString())
-                .replace("%{shopReloadUrl}", this.quickCheckout ? getQuickCheckoutStepUrl() : getShoppingCartUrl());
+                .replace("%{shopReloadUrl}", getQuickCheckoutStepUrl());
     }
 
     public String getBaseUrl() {

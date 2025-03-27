@@ -35,15 +35,14 @@ public class WebviewActivity extends AppCompatActivity {
         setContentView(binding.getRoot());
 
         boolean useTestEnvironment = ((NFCApp) getApplicationContext()).isTestEnvironment();
-        boolean useQuickCheckout = ((NFCApp) getApplicationContext()).isQuickCheckout();
         ArrayList<String> prescriptionUrls = getIntent().getStringArrayListExtra(EXTRA_PRESCRIPTION_URLS);
-        setupWebView(prescriptionUrls != null ? prescriptionUrls : emptyList(), useTestEnvironment, useQuickCheckout);
+        setupWebView(prescriptionUrls != null ? prescriptionUrls : emptyList(), useTestEnvironment);
 
         defaultBackButtonBehaviour(this);
     }
 
     @SuppressLint("SetJavaScriptEnabled")
-    private void setupWebView(List<String> prescriptionUrls, boolean testEnvironment, boolean quickCheckout) {
+    private void setupWebView(List<String> prescriptionUrls, boolean testEnvironment) {
         WebView webview = findViewById(R.id.webview);
         webview.setWebChromeClient(new WebChromeClient());
 
@@ -51,7 +50,7 @@ public class WebviewActivity extends AppCompatActivity {
         webSettings.setJavaScriptEnabled(true);
         webview.addJavascriptInterface(new ToastWebAppInterface(this), "Android");
 
-        ApotalWebViewClient apotalWebViewClient = new ApotalWebViewClient(testEnvironment, quickCheckout);
+        ApotalWebViewClient apotalWebViewClient = new ApotalWebViewClient(testEnvironment);
         apotalWebViewClient.setPrescriptionUrls(prescriptionUrls);
         webview.setWebViewClient(apotalWebViewClient);
 
