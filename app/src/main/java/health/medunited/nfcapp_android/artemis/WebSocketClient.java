@@ -123,6 +123,7 @@ public class WebSocketClient implements Client {
                         case "receiveTasklistError" ->
                                 payloadJson.getString("errormessage").getBytes();
                         case "genericErrorMessage" ->
+                                // {"error":"613|WARNING|Confirmation code doesn't match for +491734839077, cardSessionId 5ad3186f-250c-4d35-ad83-10b030a65ba7. Expected 828237, got 123456","stacktrace":null}
                                 payloadJson.getString("error").getBytes();
                         default -> {
                             String apdu = payloadJson.getString("apdu");

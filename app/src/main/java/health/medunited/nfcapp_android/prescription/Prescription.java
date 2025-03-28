@@ -1,8 +1,9 @@
 package health.medunited.nfcapp_android.prescription;
 
+import java.io.Serializable;
 import java.time.LocalDate;
 
-public class Prescription {
+public class Prescription implements Serializable {
 
     private final String prescriptionId;
     private String accessCode = null;

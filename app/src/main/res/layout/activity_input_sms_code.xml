@@ -5,7 +5,7 @@
     android:layout_height="match_parent"
     android:orientation="vertical"
     android:paddingTop="40dp"
-    tools:context=".activities.CanInsertionActivity">
+    tools:context=".activities.SmsCodeVerificationActivity">
 
     <LinearLayout
         android:layout_width="match_parent"

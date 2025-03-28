@@ -1,5 +1,6 @@
 plugins {
     id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
 }
 
 android {
@@ -45,6 +46,9 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
+    kotlinOptions {
+        jvmTarget = '17'
+    }
 }
 
 dependencies {
@@ -54,16 +58,17 @@ dependencies {
     implementation group: 'de.gematik.ti', name: 'cardreader.provider.nfc', version: '1.1.2-without-secure-messaging'
     implementation group: 'de.gematik.ti', name: 'healthcard.control.common', version: '1.0.0'
     implementation group: 'de.gematik.ti', name: 'healthcard.access', version: '1.2.2'
-    implementation 'org.eclipse.paho:org.eclipse.paho.client.mqttv3:1.2.0'
+    implementation 'org.eclipse.paho:org.eclipse.paho.client.mqttv3:1.2.1'
     implementation 'org.eclipse.paho:org.eclipse.paho.android.service:1.1.1'
     implementation 'androidx.localbroadcastmanager:localbroadcastmanager:1.1.0'
-    implementation group: 'com.fasterxml.jackson.core', name: 'jackson-databind', version: '2.16.1'
+    implementation group: 'com.fasterxml.jackson.core', name: 'jackson-databind', version: '2.17.1'
     implementation 'javax.xml.bind:jaxb-api:2.4.0-b180830.0359'
-    implementation 'xerces:xercesImpl:2.12.0'
+    implementation 'xerces:xercesImpl:2.12.2'
     implementation 'dev.gustavoavila:java-android-websocket-client:2.0.2'
     implementation 'com.gitlab.mvysny.slf4j:slf4j-handroid:2.0.4'
     implementation files('libs/asn1-runtime.jar')
     implementation 'com.github.codemonstur:simplexml:3.2.0'
+    implementation 'androidx.core:core-ktx:1.15.0'
 
     def eventbus_version = '3.3.1'
     implementation "org.greenrobot:eventbus:$eventbus_version"

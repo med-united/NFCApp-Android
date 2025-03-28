@@ -1,59 +1,47 @@
-package health.medunited.nfcapp_android.activities.webview;
+package health.medunited.nfcapp_android.activities.webview
 
-import static java.util.Collections.emptyList;
-import static health.medunited.nfcapp_android.activities.util.ActivityBehaviourUtils.defaultBackButtonBehaviour;
+import android.annotation.SuppressLint
+import android.os.Bundle
+import android.webkit.WebChromeClient
+import android.webkit.WebView
+import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
+import health.medunited.nfcapp_android.NFCApp
+import health.medunited.nfcapp_android.R
+import health.medunited.nfcapp_android.activities.util.ActivityBehaviourUtils.defaultBackButtonBehaviour
+import health.medunited.nfcapp_android.databinding.ActivityWebshopBinding
 
-import android.annotation.SuppressLint;
-import android.os.Bundle;
-import android.webkit.WebChromeClient;
-import android.webkit.WebSettings;
-import android.webkit.WebView;
+const val EXTRA_PRESCRIPTION_URLS: String = "health.medunited.nfcapp_android.EXTRA_PRESCRIPTION_URLS"
 
-import androidx.activity.EdgeToEdge;
-import androidx.appcompat.app.AppCompatActivity;
+class WebviewActivity : AppCompatActivity() {
 
-import java.util.ArrayList;
-import java.util.List;
+    override fun onCreate(savedInstanceState: Bundle?) {
+        this.enableEdgeToEdge()
+        super.onCreate(savedInstanceState)
 
-import health.medunited.nfcapp_android.NFCApp;
-import health.medunited.nfcapp_android.R;
-import health.medunited.nfcapp_android.databinding.ActivityWebshopBinding;
+        val binding: ActivityWebshopBinding = ActivityWebshopBinding.inflate(layoutInflater)
+        setContentView(binding.getRoot())
 
-/**
- * An example full-screen activity that shows and hides the system UI (i.e.
- * status bar and navigation/system bar) with user interaction.
- */
-public class WebviewActivity extends AppCompatActivity {
-    public static final String EXTRA_PRESCRIPTION_URLS = "health.medunited.nfcapp_android.EXTRA_PRESCRIPTION_URLS";
+        val useTestEnvironment = (applicationContext as NFCApp).isTestEnvironment
+        val prescriptionUrls = intent.getStringArrayListExtra(EXTRA_PRESCRIPTION_URLS)
+        setupWebView(prescriptionUrls ?: emptyList(), useTestEnvironment)
 
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        EdgeToEdge.enable(this);
-        super.onCreate(savedInstanceState);
-
-        ActivityWebshopBinding binding = ActivityWebshopBinding.inflate(getLayoutInflater());
-        setContentView(binding.getRoot());
-
-        boolean useTestEnvironment = ((NFCApp) getApplicationContext()).isTestEnvironment();
-        ArrayList<String> prescriptionUrls = getIntent().getStringArrayListExtra(EXTRA_PRESCRIPTION_URLS);
-        setupWebView(prescriptionUrls != null ? prescriptionUrls : emptyList(), useTestEnvironment);
-
-        defaultBackButtonBehaviour(this);
+        defaultBackButtonBehaviour(this)
     }
 
     @SuppressLint("SetJavaScriptEnabled")
-    private void setupWebView(List<String> prescriptionUrls, boolean testEnvironment) {
-        WebView webview = findViewById(R.id.webview);
-        webview.setWebChromeClient(new WebChromeClient());
+    private fun setupWebView(prescriptionUrls: List<String>, testEnvironment: Boolean) {
+        val webview = findViewById<WebView>(R.id.webview)
+        webview.webChromeClient = WebChromeClient()
 
-        WebSettings webSettings = webview.getSettings();
-        webSettings.setJavaScriptEnabled(true);
-        webview.addJavascriptInterface(new ToastWebAppInterface(this), "Android");
+        val webSettings = webview.settings
+        webSettings.javaScriptEnabled = true
+        webview.addJavascriptInterface(ToastWebAppInterface(this), "Android")
 
-        ApotalWebViewClient apotalWebViewClient = new ApotalWebViewClient(testEnvironment);
-        apotalWebViewClient.setPrescriptionUrls(prescriptionUrls);
-        webview.setWebViewClient(apotalWebViewClient);
+        val apotalWebViewClient = ApotalWebViewClient(testEnvironment)
+        apotalWebViewClient.setPrescriptionUrls(prescriptionUrls)
+        webview.webViewClient = apotalWebViewClient
 
-        webview.loadUrl(apotalWebViewClient.getEmptyCartUrl());
+        webview.loadUrl(apotalWebViewClient.emptyCartUrl)
     }
 }
