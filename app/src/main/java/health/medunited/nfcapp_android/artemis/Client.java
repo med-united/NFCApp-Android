@@ -10,7 +10,9 @@ interface Client {
 
     void disconnect();
 
-    void setCallback(CallbackHandler callback);
+    void subscribe(CallbackHandler callback);
+
+    void unsubscribe(CallbackHandler callback);
 
     void sendCardRemovedEvent(String deviceId);
 

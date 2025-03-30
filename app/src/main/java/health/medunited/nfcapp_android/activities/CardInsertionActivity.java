@@ -62,7 +62,6 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
 
         messageCount = 0;
 
-        Handler handler = new Handler(Looper.getMainLooper());
         initializeNfcAdapter();
         initializeCardReader();
 
@@ -198,6 +197,7 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             intent.setPackage(getApplicationContext().getPackageName());
         }
+        ClientManager.getInstance().unsubscribe(this);
         startActivity(intent);
         finishAndRemoveTask();
     }
@@ -220,9 +220,7 @@ public class CardInsertionActivity extends AppCompatActivity implements Callback
             Button buttonRepeat = findViewById(R.id.button_repeat);
             assert buttonRepeat != null;
             buttonRepeat.setVisibility(VISIBLE);
-            buttonRepeat.setOnClickListener(v -> {
-                finishAndRemoveTask();
-            });
+            buttonRepeat.setOnClickListener(v -> finishAndRemoveTask());
         });
     }
 

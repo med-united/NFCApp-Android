@@ -2,28 +2,22 @@ package health.medunited.nfcapp_android.artemis;
 
 import android.content.Context;
 import android.util.Log;
-
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-
-import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken;
-import org.eclipse.paho.client.mqttv3.MqttCallback;
-import org.eclipse.paho.client.mqttv3.MqttConnectOptions;
-import org.eclipse.paho.client.mqttv3.MqttException;
-import org.eclipse.paho.client.mqttv3.MqttMessage;
+import health.medunited.nfcapp_android.R;
+import org.eclipse.paho.client.mqttv3.*;
 import org.eclipse.paho.client.mqttv3.persist.MemoryPersistence;
-
-import java.io.InputStream;
-import java.security.KeyStore;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 import javax.net.ssl.KeyManagerFactory;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLSocketFactory;
 import javax.xml.bind.DatatypeConverter;
-
-import health.medunited.nfcapp_android.R;
+import java.io.InputStream;
+import java.security.KeyStore;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class MqttClient implements Client {
     private static final Logger log = Logger.getLogger(MqttClient.class.getName());
@@ -31,6 +25,7 @@ public class MqttClient implements Client {
     static ObjectMapper objectMapper = new ObjectMapper();
     private final String deviceId;
     private final String brokerUrl;
+    private final MqttCallbackImpl mqttCallback = new MqttCallbackImpl();
     private org.eclipse.paho.client.mqttv3.MqttClient client;
 
     public MqttClient(String brokerUrl, String deviceId) {
@@ -109,9 +104,17 @@ public class MqttClient implements Client {
     }
 
     @Override
-    public void setCallback(CallbackHandler callbackHandler) {
-        MqttCallback mqttCallback = this.createCallback(callbackHandler);
+    public void subscribe(CallbackHandler callbackHandler) {
+        mqttCallback.addCallbackHandler(callbackHandler);
         client.setCallback(mqttCallback);
+    }
+
+    @Override
+    public void unsubscribe(CallbackHandler callback) {
+        mqttCallback.removeCallbackHandler(callback);
+        if (mqttCallback.callbackHandlers.isEmpty()) {
+            client.setCallback(null);
+        }
     }
 
     private SSLSocketFactory createSSLSocketFactory(Context context) {
@@ -239,34 +242,43 @@ public class MqttClient implements Client {
     }
 
 
-    public MqttCallback createCallback(CallbackHandler callbackHandler) {
-        return new MqttCallback() {
-            @Override
-            public void connectionLost(Throwable cause) {
-                Log.e("ACTIVEMQ", "Connection with the broker lost. It will try to reconnect...");
-                try {
-                    client.reconnect();
-                } catch (MqttException e) {
-                    Log.e("ACTIVEMQ", "Error while reconnecting " + e.getMessage());
-                }
-                if (callbackHandler != null) {
-                    callbackHandler.onConnectionLost();
-                }
-            }
+    protected class MqttCallbackImpl implements MqttCallback {
 
-            @Override
-            public void messageArrived(String topic, MqttMessage message) {
-                if (callbackHandler != null) {
-                    callbackHandler.onMessageArrived(topic, "", message);
-                }
-            }
+        private final Set<CallbackHandler> callbackHandlers = new HashSet<>();
 
-            @Override
-            public void deliveryComplete(IMqttDeliveryToken token) {
-                if (callbackHandler != null) {
-                    callbackHandler.onDeliveryComplete(token);
-                }
+        public void addCallbackHandler(CallbackHandler callbackHandler) {
+            callbackHandlers.add(callbackHandler);
+        }
+
+        public void removeCallbackHandler(CallbackHandler callbackHandler) {
+            callbackHandlers.remove(callbackHandler);
+        }
+
+        @Override
+        public void connectionLost(Throwable cause) {
+            Log.e("ACTIVEMQ", "Connection with the broker lost. It will try to reconnect...");
+            try {
+                client.reconnect();
+            } catch (MqttException e) {
+                Log.e("ACTIVEMQ", "Error while reconnecting " + e.getMessage());
             }
-        };
+            for (CallbackHandler callbackHandler : callbackHandlers) {
+                callbackHandler.onConnectionLost();
+            }
+        }
+
+        @Override
+        public void messageArrived(String topic, MqttMessage message) {
+            for (CallbackHandler callbackHandler : callbackHandlers) {
+                callbackHandler.onMessageArrived(topic, "", message);
+            }
+        }
+
+        @Override
+        public void deliveryComplete(IMqttDeliveryToken token) {
+            for (CallbackHandler callbackHandler : callbackHandlers) {
+                callbackHandler.onDeliveryComplete(token);
+            }
+        }
     }
 }

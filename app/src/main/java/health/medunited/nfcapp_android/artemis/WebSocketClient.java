@@ -2,38 +2,35 @@ package health.medunited.nfcapp_android.artemis;
 
 import android.content.Context;
 import android.util.Log;
-
+import health.medunited.nfcapp_android.egk.CardCommandHandler;
 import org.eclipse.paho.client.mqttv3.MqttMessage;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
-
-import java.net.URI;
-import java.net.URISyntaxException;
-import java.security.cert.X509Certificate;
-import java.util.Set;
-import java.util.UUID;
 
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLSocketFactory;
 import javax.net.ssl.TrustManager;
 import javax.net.ssl.X509TrustManager;
 import javax.xml.bind.DatatypeConverter;
-
-import health.medunited.nfcapp_android.egk.CardCommandHandler;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.security.cert.X509Certificate;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
 
 public class WebSocketClient implements Client {
 
-    private final String cardSessionId = UUID.randomUUID().toString();
     private static final Set<String> PROCESSABLE_TYPES_OF_MESSAGES = Set.of(
             "sendAPDU",
             "eRezeptTokensFromAVS", "eRezeptBundlesFromAVS",
             "receiveTasklistError", "genericErrorMessage");
-    dev.gustavoavila.websocketclient.WebSocketClient webSocketClient;
-    private CallbackHandler callback;
-    private String correlationId;
-
+    private final String cardSessionId = UUID.randomUUID().toString();
     private final URI brokerUrl;
+    dev.gustavoavila.websocketclient.WebSocketClient webSocketClient;
+    private final Set<CallbackHandler> callbackHandlers = new HashSet<>();
+    private String correlationId;
 
     public WebSocketClient(String brokerUrl) throws URISyntaxException {
         this.brokerUrl = new URI(brokerUrl);
@@ -118,12 +115,9 @@ public class WebSocketClient implements Client {
                     String payloadDecoded = new String(DatatypeConverter.parseBase64Binary(payload));
                     JSONObject payloadJson = new JSONObject(payloadDecoded);
                     messagePayload = switch (type) {
-                        case "eRezeptTokensFromAVS", "eRezeptBundlesFromAVS" ->
-                                payloadJson.toString().getBytes();
-                        case "receiveTasklistError" ->
-                                payloadJson.getString("errormessage").getBytes();
-                        case "genericErrorMessage" ->
-                                payloadJson.getString("error").getBytes();
+                        case "eRezeptTokensFromAVS", "eRezeptBundlesFromAVS" -> payloadJson.toString().getBytes();
+                        case "receiveTasklistError" -> payloadJson.getString("errormessage").getBytes();
+                        case "genericErrorMessage" -> payloadJson.getString("error").getBytes();
                         default -> {
                             String apdu = payloadJson.getString("apdu");
                             yield DatatypeConverter.parseBase64Binary(apdu);
@@ -132,7 +126,9 @@ public class WebSocketClient implements Client {
 
                     MqttMessage mqttMessage = new MqttMessage();
                     mqttMessage.setPayload(messagePayload);
-                    callback.onMessageArrived("Websocket", type, mqttMessage);
+                    for (CallbackHandler callback : WebSocketClient.this.callbackHandlers) {
+                        callback.onMessageArrived("Websocket", type, mqttMessage);
+                    }
                 } catch (JSONException e) {
                     Log.e(WebSocketClient.class.getName(), "onTextReceived could not process message", e);
                 }
@@ -207,8 +203,13 @@ public class WebSocketClient implements Client {
     }
 
     @Override
-    public void setCallback(CallbackHandler callback) {
-        this.callback = callback;
+    public void subscribe(CallbackHandler callback) {
+        this.callbackHandlers.add(callback);
+    }
+
+    @Override
+    public void unsubscribe(CallbackHandler callback) {
+        this.callbackHandlers.remove(callback);
     }
 
     @Override

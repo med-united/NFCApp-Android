@@ -45,7 +45,11 @@ public class ClientManager {
     }
 
     public void subscribe(CallbackHandler callbackHandler) {
-        client.setCallback(callbackHandler);
+        client.subscribe(callbackHandler);
+    }
+
+    public void unsubscribe(CallbackHandler callbackHandler) {
+        client.unsubscribe(callbackHandler);
     }
 
     public void sendCardRemovedEvent(String deviceId) {
