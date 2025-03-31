@@ -1,91 +1,87 @@
-package health.medunited.nfcapp_android.activities.util;
+package health.medunited.nfcapp_android.activities.util
 
-import android.content.Context;
-import android.text.Editable;
-import android.text.TextWatcher;
-import android.view.KeyEvent;
-import android.view.inputmethod.InputMethodManager;
-import android.widget.EditText;
+import android.app.Activity
+import android.content.Context
+import android.text.Editable
+import android.text.TextWatcher
+import android.view.KeyEvent
+import android.view.View
+import android.view.inputmethod.InputMethodManager
+import android.widget.EditText
+import com.google.android.material.textfield.TextInputLayout
+import java.util.function.Consumer
 
-import androidx.appcompat.app.AppCompatActivity;
+class DigitsInput
+    (context: Activity, resourceIds: List<Int>) {
 
-import com.google.android.material.textfield.TextInputLayout;
+    private val digits: ArrayList<EditText> = ArrayList()
 
-import java.util.ArrayList;
-import java.util.List;
-
-public class DigitsInput {
-    private final List<EditText> digits;
-
-    public DigitsInput(AppCompatActivity context, List<Integer> resourceIds) {
-        digits = new ArrayList<>();
-        resourceIds.forEach(id -> digits.add(
-                ((TextInputLayout) context.findViewById(id)).getEditText()));
-
-        for (int index = 0; index < digits.size() - 1; index++) {
-            EditText digit = digits.get(index);
-            EditText nextDigit = digits.get(index + 1);
-            digit.addTextChangedListener(new IgnoringTextWatcher() {
-                @Override
-                public void onTextChanged(CharSequence s, int start, int before, int count) {
-                    if (s.length() == 1) {
-                        nextDigit.requestFocus();
+    init {
+        resourceIds.forEach(Consumer { id: Int ->
+            digits.add(
+                (context.findViewById<View>(id) as TextInputLayout).editText!!
+            )
+        })
+        for (index in 0..<digits.size - 1) {
+            val digit = digits[index]
+            val nextDigit = digits[index + 1]
+            digit.addTextChangedListener(object : IgnoringTextWatcher() {
+                override fun onTextChanged(s: CharSequence, start: Int, before: Int, count: Int) {
+                    if (s.length == 1) {
+                        nextDigit.requestFocus()
                     }
                 }
-            });
+            })
         }
-
-        digits.get(digits.size() - 1).addTextChangedListener(new IgnoringTextWatcher() {
-            @Override
-            public void afterTextChanged(Editable s) {
-                if (s.length() == 1) {
+        digits[digits.size - 1].addTextChangedListener(object : IgnoringTextWatcher() {
+            override fun afterTextChanged(s: Editable) {
+                if (s.length == 1) {
                     // Hide the keyboard
-                    InputMethodManager imm = (InputMethodManager) context.getSystemService(Context.INPUT_METHOD_SERVICE);
-                    imm.hideSoftInputFromWindow(digits.get(digits.size() - 1).getWindowToken(), 0);
+                    val imm = context.getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+                    imm.hideSoftInputFromWindow(digits[digits.size - 1].windowToken, 0)
                 }
             }
-        });
+        })
     }
 
-
-    public void addTextChangedListener(TextWatcher textWatcher) {
-        digits.forEach(digit -> digit.addTextChangedListener(textWatcher));
+    fun addTextChangedListener(textWatcher: TextWatcher?) {
+        digits.forEach(Consumer { digit: EditText -> digit.addTextChangedListener(textWatcher) })
     }
 
-    private EditText getFocusedEditText() {
-        for (EditText editText : digits) {
+    private fun getFocusedEditText(): EditText? {
+        for (editText in digits) {
             if (editText.hasFocus()) {
-                return editText;
+                return editText
             }
         }
-        return null;
+        return null
     }
 
-    public boolean onKeyDown(int keyCode, KeyEvent event) {
+    fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         if (keyCode == KeyEvent.KEYCODE_DEL) {
-            EditText focusedEditText = getFocusedEditText();
+            val focusedEditText = getFocusedEditText()
             if (focusedEditText != null) {
-                int previousDigitIndex = digits.indexOf(focusedEditText) - 1;
+                val previousDigitIndex = digits.indexOf(focusedEditText) - 1
                 if (previousDigitIndex >= 0) {
-                    EditText previousDigitEditText = digits.get(previousDigitIndex);
-                    previousDigitEditText.requestFocus();
-                    previousDigitEditText.setText("");
+                    val previousDigitEditText = digits[previousDigitIndex]
+                    previousDigitEditText.requestFocus()
+                    previousDigitEditText.setText("")
                 }
-                return true;
+                return true
             }
         }
-        return false;
+        return false
     }
 
-    public boolean isComplete() {
+    fun isComplete(): Boolean {
         return digits.stream()
-                .map(digit -> !digit.getText().toString().isBlank())
-                .reduce(true, (a, b) -> a && b);
+            .map { digit: EditText -> !digit.text.toString().isBlank() }
+            .reduce(true) { a: Boolean, b: Boolean -> a && b }
     }
 
-    public String getText() {
+    fun getText(): String {
         return digits.stream()
-                .map(digit -> digit.getText().toString())
-                .reduce("", String::concat);
+            .map { digit: EditText -> digit.text.toString() }
+            .reduce("") { obj: String, str: String -> obj + str }
     }
 }

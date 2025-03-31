@@ -10,8 +10,8 @@ import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.textfield.TextInputLayout
 import health.medunited.nfcapp_android.NFCApp
 import health.medunited.nfcapp_android.R
-import health.medunited.nfcapp_android.activities.util.ActivityBehaviourUtils.defaultBackButtonBehaviour
 import health.medunited.nfcapp_android.activities.util.IgnoringTextWatcher
+import health.medunited.nfcapp_android.activities.util.defaultBackButtonBehaviour
 import health.medunited.nfcapp_android.artemis.CardTerminalMessage
 import health.medunited.nfcapp_android.artemis.ClientManager
 import org.json.JSONArray

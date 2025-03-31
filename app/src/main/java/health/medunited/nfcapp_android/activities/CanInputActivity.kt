@@ -10,9 +10,9 @@ import android.widget.Button
 import androidx.appcompat.app.AppCompatActivity
 import health.medunited.nfcapp_android.NFCApp
 import health.medunited.nfcapp_android.R
-import health.medunited.nfcapp_android.activities.util.ActivityBehaviourUtils.defaultBackButtonBehaviour
 import health.medunited.nfcapp_android.activities.util.DigitsInput
 import health.medunited.nfcapp_android.activities.util.IgnoringTextWatcher
+import health.medunited.nfcapp_android.activities.util.defaultBackButtonBehaviour
 
 class CanInputActivity : AppCompatActivity() {
     private lateinit var continueButton: Button
@@ -28,13 +28,13 @@ class CanInputActivity : AppCompatActivity() {
         )
         continueButton = findViewById(R.id.continue_button)
         digitsInput.addTextChangedListener(object : IgnoringTextWatcher() {
-            override fun afterTextChanged(s: Editable?) {
+            override fun afterTextChanged(s: Editable) {
                 continueButton.isEnabled = digitsInput.isComplete()
             }
         })
         continueButton.isEnabled = false
         continueButton.setOnClickListener {
-            val cardAccessNumber = digitsInput.text
+            val cardAccessNumber = digitsInput.getText()
             (application as NFCApp).cardAccessNumber = cardAccessNumber
             val intent = Intent(this@CanInputActivity, CardReadingActivity::class.java)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {

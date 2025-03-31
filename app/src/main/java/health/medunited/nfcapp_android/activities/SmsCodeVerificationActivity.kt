@@ -8,8 +8,8 @@ import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.textfield.TextInputLayout
 import health.medunited.nfcapp_android.R
-import health.medunited.nfcapp_android.activities.util.ActivityBehaviourUtils.defaultBackButtonBehaviour
 import health.medunited.nfcapp_android.activities.util.IgnoringTextWatcher
+import health.medunited.nfcapp_android.activities.util.defaultBackButtonBehaviour
 import health.medunited.nfcapp_android.artemis.CallbackHandler
 import health.medunited.nfcapp_android.artemis.CardTerminalMessage
 import health.medunited.nfcapp_android.artemis.ClientManager
@@ -33,7 +33,7 @@ class SmsCodeVerificationActivity : AppCompatActivity(), CallbackHandler {
 
         val smsCodeInput = findViewById<TextInputLayout>(R.id.sms_code)?.editText
         smsCodeInput?.addTextChangedListener(object : IgnoringTextWatcher() {
-            override fun afterTextChanged(s: Editable?) {
+            override fun afterTextChanged(s: Editable) {
                 // Enable button only when input length is 6
                 confirmButton.isEnabled = s?.length == 6
                 smsCodeInput.setError(null)

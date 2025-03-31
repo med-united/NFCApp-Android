@@ -10,7 +10,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import health.medunited.nfcapp_android.R
-import health.medunited.nfcapp_android.activities.util.ActivityBehaviourUtils
+import health.medunited.nfcapp_android.activities.util.defaultBackButtonBehaviour
 import health.medunited.nfcapp_android.activities.webview.EXTRA_PRESCRIPTION_URLS
 import health.medunited.nfcapp_android.activities.webview.WebviewActivity
 import health.medunited.nfcapp_android.prescription.Prescription
@@ -44,7 +44,7 @@ class PrescriptionRedeemActivity : AppCompatActivity(), PrescriptionAdapter.OnIt
             subtitle.text = "Keine Rezepte auf der Karte gefunden."
         }
 
-        ActivityBehaviourUtils.defaultBackButtonBehaviour(this)
+        defaultBackButtonBehaviour(this)
     }
 
     override fun onResume() {

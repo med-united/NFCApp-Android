@@ -8,7 +8,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import health.medunited.nfcapp_android.NFCApp
 import health.medunited.nfcapp_android.R
-import health.medunited.nfcapp_android.activities.util.ActivityBehaviourUtils.defaultBackButtonBehaviour
+import health.medunited.nfcapp_android.activities.util.defaultBackButtonBehaviour
 import health.medunited.nfcapp_android.databinding.ActivityWebshopBinding
 
 const val EXTRA_PRESCRIPTION_URLS: String = "health.medunited.nfcapp_android.EXTRA_PRESCRIPTION_URLS"

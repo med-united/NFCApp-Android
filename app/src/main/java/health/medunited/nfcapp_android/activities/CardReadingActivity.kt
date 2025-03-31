@@ -14,7 +14,7 @@ import de.gematik.ti.cardreader.provider.nfc.control.NfcCardChecker
 import de.gematik.ti.cardreader.provider.nfc.entities.NfcCardReader
 import health.medunited.nfcapp_android.NFCApp
 import health.medunited.nfcapp_android.R
-import health.medunited.nfcapp_android.activities.util.ActivityBehaviourUtils
+import health.medunited.nfcapp_android.activities.util.defaultBackButtonBehaviour
 import health.medunited.nfcapp_android.artemis.CallbackHandler
 import health.medunited.nfcapp_android.artemis.CardTerminalMessage
 import health.medunited.nfcapp_android.artemis.ClientManager
@@ -65,7 +65,7 @@ class CardReadingActivity : AppCompatActivity(), CallbackHandler, CardActivityLi
         cardCommandHandler = CardCommandHandler(cardAccessNumber, deviceId, this)
         cardAbsentEventSubscriber = CardAbsentEventSubscriber(this, deviceId)
 
-        ActivityBehaviourUtils.defaultBackButtonBehaviour(this)
+        defaultBackButtonBehaviour(this)
 
         subscribeToDeviceEvents()
         publishDeviceFUMessage()
