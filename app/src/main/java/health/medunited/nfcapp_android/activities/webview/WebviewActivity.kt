@@ -37,10 +37,10 @@ class WebviewActivity : AppCompatActivity() {
         val webSettings = webview.settings
         webSettings.javaScriptEnabled = true
 
-        val apotalWebViewClient = ApotalWebViewClient(testEnvironment)
-        apotalWebViewClient.setPrescriptionUrls(prescriptionUrls)
-        webview.webViewClient = apotalWebViewClient
+        val webViewClient = WebViewClient(testEnvironment)
+        webViewClient.setPrescriptionUrls(prescriptionUrls)
+        webview.webViewClient = webViewClient
 
-        webview.loadUrl(apotalWebViewClient.emptyCartUrl)
+        webview.loadUrl(webViewClient.getEmptyCartUrl())
     }
 }
