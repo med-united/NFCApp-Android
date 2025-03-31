@@ -35,18 +35,20 @@ class SmsCodeVerificationActivity : AppCompatActivity(), CallbackHandler {
         smsCodeInput?.addTextChangedListener(object : IgnoringTextWatcher() {
             override fun afterTextChanged(s: Editable) {
                 // Enable button only when input length is 6
-                confirmButton.isEnabled = s?.length == 6
+                confirmButton.isEnabled = s.length == 6
                 smsCodeInput.setError(null)
             }
         })
 
         confirmButton.setOnClickListener {
-            ClientManager.getInstance().subscribe(this)
             val smsCode = smsCodeInput?.text.toString()
             verifySmsCode(smsCode)
+            confirmButton.isEnabled = false
         }
 
         defaultBackButtonBehaviour(this)
+
+        ClientManager.getInstance().subscribe(this)
     }
 
     // TODO move this to CardLink SDK
@@ -93,7 +95,7 @@ class SmsCodeVerificationActivity : AppCompatActivity(), CallbackHandler {
 
     private fun onError() {
         val smsCode = (findViewById<View>(R.id.sms_code) as TextInputLayout).editText
-        smsCode!!.error = "Falscher Code"
+        smsCode?.error = "Falscher Code"
     }
 
     private fun nextActivity() {

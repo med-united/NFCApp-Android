@@ -12,15 +12,18 @@ import health.medunited.nfcapp_android.NFCApp
 import health.medunited.nfcapp_android.R
 import health.medunited.nfcapp_android.activities.util.IgnoringTextWatcher
 import health.medunited.nfcapp_android.activities.util.defaultBackButtonBehaviour
+import health.medunited.nfcapp_android.artemis.CallbackHandler
 import health.medunited.nfcapp_android.artemis.CardTerminalMessage
 import health.medunited.nfcapp_android.artemis.ClientManager
+import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken
+import org.eclipse.paho.client.mqttv3.MqttMessage
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 import java.nio.charset.StandardCharsets
 import java.util.*
 
-class PhoneNumberInputActivity : AppCompatActivity() {
+class PhoneNumberInputActivity : AppCompatActivity(), CallbackHandler {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -45,18 +48,15 @@ class PhoneNumberInputActivity : AppCompatActivity() {
             requestSmsCode(phoneNumberString)
             // save valid phone number future runs
             (application as NFCApp).phoneNumber = phoneNumberString
-
-            val intent = Intent(this, SmsCodeVerificationActivity::class.java)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                intent.setPackage(applicationContext.packageName)
-            }
-            startActivity(intent)
-            finishAndRemoveTask()
+            continueButton.isEnabled = false
         }
 
         defaultBackButtonBehaviour(this)
+
+        ClientManager.getInstance().subscribe(this)
     }
 
+    // TODO move this to CardLink SDK
     private fun requestSmsCode(phone_number_string: String) {
         try {
             val clientManager = ClientManager.getInstance()
@@ -82,5 +82,40 @@ class PhoneNumberInputActivity : AppCompatActivity() {
         } catch (ex: JSONException) {
             throw RuntimeException(ex)
         }
+    }
+
+    override fun onMessageArrived(topic: String?, type: String, message: MqttMessage) {
+        when (type) {
+            "requestSMSCodeResponse" ->
+                // {"smsStatus":"The SMS validation code was succesfully sent to +49xxxxxxxxxx, messageId = 007bbeb9-b18c-55dd-98e1-dedd42afde2c"}
+                runOnUiThread { this.nextActivity() }
+
+            "genericErrorMessage" -> {
+                runOnUiThread { this.onError() }
+            }
+        }
+    }
+
+    private fun onError() {
+        val phoneNumber = (findViewById<View>(R.id.phone_number) as TextInputLayout).editText
+        phoneNumber?.error = "SMS fehlgeschlagen"
+    }
+
+    private fun nextActivity() {
+        val intent = Intent(this, SmsCodeVerificationActivity::class.java)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            intent.setPackage(applicationContext.packageName)
+        }
+        ClientManager.getInstance().unsubscribe(this)
+        startActivity(intent)
+        finishAndRemoveTask()
+    }
+
+    override fun onConnectionLost() {
+        // do nothing
+    }
+
+    override fun onDeliveryComplete(token: IMqttDeliveryToken?) {
+        // do nothing
     }
 }

@@ -24,12 +24,13 @@ public class WebSocketClient implements Client {
 
     private static final Set<String> PROCESSABLE_TYPES_OF_MESSAGES = Set.of(
             "sendAPDU",
+            "requestSMSCodeResponse", "confirmSMSCodeResponse",
             "eRezeptTokensFromAVS", "eRezeptBundlesFromAVS",
             "receiveTasklistError", "genericErrorMessage");
     private final String cardSessionId = UUID.randomUUID().toString();
     private final URI brokerUrl;
-    dev.gustavoavila.websocketclient.WebSocketClient webSocketClient;
     private final Set<CallbackHandler> callbackHandlers = new HashSet<>();
+    dev.gustavoavila.websocketclient.WebSocketClient webSocketClient;
     private String correlationId;
 
     public WebSocketClient(String brokerUrl) throws URISyntaxException {
@@ -62,7 +63,7 @@ public class WebSocketClient implements Client {
             // Erstelle eine SSLSocketFactory, die alle Zertifikate akzeptiert
             return sc.getSocketFactory();
         } catch (Exception e) {
-            e.printStackTrace();
+            Log.e(WebSocketClient.class.getName(), "getNaiveSSLSocketFactory", e);
             return null;
         }
     }
@@ -115,7 +116,10 @@ public class WebSocketClient implements Client {
                     String payloadDecoded = new String(DatatypeConverter.parseBase64Binary(payload));
                     JSONObject payloadJson = new JSONObject(payloadDecoded);
                     messagePayload = switch (type) {
-                        case "eRezeptTokensFromAVS", "eRezeptBundlesFromAVS" -> payloadJson.toString().getBytes();
+                        case "eRezeptTokensFromAVS",
+                             "eRezeptBundlesFromAVS",
+                             "requestSMSCodeResponse",
+                             "confirmSMSCodeResponse" -> payloadJson.toString().getBytes();
                         case "receiveTasklistError" -> payloadJson.getString("errormessage").getBytes();
                         case "genericErrorMessage" -> payloadJson.getString("error").getBytes();
                         default -> {

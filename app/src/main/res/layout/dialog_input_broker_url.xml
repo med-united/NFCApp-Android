@@ -35,12 +35,6 @@
         android:layout_margin="10dp"
         android:text="@string/info_type_broker_url" />
 
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_margin="10dp"
-        android:text="@string/info_type_broker_url" />
-
     <androidx.appcompat.widget.SwitchCompat
         android:id="@+id/testing_environment"
         android:layout_width="match_parent"
