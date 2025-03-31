@@ -12,7 +12,7 @@
         android:entries="@array/protocols" />
 
     <Spinner
-        android:id="@+id/edit_text_input"
+        android:id="@+id/broker_selector"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_margin="10dp"

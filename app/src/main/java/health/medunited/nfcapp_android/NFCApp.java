@@ -2,23 +2,30 @@ package health.medunited.nfcapp_android;
 
 import android.annotation.SuppressLint;
 import android.app.Application;
-import android.content.Context;
+import android.os.Build;
 import android.provider.Settings;
 import android.util.Log;
-
+import health.medunited.nfcapp_android.exception.GlobalExceptionHandler;
 import org.greenrobot.eventbus.EventBus;
+import org.slf4j.impl.HandroidLoggerAdapter;
 
 public class NFCApp extends Application {
+    static {
+        HandroidLoggerAdapter.DEBUG = BuildConfig.DEBUG;
+        HandroidLoggerAdapter.ANDROID_API_LEVEL = Build.VERSION.SDK_INT;
+        HandroidLoggerAdapter.APP_NAME = "NFCApp";
+    }
+
     private String cardAccessNumber;
     private String phoneNumber;
     private boolean testEnvironment;
-
     private String androidId;
 
     @SuppressLint("HardwareIds")
     @Override
     public void onCreate() {
         super.onCreate();
+        Thread.setDefaultUncaughtExceptionHandler(new GlobalExceptionHandler());
         NFCAppEventBusIndex eventBusIndex = new NFCAppEventBusIndex();
         EventBus.builder().addIndex(eventBusIndex).installDefaultEventBus();
         androidId = Settings.Secure.getString(this.getContentResolver(), Settings.Secure.ANDROID_ID);
