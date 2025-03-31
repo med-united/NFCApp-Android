@@ -36,7 +36,6 @@ class WebviewActivity : AppCompatActivity() {
 
         val webSettings = webview.settings
         webSettings.javaScriptEnabled = true
-        webview.addJavascriptInterface(ToastWebAppInterface(this), "Android")
 
         val apotalWebViewClient = ApotalWebViewClient(testEnvironment)
         apotalWebViewClient.setPrescriptionUrls(prescriptionUrls)
