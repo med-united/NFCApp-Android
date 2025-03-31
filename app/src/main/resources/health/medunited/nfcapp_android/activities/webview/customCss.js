@@ -7,8 +7,8 @@ if (document.readyState === "loading") {
 }
 
 function injectCustomCSS(event) {
-    var parent = document.getElementsByTagName('head').item(0);
-    var style = document.createElement('style');
+    const parent = document.getElementsByTagName('head').item(0);
+    const style = document.createElement('style');
     style.type = 'text/css';
     // Tell the browser to BASE64-decode the string into your script !!!
     style.innerHTML = window.atob('%{encodedCSS}');

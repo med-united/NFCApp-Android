@@ -16,11 +16,11 @@ class WebViewClient(useTestingEnvironment: Boolean) : AndroidWebkitWebViewClient
     private var injectJavaScript = true
     private var prescriptionUrls = emptyList<String>()
 
-    private fun injectJs(view: WebView, javaScript: String?) {
-        Log.v("JavaScript", javaScript!!)
+    private fun injectJs(view: WebView, javaScript: String) {
+        Log.v("JavaScript", javaScript)
         view.evaluateJavascript(
-            "(function() { $javaScript return 'JavaScript executed successfully.';})();"
-        ) { value: String? -> Log.d("JavaScript", value!!) }
+            "(function() { $javaScript return 'JavaScript executed successfully.'; })();"
+        ) { value: String -> Log.d("JavaScript", value) }
     }
 
     private fun getAddToBasketJs(shopBaseUrl: String, prescriptionUrls: List<String>): String {
@@ -74,7 +74,7 @@ class WebViewClient(useTestingEnvironment: Boolean) : AndroidWebkitWebViewClient
             val shopBaseUrl = getBaseUrl()
             injectJs(
                 view, """
-                 $RESSOURCES.customCssJS
+                 ${RESSOURCES.customCssJS}
                  ${getAddToBasketJs(shopBaseUrl, prescriptionUrls)}
                  """.trimIndent()
             )

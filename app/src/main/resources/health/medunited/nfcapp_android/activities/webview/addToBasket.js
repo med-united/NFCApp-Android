@@ -12,8 +12,8 @@ if (document.readyState === "loading") {
 }
 
 function injectKronsoftEncryptJS(event) {
-    var parentTag = document.getElementsByTagName('head').item(0);
-    var scriptTag = document.createElement('script');
+    const parentTag = document.getElementsByTagName('head').item(0);
+    const scriptTag = document.createElement('script');
     scriptTag.type = 'text/javascript';
     scriptTag.src = '/ecommerce/images/js/KronsoftEncryptor.min.js'
     scriptTag.onload = addToBasket;
@@ -48,17 +48,22 @@ function addToBasket() {
             "method": "POST",
             "mode": "cors",
             "credentials": "include"
-        }).then(async (response) => {
-            if (!response.ok) {
+        }).then((response) => {
+            if (response.ok) {
+                response.text().then((text) => {
+                    if (text === 'success') {
+                        console.log('Success. (encryptedString:' + encryptedString + ', hash: ' + hash + ')');
+                    } else if (text === 'success_already_added') {
+                        console.log('Already added. (encryptedString:' + encryptedString + ', hash: ' + hash + ')');
+                    } else {
+                        console.log('Something went wrong. (encryptedString:' + encryptedString + ', hash: ' + hash + ')');
+                        throw new Error(`Response text: ` + text);
+                    }
+                });
+            } else {
                 throw new Error(`Response status: ` + response.status);
             }
-            return response.text().then((text) => {
-                if (text !== 'success' && text !== 'success_already_added') {
-                    console.log('Something went wrong. (encryptedString:' + encryptedString + ', hash: ' + hash + ')')
-                    throw new Error(`Response text: ` + text);
-                }
-                return true;
-            });
+            return true;
         });
     }
 
@@ -66,10 +71,12 @@ function addToBasket() {
         const promises = [];
         %{prescriptionUrls}.forEach(prescriptionUrl => {
             // do the encryption
-            const stringToEncrypt = JSON.stringify({urls: [prescriptionUrl]});
+            const stringToEncrypt = JSON.stringify({urls:[prescriptionUrl]});
             const encryptedString = KronsoftEncryptor.encrypt(publicKey, stringToEncrypt);
-            promises.push(hashValue(prescriptionUrl)
-                .then((hash) => addToCartBarcodeProduct(encryptedString, hash)));
+            promises.push(
+                hashValue(prescriptionUrl)
+                    .then((hash) => addToCartBarcodeProduct(encryptedString, hash))
+            );
         });
         return promises;
     }
