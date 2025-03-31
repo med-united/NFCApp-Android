@@ -20,7 +20,7 @@ android {
 
         javaCompileOptions {
             annotationProcessorOptions {
-                arguments = [ eventBusIndex : 'health.medunited.nfcapp_android.NFCAppEventBusIndex' ]
+                arguments = [ eventBusIndex : 'health.medunited.nfcapp_android.GeneratedNFCAppEventBusIndex' ]
             }
         }
 

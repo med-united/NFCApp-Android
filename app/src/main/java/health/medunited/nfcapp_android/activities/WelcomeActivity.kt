@@ -46,7 +46,7 @@ class WelcomeActivity : AppCompatActivity() {
         if (BuildConfig.BUILD_TYPE === "debug") {
             showDialogToInsertBrokerUrl()
         } else {
-            val deviceId = (application as NFCApp).androidId
+            val deviceId = (application as NFCApp).getAndroidId()
             ClientManager.init(
                 ClientProtocol.WEBSOCKET,
                 "wss://cardlink-production.service-health.de:8444/websocket/3-09.2.158700.16.024",
@@ -103,7 +103,7 @@ class WelcomeActivity : AppCompatActivity() {
             map["broker"] = brokerComboSelect
             map["protocol"] = protocolString
 
-            (applicationContext as NFCApp).isTestEnvironment = testEnvironment.isChecked
+            (applicationContext as NFCApp).useTestEnvironment = testEnvironment.isChecked
 
             try {
                 onBrockerDialogConfirm(map)
@@ -124,7 +124,7 @@ class WelcomeActivity : AppCompatActivity() {
         }
         val protocolString = userInput["protocol"]
 
-        val deviceId = (application as NFCApp).androidId
+        val deviceId = (application as NFCApp).getAndroidId()
         ClientManager.init(
             if (protocolString == "mqtt") ClientProtocol.MQTT else ClientProtocol.WEBSOCKET,
             brokerUrl,

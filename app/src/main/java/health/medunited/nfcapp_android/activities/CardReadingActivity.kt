@@ -60,7 +60,7 @@ class CardReadingActivity : AppCompatActivity(), CallbackHandler, CardActivityLi
         initializeNfcAdapter()
         initializeCardReader()
 
-        deviceId = (getApplication() as NFCApp).androidId
+        deviceId = (getApplication() as NFCApp).getAndroidId()
         val cardAccessNumber = (getApplication() as NFCApp).cardAccessNumber
         cardCommandHandler = CardCommandHandler(cardAccessNumber, deviceId, this)
         cardAbsentEventSubscriber = CardAbsentEventSubscriber(this, deviceId)
