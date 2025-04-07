@@ -9,6 +9,8 @@ import health.medunited.nfcapp_android.exception.GlobalExceptionHandler
 import org.greenrobot.eventbus.EventBus
 import org.slf4j.impl.HandroidLoggerAdapter
 
+private const val DEMO_PHONE_NUMBER: String = "+4917139200023"
+
 class NFCApp : Application() {
 
     var cardAccessNumber: String? = null
@@ -28,9 +30,9 @@ class NFCApp : Application() {
     override fun onCreate() {
         super.onCreate()
 
-        HandroidLoggerAdapter.DEBUG = BuildConfig.DEBUG;
-        HandroidLoggerAdapter.ANDROID_API_LEVEL = Build.VERSION.SDK_INT;
-        HandroidLoggerAdapter.APP_NAME = "NFCApp";
+        HandroidLoggerAdapter.DEBUG = BuildConfig.DEBUG
+        HandroidLoggerAdapter.ANDROID_API_LEVEL = Build.VERSION.SDK_INT
+        HandroidLoggerAdapter.APP_NAME = "NFCApp"
 
         Thread.setDefaultUncaughtExceptionHandler(GlobalExceptionHandler())
 
@@ -40,6 +42,10 @@ class NFCApp : Application() {
         androidId = Settings.Secure.getString(this.contentResolver, Settings.Secure.ANDROID_ID)
 
         Log.d("App", "andoidId:$androidId")
+    }
+
+    fun isDemoMode(): Boolean {
+        return phoneNumber?.equals(DEMO_PHONE_NUMBER) ?: false
     }
 
     fun getAndroidId(): String {

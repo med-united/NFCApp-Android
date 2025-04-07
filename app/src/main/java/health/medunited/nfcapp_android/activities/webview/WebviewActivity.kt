@@ -22,7 +22,8 @@ class WebviewActivity : AppCompatActivity() {
         val binding: ActivityWebshopBinding = ActivityWebshopBinding.inflate(layoutInflater)
         setContentView(binding.getRoot())
 
-        val useTestEnvironment = (applicationContext as NFCApp).useTestEnvironment
+        val useTestEnvironment =
+            (applicationContext as NFCApp).useTestEnvironment || (applicationContext as NFCApp).isDemoMode()
         val prescriptionUrls = intent.getStringArrayListExtra(EXTRA_PRESCRIPTION_URLS)
         setupWebView(prescriptionUrls ?: emptyList(), useTestEnvironment)
 

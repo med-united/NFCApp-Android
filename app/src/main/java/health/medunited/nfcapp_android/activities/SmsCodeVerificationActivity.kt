@@ -22,6 +22,8 @@ import org.json.JSONObject
 import java.nio.charset.StandardCharsets
 import java.util.*
 
+private const val DEMO_SMS_CODE: String = "231275"
+
 class SmsCodeVerificationActivity : AppCompatActivity(), CallbackHandler {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -47,9 +49,19 @@ class SmsCodeVerificationActivity : AppCompatActivity(), CallbackHandler {
 
         confirmButton.setOnClickListener {
             val smsCode = smsCodeInput?.text.toString()
+
             (application as NFCApp).smsCode = smsCode
-            verifySmsCode(smsCode)
             confirmButton.isEnabled = false
+
+            if ((application as NFCApp).isDemoMode()) {
+                if (smsCode.equals(DEMO_SMS_CODE)) {
+                    this.nextActivity()
+                } else {
+                    this.onError()
+                }
+            } else {
+                verifySmsCode(smsCode)
+            }
         }
 
         defaultBackButtonBehaviour(this)

@@ -45,10 +45,17 @@ class PhoneNumberInputActivity : AppCompatActivity(), CallbackHandler {
         continueButton.setOnClickListener { v: View? ->
             // Get the entered digits
             val phoneNumberString = phoneNumberInput.text.toString()
-            requestSmsCode(phoneNumberString)
-            // save valid phone number future runs
+
+            // save valid phone number for future runs
             (application as NFCApp).phoneNumber = phoneNumberString
             continueButton.isEnabled = false
+
+            if ((application as NFCApp).isDemoMode()) {
+                this.nextActivity()
+            } else {
+                requestSmsCode(phoneNumberString)
+            }
+
         }
 
         defaultBackButtonBehaviour(this)

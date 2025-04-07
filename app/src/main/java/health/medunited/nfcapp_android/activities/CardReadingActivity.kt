@@ -23,10 +23,7 @@ import health.medunited.nfcapp_android.egk.CardActivityListener
 import health.medunited.nfcapp_android.egk.CardActivityListener.ErrorMessage
 import health.medunited.nfcapp_android.egk.CardActivityListener.ProgressMessage
 import health.medunited.nfcapp_android.egk.CardCommandHandler
-import health.medunited.nfcapp_android.prescription.Prescription
-import health.medunited.nfcapp_android.prescription.PrescriptionBundlesReader
-import health.medunited.nfcapp_android.prescription.PrescriptionReaderException
-import health.medunited.nfcapp_android.prescription.PrescriptionTokensReader
+import health.medunited.nfcapp_android.prescription.*
 import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken
 import org.eclipse.paho.client.mqttv3.MqttMessage
 import org.greenrobot.eventbus.EventBus
@@ -69,6 +66,21 @@ class CardReadingActivity : AppCompatActivity(), CallbackHandler, CardActivityLi
 
         subscribeToDeviceEvents()
         publishDeviceFUMessage()
+
+        if ((application as NFCApp).isDemoMode()) {
+            simulateCardEvents()
+        }
+    }
+
+    private fun simulateCardEvents() {
+        onMessageArrived(
+            "Websocket", "eRezeptTokensFromAVS",
+            MqttMessage(PrescriptionSamples.TOKENS_PAYLOAD)
+        )
+        onMessageArrived(
+            "Websocket", "eRezeptBundlesFromAVS",
+            MqttMessage(PrescriptionSamples.BUNDLES_PAYLOAD)
+        )
     }
 
     override fun onResume() {
@@ -99,6 +111,7 @@ class CardReadingActivity : AppCompatActivity(), CallbackHandler, CardActivityLi
                 try {
                     prescriptions = PrescriptionTokensReader.readPrescriptionTokens(payload)
                 } catch (e: PrescriptionReaderException) {
+                    Log.e(this.localClassName, "Error reading prescription tokens", e)
                     onError(ErrorMessage.READ_PRESCRIPTIONS_FAILED)
                 }
             }
@@ -123,9 +136,10 @@ class CardReadingActivity : AppCompatActivity(), CallbackHandler, CardActivityLi
                                 prescription.acceptDate = task.acceptDate
                             }
                         })
-                    prescriptions = medications;
+                    prescriptions = medications
                     runOnUiThread { navigateToNextActivity() }
                 } catch (e: PrescriptionReaderException) {
+                    Log.e(this.localClassName, "Error reading prescription bundles", e)
                     onError(ErrorMessage.READ_PRESCRIPTIONS_FAILED)
                 }
             }
@@ -215,7 +229,7 @@ class CardReadingActivity : AppCompatActivity(), CallbackHandler, CardActivityLi
 
     private fun navigateToNextActivity() {
         val intent = Intent(this@CardReadingActivity, PrescriptionRedeemActivity::class.java)
-        intent.putExtra("prescriptions", prescriptions.toTypedArray());
+        intent.putExtra("prescriptions", prescriptions.toTypedArray())
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             intent.setPackage(applicationContext.packageName)
