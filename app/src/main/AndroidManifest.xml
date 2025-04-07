@@ -38,9 +38,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity android:name=".activities.PhoneNumberInputActivity" />
-        <activity android:name=".activities.SmsCodeVerificationActivity" />
-        <activity android:name=".activities.CanInputActivity" />
+        <activity android:name=".activities.PhoneNumberInputActivity"
+                  android:windowSoftInputMode="stateVisible|adjustResize" />
+        <activity android:name=".activities.SmsCodeVerificationActivity"
+                  android:windowSoftInputMode="stateVisible|adjustResize" />
+        <activity android:name=".activities.CanInputActivity"
+                  android:windowSoftInputMode="stateVisible|adjustResize" />
         <activity android:name=".activities.CardReadingActivity" />
         <activity android:name=".activities.PrescriptionRedeemActivity" />
         <activity

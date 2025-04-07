@@ -53,7 +53,7 @@ class CardReadingActivity : AppCompatActivity(), CallbackHandler, CardActivityLi
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_card_insert)
+        setContentView(R.layout.activity_card)
 
         messageCount = 0
 
@@ -92,11 +92,10 @@ class CardReadingActivity : AppCompatActivity(), CallbackHandler, CardActivityLi
         setMessageCount(messageCount)
 
         val payload = message.payload
-        Log.v(this::class.java.name, String(payload))
 
         when (type) {
             "eRezeptTokensFromAVS" -> {
-                Log.d("Card", "Message:$type")
+                Log.v(this.localClassName, "Message:$type" + "Payload:" + String(payload))
                 try {
                     prescriptions = PrescriptionTokensReader.readPrescriptionTokens(payload)
                 } catch (e: PrescriptionReaderException) {
@@ -105,7 +104,7 @@ class CardReadingActivity : AppCompatActivity(), CallbackHandler, CardActivityLi
             }
 
             "eRezeptBundlesFromAVS" -> {
-                Log.d("Card", "Message:$type")
+                Log.v(this.localClassName, "Message:$type" + "Payload:" + String(payload))
                 try {
                     val medications = PrescriptionBundlesReader.readPrescriptionMedication(payload)
 
@@ -132,7 +131,7 @@ class CardReadingActivity : AppCompatActivity(), CallbackHandler, CardActivityLi
             }
 
             "receiveTasklistError" -> {
-                Log.e("Card", "Message:" + type + ", payload:" + String(payload))
+                Log.v(this.localClassName, "Message:$type" + "Payload:" + String(payload))
                 // cases: "The certificate is not valid"
                 // - using a production environment 'PU' eHC on reference environment 'RU'
                 // cases: Infrastructure issues - Error on https://erp-ref.zentral.erp.splitdns.ti-dienste.de ...
@@ -141,7 +140,7 @@ class CardReadingActivity : AppCompatActivity(), CallbackHandler, CardActivityLi
             }
 
             "genericErrorMessage" -> {
-                Log.e("Card", "Message:" + type + ", payload:" + String(payload))
+                Log.v(this.localClassName, "Message:$type" + "Payload:" + String(payload))
                 // cases: 610|WARNING|Operation RegisterEGK not allowed in AnonymousState.
                 // - If you
                 // previously started a card session by sending a confirm SMS code request, wait for the session to time out and retry the operation by passing a different session id if you want to use the same phone number.
@@ -150,6 +149,8 @@ class CardReadingActivity : AppCompatActivity(), CallbackHandler, CardActivityLi
             }
 
             else -> {
+                // sendAPDU
+                Log.v(this.localClassName, "Message:$type")
                 val iResponseApdu = CardCommandHandler.sendCommand(payload)
                 this.sendCardMessage(deviceId, iResponseApdu.bytes)
             }

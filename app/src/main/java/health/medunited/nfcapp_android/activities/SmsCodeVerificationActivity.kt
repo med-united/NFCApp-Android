@@ -7,6 +7,7 @@ import android.text.Editable
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
 import com.google.android.material.textfield.TextInputLayout
+import health.medunited.nfcapp_android.NFCApp
 import health.medunited.nfcapp_android.R
 import health.medunited.nfcapp_android.activities.util.IgnoringTextWatcher
 import health.medunited.nfcapp_android.activities.util.defaultBackButtonBehaviour
@@ -25,13 +26,17 @@ class SmsCodeVerificationActivity : AppCompatActivity(), CallbackHandler {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_input_sms_code)
+        setContentView(R.layout.activity_sms_code)
 
-        // Disable confirm button initially
         val confirmButton = findViewById<android.widget.Button>(R.id.button_confirm)
         confirmButton?.isEnabled = false
 
         val smsCodeInput = findViewById<TextInputLayout>(R.id.sms_code)?.editText
+        val smsCode = (application as NFCApp).smsCode
+        if (smsCode != null) {
+            smsCodeInput?.setText(smsCode)
+            confirmButton?.isEnabled = true
+        }
         smsCodeInput?.addTextChangedListener(object : IgnoringTextWatcher() {
             override fun afterTextChanged(s: Editable) {
                 // Enable button only when input length is 6
@@ -42,6 +47,7 @@ class SmsCodeVerificationActivity : AppCompatActivity(), CallbackHandler {
 
         confirmButton.setOnClickListener {
             val smsCode = smsCodeInput?.text.toString()
+            (application as NFCApp).smsCode = smsCode
             verifySmsCode(smsCode)
             confirmButton.isEnabled = false
         }

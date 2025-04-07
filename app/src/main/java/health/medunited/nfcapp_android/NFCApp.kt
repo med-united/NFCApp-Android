@@ -13,6 +13,7 @@ class NFCApp : Application() {
 
     var cardAccessNumber: String? = null
     var phoneNumber: String? = null
+    var smsCode: String? = null
     var useTestEnvironment = false
 
     /**

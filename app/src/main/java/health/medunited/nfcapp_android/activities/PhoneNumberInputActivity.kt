@@ -27,7 +27,7 @@ class PhoneNumberInputActivity : AppCompatActivity(), CallbackHandler {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_phone_insert)
+        setContentView(R.layout.activity_phone_number)
 
         val phoneNumberInput = checkNotNull((findViewById<View>(R.id.phone_number) as TextInputLayout).editText)
         val phoneNumber = (application as NFCApp).phoneNumber
@@ -86,12 +86,20 @@ class PhoneNumberInputActivity : AppCompatActivity(), CallbackHandler {
 
     override fun onMessageArrived(topic: String?, type: String, message: MqttMessage) {
         when (type) {
-            "requestSMSCodeResponse" ->
+            "requestSMSCodeResponse" -> {
                 // {"smsStatus":"The SMS validation code was succesfully sent to +49xxxxxxxxxx, messageId = 007bbeb9-b18c-55dd-98e1-dedd42afde2c"}
+                (application as NFCApp).smsCode = null
                 runOnUiThread { this.nextActivity() }
+            }
 
             "genericErrorMessage" -> {
-                runOnUiThread { this.onError() }
+                val payload = String(message.payload)
+                if (payload.contains("610|WARNING")) {
+                    // 610|WARNING|Operation RequestSMSCode not allowed in VerifiedState. If you previously started a card session by sending a confirm SMS code request, wait for the session to time out and retry the operation by passing a different session id if you want to use the same phone number.
+                    runOnUiThread { this.nextActivity() }
+                } else {
+                    runOnUiThread { this.onError() }
+                }
             }
         }
     }

@@ -20,7 +20,7 @@ class CanInputActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_can_insert)
+        setContentView(R.layout.activity_can)
 
         digitsInput = DigitsInput(
             this,

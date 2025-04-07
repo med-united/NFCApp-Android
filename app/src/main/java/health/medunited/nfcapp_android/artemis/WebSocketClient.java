@@ -108,6 +108,7 @@ public class WebSocketClient implements Client {
                     }
                     String type = firstMessage.getString("type");
                     if (!PROCESSABLE_TYPES_OF_MESSAGES.contains(type)) {
+                        Log.d(WebSocketClient.class.getName(), "Ignoring message of type " + type);
                         return;
                     }
 
