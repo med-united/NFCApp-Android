@@ -13,8 +13,8 @@ android {
         minSdk 26 // Android 8.0 "O"
         targetSdk 35 // Android 14 "UPSIDE_DOWN_CAKE"
 
-        versionCode 12
-        versionName "1.1"
+        versionCode 13
+        versionName "1.2"
 
         buildConfigField "boolean", "MOCK_PRESCRIPTIONS", "false"
 
