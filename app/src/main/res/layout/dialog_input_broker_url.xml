@@ -5,13 +5,6 @@
     android:orientation="vertical">
 
     <Spinner
-        android:id="@+id/protocol"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_margin="10dp"
-        android:entries="@array/protocols" />
-
-    <Spinner
         android:id="@+id/broker_selector"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

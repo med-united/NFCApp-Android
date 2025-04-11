@@ -4,7 +4,7 @@ import android.app.Service;
 import android.content.Intent;
 import android.os.IBinder;
 
-import health.medunited.nfcapp_android.artemis.ConnectionListener;
+import health.medunited.nfcapp_android.websocket.ConnectionListener;
 
 public class AbstractService extends Service implements ConnectionListener {
     public static final String CONNECTION_STATUS_ACTION = "health.medunited.nfcapp_android.CONNECTION_STATUS";

@@ -30,7 +30,7 @@ import de.gematik.ti.healthcardaccess.exceptions.runtime.BasicChannelException;
 import de.gematik.ti.healthcardaccess.operation.Subscriber;
 import de.gematik.ti.openhealthcard.events.request.RequestPaceKeyEvent;
 import de.gematik.ti.openhealthcard.events.response.entities.PaceKey;
-import health.medunited.nfcapp_android.artemis.ClientManager;
+import health.medunited.nfcapp_android.websocket.WebSocketClient;
 import health.medunited.nfcapp_android.codec.Message;
 
 public class CardCommandHandler {
@@ -245,7 +245,7 @@ public class CardCommandHandler {
                             event.getResponseListener()
                                     .handlePaceKey(paceKey);
                             try {
-                                ClientManager clientManager = ClientManager.getInstance();
+                                WebSocketClient clientManager = WebSocketClient.getInstance();
 
                                 byte[] fcp = sendCommand("SELECT, AID, first occurrence, Antwortdaten mit FCP", parseHexBinary("00a40404000000")).getData();
 

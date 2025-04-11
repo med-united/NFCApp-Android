@@ -6,7 +6,7 @@ CardTerminalMessage ::= SEQUENCE {
    canNumber UTF8String OPTIONAL
 }
 */
-package health.medunited.nfcapp_android.artemis;
+package health.medunited.nfcapp_android.websocket;
 
 public class CardTerminalMessage {
     private String _deviceId;

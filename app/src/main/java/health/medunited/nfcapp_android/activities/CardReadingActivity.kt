@@ -15,17 +15,15 @@ import de.gematik.ti.cardreader.provider.nfc.entities.NfcCardReader
 import health.medunited.nfcapp_android.NFCApp
 import health.medunited.nfcapp_android.R
 import health.medunited.nfcapp_android.activities.util.defaultBackButtonBehaviour
-import health.medunited.nfcapp_android.artemis.CallbackHandler
-import health.medunited.nfcapp_android.artemis.CardTerminalMessage
-import health.medunited.nfcapp_android.artemis.ClientManager
+import health.medunited.nfcapp_android.websocket.CallbackHandler
+import health.medunited.nfcapp_android.websocket.CardTerminalMessage
+import health.medunited.nfcapp_android.websocket.WebSocketClient
 import health.medunited.nfcapp_android.egk.CardAbsentEventSubscriber
 import health.medunited.nfcapp_android.egk.CardActivityListener
 import health.medunited.nfcapp_android.egk.CardActivityListener.ErrorMessage
 import health.medunited.nfcapp_android.egk.CardActivityListener.ProgressMessage
 import health.medunited.nfcapp_android.egk.CardCommandHandler
 import health.medunited.nfcapp_android.prescription.*
-import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken
-import org.eclipse.paho.client.mqttv3.MqttMessage
 import org.greenrobot.eventbus.EventBus
 import java.util.function.Consumer
 import javax.xml.bind.DatatypeConverter
@@ -45,7 +43,7 @@ class CardReadingActivity : AppCompatActivity(), CallbackHandler, CardActivityLi
             this.deviceId = deviceId
             message = payload
         }
-        ClientManager.getInstance().publish(cardTerminalMessage)
+        WebSocketClient.getInstance().publish(cardTerminalMessage)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -74,12 +72,12 @@ class CardReadingActivity : AppCompatActivity(), CallbackHandler, CardActivityLi
 
     private fun simulateCardEvents() {
         onMessageArrived(
-            "Websocket", "eRezeptTokensFromAVS",
-            MqttMessage(PrescriptionSamples.TOKENS_PAYLOAD)
+            "eRezeptTokensFromAVS",
+            PrescriptionSamples.TOKENS_PAYLOAD
         )
         onMessageArrived(
-            "Websocket", "eRezeptBundlesFromAVS",
-            MqttMessage(PrescriptionSamples.BUNDLES_PAYLOAD)
+            "eRezeptBundlesFromAVS",
+            PrescriptionSamples.BUNDLES_PAYLOAD
         )
     }
 
@@ -93,17 +91,16 @@ class CardReadingActivity : AppCompatActivity(), CallbackHandler, CardActivityLi
         unregisterEventBus()
     }
 
-    override fun onConnectionLost() {
+    //TODO implement connection lost
+    fun onConnectionLost() {
         onError(ErrorMessage.ERROR_SERVER_CONNECTION)
         val cardRemoveMessage = DatatypeConverter.parseHexBinary("500000000E000000000485020000")
         this.sendCardMessage(deviceId, cardRemoveMessage)
     }
 
-    override fun onMessageArrived(topic: String?, type: String, message: MqttMessage) {
+    override fun onMessageArrived(type: String, payload: ByteArray) {
         messageCount++
         setMessageCount(messageCount)
-
-        val payload = message.payload
 
         when (type) {
             "eRezeptTokensFromAVS" -> {
@@ -150,7 +147,7 @@ class CardReadingActivity : AppCompatActivity(), CallbackHandler, CardActivityLi
                 // - using a production environment 'PU' eHC on reference environment 'RU'
                 // cases: Infrastructure issues - Error on https://erp-ref.zentral.erp.splitdns.ti-dienste.de ...
                 onError(ErrorMessage.RECEIVE_TASK_LIST_ERROR)
-                ClientManager.getInstance().sendCardRemovedEvent(deviceId)
+                WebSocketClient.getInstance().sendCardRemovedEvent(deviceId)
             }
 
             "genericErrorMessage" -> {
@@ -159,7 +156,7 @@ class CardReadingActivity : AppCompatActivity(), CallbackHandler, CardActivityLi
                 // - If you
                 // previously started a card session by sending a confirm SMS code request, wait for the session to time out and retry the operation by passing a different session id if you want to use the same phone number.
                 onError(ErrorMessage.GENERIC_ERROR)
-                ClientManager.getInstance().sendCardRemovedEvent(deviceId)
+                WebSocketClient.getInstance().sendCardRemovedEvent(deviceId)
             }
 
             else -> {
@@ -172,12 +169,8 @@ class CardReadingActivity : AppCompatActivity(), CallbackHandler, CardActivityLi
     }
 
     override fun finishAndRemoveTask() {
-        ClientManager.getInstance().sendCardRemovedEvent(deviceId)
+        WebSocketClient.getInstance().sendCardRemovedEvent(deviceId)
         super.finishAndRemoveTask()
-    }
-
-    override fun onDeliveryComplete(token: IMqttDeliveryToken?) {
-        // Handle delivery complete
     }
 
     private fun initializeNfcAdapter() {
@@ -202,13 +195,13 @@ class CardReadingActivity : AppCompatActivity(), CallbackHandler, CardActivityLi
     }
 
     private fun subscribeToDeviceEvents() {
-        ClientManager.getInstance().subscribe(this)
+        WebSocketClient.getInstance().subscribe(this)
         onProgress(ProgressMessage.SUBSCRIBED)
     }
 
     private fun publishDeviceFUMessage() {
         try {
-            ClientManager.getInstance().sendFUMessage(deviceId)
+            WebSocketClient.getInstance().sendFUMessage(deviceId)
             onProgress(ProgressMessage.DEVICE_REGISTERED)
         } catch (e: Exception) {
             Log.e(this.localClassName, "Error communicating with the server: ", e)
@@ -224,7 +217,10 @@ class CardReadingActivity : AppCompatActivity(), CallbackHandler, CardActivityLi
     private fun setMessageCount(progress: Int) {
         val progressBar = findViewById<ProgressBar>(R.id.progressBar)
         progressBar.visibility = View.VISIBLE
-        progressBar.setProgress((progress * 100 / max(5.0, (progress + 2).toDouble())).toInt(), true)
+        progressBar.setProgress(
+            (progress * 100 / max(5.0, (progress + 2).toDouble())).toInt(),
+            true
+        )
     }
 
     private fun navigateToNextActivity() {
@@ -234,7 +230,7 @@ class CardReadingActivity : AppCompatActivity(), CallbackHandler, CardActivityLi
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             intent.setPackage(applicationContext.packageName)
         }
-        ClientManager.getInstance().unsubscribe(this)
+        WebSocketClient.getInstance().unsubscribe(this)
         startActivity(intent)
         finishAndRemoveTask()
     }

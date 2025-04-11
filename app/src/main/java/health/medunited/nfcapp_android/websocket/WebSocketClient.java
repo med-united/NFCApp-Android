@@ -1,9 +1,8 @@
-package health.medunited.nfcapp_android.artemis;
+package health.medunited.nfcapp_android.websocket;
 
 import android.content.Context;
 import android.util.Log;
 import health.medunited.nfcapp_android.egk.CardCommandHandler;
-import org.eclipse.paho.client.mqttv3.MqttMessage;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -20,8 +19,8 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 
-public class WebSocketClient implements Client {
-
+public class WebSocketClient {
+    private static WebSocketClient instance;
     private static final Set<String> PROCESSABLE_TYPES_OF_MESSAGES = Set.of(
             "sendAPDU",
             "requestSMSCodeResponse", "confirmSMSCodeResponse",
@@ -35,6 +34,22 @@ public class WebSocketClient implements Client {
 
     public WebSocketClient(String brokerUrl) throws URISyntaxException {
         this.brokerUrl = new URI(brokerUrl);
+    }
+
+    public static void init(String brokerUrl) throws URISyntaxException {
+        if (instance != null) {
+            // to some cleanup
+            instance.disconnect();
+        }
+
+        instance = new WebSocketClient(brokerUrl);
+    }
+
+    public static WebSocketClient getInstance() {
+        if (instance == null) {
+            throw new RuntimeException("Must be initialized first.");
+        }
+        return instance;
     }
 
     public static SSLSocketFactory getNaiveSSLSocketFactory() {
@@ -68,7 +83,6 @@ public class WebSocketClient implements Client {
         }
     }
 
-    @Override
     public void connect(Context context, ConnectionListener connectionListener) {
         // 192.168.181.154
         webSocketClient = new dev.gustavoavila.websocketclient.WebSocketClient(brokerUrl) {
@@ -129,10 +143,8 @@ public class WebSocketClient implements Client {
                         }
                     };
 
-                    MqttMessage mqttMessage = new MqttMessage();
-                    mqttMessage.setPayload(messagePayload);
                     for (CallbackHandler callback : WebSocketClient.this.callbackHandlers) {
-                        callback.onMessageArrived("Websocket", type, mqttMessage);
+                        callback.onMessageArrived(type, messagePayload);
                     }
                 } catch (JSONException e) {
                     Log.e(WebSocketClient.class.getName(), "onTextReceived could not process message", e);
@@ -176,7 +188,6 @@ public class WebSocketClient implements Client {
         webSocketClient.connect();
     }
 
-    @Override
     public void publish(CardTerminalMessage message) {
         if (message.isApdu()) {
             // [
@@ -202,37 +213,30 @@ public class WebSocketClient implements Client {
         }
     }
 
-    @Override
     public void disconnect() {
         webSocketClient.close(0, 0, null);
     }
 
-    @Override
     public void subscribe(CallbackHandler callback) {
         this.callbackHandlers.add(callback);
     }
 
-    @Override
     public void unsubscribe(CallbackHandler callback) {
         this.callbackHandlers.remove(callback);
     }
 
-    @Override
     public void sendCardRemovedEvent(String deviceId) {
 
     }
 
-    @Override
     public void sendFUMessage(String deviceId) {
 
     }
 
-    @Override
     public String getCardSessionId() {
         return cardSessionId;
     }
 
-    @Override
     public void sendCardInsertedMessage(String deviceId, String json) {
         String registerEgk = "[{\n" +
                 "      \"type\": \"registerEGK\",\n" +

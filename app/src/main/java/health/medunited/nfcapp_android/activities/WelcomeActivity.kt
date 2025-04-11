@@ -15,8 +15,7 @@ import com.google.android.material.button.MaterialButton
 import health.medunited.nfcapp_android.BuildConfig
 import health.medunited.nfcapp_android.NFCApp
 import health.medunited.nfcapp_android.R
-import health.medunited.nfcapp_android.artemis.ClientManager
-import health.medunited.nfcapp_android.artemis.ClientManager.ClientProtocol
+import health.medunited.nfcapp_android.websocket.WebSocketClient
 import health.medunited.nfcapp_android.service.AbstractService
 import health.medunited.nfcapp_android.service.ConnectionService
 import java.net.URISyntaxException
@@ -47,10 +46,8 @@ class WelcomeActivity : AppCompatActivity() {
             showDialogToInsertBrokerUrl()
         } else {
             val deviceId = (application as NFCApp).getAndroidId()
-            ClientManager.init(
-                ClientProtocol.WEBSOCKET,
-                "wss://cardlink-production.service-health.de:8444/websocket/3-09.2.158700.16.024",
-                deviceId
+            WebSocketClient.init(
+                "wss://cardlink-production.service-health.de:8444/websocket/3-09.2.158700.16.024"
             )
             val intent = Intent(this, ConnectionService::class.java)
             intent.setPackage(applicationContext.packageName)
@@ -88,25 +85,16 @@ class WelcomeActivity : AppCompatActivity() {
         val dialog = dialogBuilder.create()
         dialog.setCancelable(false)
 
-        val protocol = dialogView.findViewById<Spinner>(R.id.protocol)
-
         confirmButton.setOnClickListener { v: View? ->
             var brokerComboSelect = brokerSelector.selectedItem.toString()
             if (brokerComboSelect == "use-text-input") {
                 brokerComboSelect = customBrokerUrl.text.toString()
             }
-            val item = protocol.selectedItem
-            // possible values for protocol: websocket, mqtt
-            val protocolString = item?.toString() ?: "websocket"
-
-            val map: MutableMap<String, String> = HashMap()
-            map["broker"] = brokerComboSelect
-            map["protocol"] = protocolString
 
             (applicationContext as NFCApp).useTestEnvironment = testEnvironment.isChecked
 
             try {
-                onBrockerDialogConfirm(map)
+                onBrockerDialogConfirm(brokerComboSelect)
                 dialog.dismiss()
             } catch (e: URISyntaxException) {
                 Log.e(this.localClassName, e.toString())
@@ -117,18 +105,15 @@ class WelcomeActivity : AppCompatActivity() {
     }
 
     @Throws(URISyntaxException::class)
-    fun onBrockerDialogConfirm(userInput: Map<String, String>) {
-        var brokerUrl = userInput["broker"]
+    fun onBrockerDialogConfirm(userInput: String) {
+        var brokerUrl = userInput
         if (brokerUrl == "localhost") {
             brokerUrl = "ssl://localhost:8883"
         }
-        val protocolString = userInput["protocol"]
 
         val deviceId = (application as NFCApp).getAndroidId()
-        ClientManager.init(
-            if (protocolString == "mqtt") ClientProtocol.MQTT else ClientProtocol.WEBSOCKET,
-            brokerUrl,
-            deviceId
+        WebSocketClient.init(
+            brokerUrl
         )
         val intent = Intent(this, ConnectionService::class.java)
         intent.setPackage(applicationContext.packageName)

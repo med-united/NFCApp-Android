@@ -12,11 +12,9 @@ import health.medunited.nfcapp_android.NFCApp
 import health.medunited.nfcapp_android.R
 import health.medunited.nfcapp_android.activities.util.IgnoringTextWatcher
 import health.medunited.nfcapp_android.activities.util.defaultBackButtonBehaviour
-import health.medunited.nfcapp_android.artemis.CallbackHandler
-import health.medunited.nfcapp_android.artemis.CardTerminalMessage
-import health.medunited.nfcapp_android.artemis.ClientManager
-import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken
-import org.eclipse.paho.client.mqttv3.MqttMessage
+import health.medunited.nfcapp_android.websocket.CallbackHandler
+import health.medunited.nfcapp_android.websocket.CardTerminalMessage
+import health.medunited.nfcapp_android.websocket.WebSocketClient
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -29,7 +27,8 @@ class PhoneNumberInputActivity : AppCompatActivity(), CallbackHandler {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_phone_number)
 
-        val phoneNumberInput = checkNotNull((findViewById<View>(R.id.phone_number) as TextInputLayout).editText)
+        val phoneNumberInput =
+            checkNotNull((findViewById<View>(R.id.phone_number) as TextInputLayout).editText)
         val phoneNumber = (application as NFCApp).phoneNumber
         if (phoneNumber != null) {
             phoneNumberInput.setText(phoneNumber)
@@ -60,13 +59,13 @@ class PhoneNumberInputActivity : AppCompatActivity(), CallbackHandler {
 
         defaultBackButtonBehaviour(this)
 
-        ClientManager.getInstance().subscribe(this)
+        WebSocketClient.getInstance().subscribe(this)
     }
 
     // TODO move this to CardLink SDK
     private fun requestSmsCode(phone_number_string: String) {
         try {
-            val clientManager = ClientManager.getInstance()
+            val clientManager = WebSocketClient.getInstance()
             val smsCodeRequestMessage = CardTerminalMessage().apply {
                 isApdu = false
                 message = JSONArray().apply {
@@ -74,7 +73,10 @@ class PhoneNumberInputActivity : AppCompatActivity(), CallbackHandler {
                         put("type", "requestSMSCode")
                         put("payload", Base64.getEncoder().encodeToString(JSONObject().apply {
                             put("senderId", "cardlink")
-                            put("textTemplate", "Bitte geben Sie in der Apotal App folgenden Code ein: {0}")
+                            put(
+                                "textTemplate",
+                                "Bitte geben Sie in der Apotal App folgenden Code ein: {0}"
+                            )
                             put("phoneNumber", phone_number_string)
                             put(
                                 "textReassignmentTemplate",
@@ -91,7 +93,7 @@ class PhoneNumberInputActivity : AppCompatActivity(), CallbackHandler {
         }
     }
 
-    override fun onMessageArrived(topic: String?, type: String, message: MqttMessage) {
+    override fun onMessageArrived(type: String, payload: ByteArray) {
         when (type) {
             "requestSMSCodeResponse" -> {
                 // {"smsStatus":"The SMS validation code was succesfully sent to +49xxxxxxxxxx, messageId = 007bbeb9-b18c-55dd-98e1-dedd42afde2c"}
@@ -100,8 +102,7 @@ class PhoneNumberInputActivity : AppCompatActivity(), CallbackHandler {
             }
 
             "genericErrorMessage" -> {
-                val payload = String(message.payload)
-                if (payload.contains("610|WARNING")) {
+                if (String(payload).contains("610|WARNING")) {
                     // 610|WARNING|Operation RequestSMSCode not allowed in VerifiedState. If you previously started a card session by sending a confirm SMS code request, wait for the session to time out and retry the operation by passing a different session id if you want to use the same phone number.
                     runOnUiThread { this.nextActivity() }
                 } else {
@@ -121,16 +122,8 @@ class PhoneNumberInputActivity : AppCompatActivity(), CallbackHandler {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             intent.setPackage(applicationContext.packageName)
         }
-        ClientManager.getInstance().unsubscribe(this)
+        WebSocketClient.getInstance().unsubscribe(this)
         startActivity(intent)
         finishAndRemoveTask()
-    }
-
-    override fun onConnectionLost() {
-        // do nothing
-    }
-
-    override fun onDeliveryComplete(token: IMqttDeliveryToken?) {
-        // do nothing
     }
 }

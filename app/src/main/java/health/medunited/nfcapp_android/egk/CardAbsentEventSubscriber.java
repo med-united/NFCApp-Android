@@ -8,7 +8,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import de.gematik.ti.cardreader.provider.api.events.card.CardAbsentEvent;
-import health.medunited.nfcapp_android.artemis.ClientManager;
+import health.medunited.nfcapp_android.websocket.WebSocketClient;
 
 public class CardAbsentEventSubscriber {
 
@@ -27,7 +27,7 @@ public class CardAbsentEventSubscriber {
     public void onCardAbsentEvent(CardAbsentEvent event) {
         listener.onError(CardActivityListener.ErrorMessage.ERROR_SEND_CARD);
         try {
-            ClientManager clientManager = ClientManager.getInstance();
+            WebSocketClient clientManager = WebSocketClient.getInstance();
             clientManager.sendCardRemovedEvent(deviceId);
         } catch (Exception e) {
             log.log(Level.SEVERE, "Error communicating with the server", e);

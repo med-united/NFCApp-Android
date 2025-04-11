@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string-array name="protocols">
-        <item>websocket</item>
-        <item>mqtt</item>
-    </string-array>
-
-</resources>

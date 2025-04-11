@@ -11,11 +11,9 @@ import health.medunited.nfcapp_android.NFCApp
 import health.medunited.nfcapp_android.R
 import health.medunited.nfcapp_android.activities.util.IgnoringTextWatcher
 import health.medunited.nfcapp_android.activities.util.defaultBackButtonBehaviour
-import health.medunited.nfcapp_android.artemis.CallbackHandler
-import health.medunited.nfcapp_android.artemis.CardTerminalMessage
-import health.medunited.nfcapp_android.artemis.ClientManager
-import org.eclipse.paho.client.mqttv3.IMqttDeliveryToken
-import org.eclipse.paho.client.mqttv3.MqttMessage
+import health.medunited.nfcapp_android.websocket.CallbackHandler
+import health.medunited.nfcapp_android.websocket.CardTerminalMessage
+import health.medunited.nfcapp_android.websocket.WebSocketClient
 import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
@@ -66,13 +64,13 @@ class SmsCodeVerificationActivity : AppCompatActivity(), CallbackHandler {
 
         defaultBackButtonBehaviour(this)
 
-        ClientManager.getInstance().subscribe(this)
+        WebSocketClient.getInstance().subscribe(this)
     }
 
     // TODO move this to CardLink SDK
     private fun verifySmsCode(smsCode: String) {
         try {
-            val clientManager = ClientManager.getInstance()
+            val clientManager = WebSocketClient.getInstance()
             val smsCodeRequestMessage = CardTerminalMessage().apply {
                 isApdu = false
             }
@@ -92,18 +90,18 @@ class SmsCodeVerificationActivity : AppCompatActivity(), CallbackHandler {
     }
 
 
-    override fun onMessageArrived(topic: String?, type: String, message: MqttMessage) {
+    override fun onMessageArrived(type: String, payload: ByteArray) {
         when (type) {
             "confirmSMSCodeResponse" ->
                 // {"result":"SUCCESS"}
                 runOnUiThread { this.nextActivity() }
 
             "genericErrorMessage" -> {
-                val payload = String(message.payload)
-                if (payload.contains("613|WARNING")) {
+                val payloadString = String(payload)
+                if (payloadString.contains("613|WARNING")) {
                     // {"error":"613|WARNING|Confirmation code doesn't match for +491734839077, cardSessionId 54a0d4f7-7ee4-4c95-ac72-a52d02467170. Expected 814172, got 817143","stacktrace":null}
                     runOnUiThread { this.onError() }
-                } else if (payload.contains("610|WARNING")) {
+                } else if (payloadString.contains("610|WARNING")) {
                     // {"error":"610|WARNING|Operation ConfirmSMSCode not allowed in VerifiedState. If you previously started a card session by sending a confirm SMS code request, wait for the session to time out and retry the operation by passing a different session id if you want to use the same phone number.","stacktrace":null}
                     runOnUiThread { this.nextActivity() }
                 }
@@ -121,16 +119,8 @@ class SmsCodeVerificationActivity : AppCompatActivity(), CallbackHandler {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             intent.setPackage(applicationContext.packageName)
         }
-        ClientManager.getInstance().unsubscribe(this)
+        WebSocketClient.getInstance().unsubscribe(this)
         startActivity(intent)
         finishAndRemoveTask()
-    }
-
-    override fun onConnectionLost() {
-        // do nothing
-    }
-
-    override fun onDeliveryComplete(token: IMqttDeliveryToken?) {
-        // do nothing
     }
 }
